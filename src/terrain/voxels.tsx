@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { SimplexNoise } from 'three/examples/jsm/math/SimplexNoise.js';
 
-import { textures } from '../textures';
 import { ITerrain } from './index';
 
 const blockSize = 1;
@@ -26,45 +25,51 @@ type Block = {
 abstract class BaseVoxelTerrain {
   three: THREE.Group;
   width: number;
-  height: number;
   noiseParams: NoiseParams;
-  heightMap: number[][];
+  heightMap: number[][] = [];
   rng: RNG;
+  simplex: SimplexNoise;
 
-  constructor(width: number = 50, height: number = 8) {
+  constructor(width: number = 50) {
     this.width = width;
-    this.height = height;    
     this.three = new THREE.Group();
 
     this.noiseParams = {
       seed: 122,
       scale: 50,
-      magnitude: 0.5,
-      offset: 0.2,
+      magnitude: 8,
+      offset: 1,
     };
 
     this.rng = new RNG(this.noiseParams.seed);
-    this.heightMap = this.generateHeightMap();  
+    this.simplex = new SimplexNoise(this.rng);
+  }
+
+  public generate() {
+    this.heightMap = this.generateHeightMap();
     this.generateMeshes();
   }
 
-  private generateHeightMap() : number[][] {
-    const simplex = new SimplexNoise(this.rng);
-    const heightMap =  Array.from({ length: this.width }, () => Array(this.width).fill(0));
+  private generateHeightMap(): number[][] {
+    const heightMap = Array.from({ length: this.width }, () => Array(this.width).fill(0));
 
     for (let x = 0; x < this.width; x++) {
       for (let z = 0; z < this.width; z++) {
-        const val = simplex.noise(
-          x / this.noiseParams.scale, 
-          z / this.noiseParams.scale
-        );
-        const scaledNoise = this.noiseParams.offset + this.noiseParams.magnitude * val;
-        let height = Math.floor(this.height * scaledNoise);
-        heightMap[x][z] = Math.max(0, height);
+        heightMap[x][z] = this.getHeightAt(x, z)
       }
     }
 
     return heightMap;
+  }
+
+  protected getHeightAt(x: number, z: number): number {
+    const val = this.simplex.noise(
+      x / this.noiseParams.scale, 
+      z / this.noiseParams.scale
+    );
+    const scaledVal = this.noiseParams.offset + this.noiseParams.magnitude * val;
+    const height = Math.floor(scaledVal);
+    return Math.max(0, height);
   }
 
   // TODO: we could precompute the merged blocks when the game starts and reuse 
@@ -123,12 +128,17 @@ abstract class BaseVoxelTerrain {
 
     const shapeVec = new CANNON.Vec3(widthX * halfBlockSize, halfBlockSize, lengthZ * halfBlockSize)
     const shape = new CANNON.Box(shapeVec)
+    const pos = new CANNON.Vec3(
+      x + widthX * halfBlockSize, 
+      this.heightMap[x][z] - halfBlockSize, 
+      z + lengthZ * halfBlockSize
+    );
 
     const body = new CANNON.Body({
       type: CANNON.Body.STATIC,
       material: material,
       shape: shape,
-      position: new CANNON.Vec3(x + widthX * halfBlockSize, this.heightMap[x][z] + halfBlockSize, z + lengthZ * halfBlockSize),
+      position: pos,
     });
 
     return {x, z, widthX, lengthZ, body};
@@ -136,8 +146,12 @@ abstract class BaseVoxelTerrain {
 
   protected generateMeshes() {
     const geometry = new THREE.BoxGeometry();
-    const maxInstancedCount = this.width * this.height * this.width;
     const meshes: { [key: number]: THREE.InstancedMesh } = {};
+
+    // TODO: We need to know the max count of instances ahead of time. We could find the max
+    // count by iterating through the terrain and counting the number of blocks. Given the
+    // current implementation, it is unlikely that the max will be greater than width * width * 2.
+    const maxInstancedCount = this.width * this.width * 2;
 
     // Create instanciated meshes for each shades for GRAY
     for (let i = 0; i < colors.length; i++) {
@@ -147,7 +161,6 @@ abstract class BaseVoxelTerrain {
         side: THREE.DoubleSide,
       }); 
 
-      const name = color.toString();
       const mesh = new THREE.InstancedMesh(geometry, material, maxInstancedCount);
       mesh.count = 0;
       mesh.name = color.toString();
@@ -161,10 +174,10 @@ abstract class BaseVoxelTerrain {
       for (let z = 0; z < this.width; z++) {
         const color = randomGray();
         const mesh = meshes[color];
-        const height = this.heightMap[x][z];
+        const height = this.heightMap[x][z];  
         const instanceId = mesh.count;
         const matrix = new THREE.Matrix4();
-        matrix.setPosition(x + 0.5, height + 0.5, z + 0.5);
+        matrix.setPosition(x + halfBlockSize, height - halfBlockSize, z + halfBlockSize);
         mesh.setMatrixAt(instanceId, matrix);
         mesh.count++;
       }
@@ -278,13 +291,10 @@ export class VoxelTerrain extends BaseVoxelTerrain implements ITerrain {
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); // Optional
   
-    // const material = new THREE.MeshLambertMaterial({ 
-    //   color: 0x559020,
-    //   side: THREE.DoubleSide,
-    // }); 
     const material = new THREE.MeshLambertMaterial({ 
-      map: textures.stone 
-    })
+      color: 0x559020,
+      side: THREE.DoubleSide,
+    }); 
 
     const mesh = new THREE.Mesh(geo, material);
     this.three.add(mesh);

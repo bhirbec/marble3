@@ -31,6 +31,10 @@ export class Grid implements ITerrain {
     this.body.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
   }
 
+  generate() {
+    // No meshes to generate (already generated)
+  }
+
   update(world: CANNON.World, entityId: string, x: number, z: number) {
     if (!this.created) { 
       world.addBody(this.body);
