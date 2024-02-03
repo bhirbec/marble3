@@ -6,6 +6,13 @@ import { ITerrain } from './index';
 
 const blockSize = 1;
 const halfBlockSize = blockSize * 0.5;
+  
+export interface IBlock {
+  id: string;
+  name?: string;
+  color: number | null;
+  material?: THREE.Material | THREE.Material[];
+}
 
 type NoiseParams = {
   seed: number;
@@ -27,8 +34,14 @@ abstract class BaseVoxelTerrain {
   width: number;
   noiseParams: NoiseParams;
   heightMap: number[][] = [];
-  rng: RNG;
   simplex: SimplexNoise;
+  blockTypes: { [key: string]: IBlock } = {
+    green: {
+      id: 'green',
+      color: 0x05f511,
+      material: new THREE.MeshLambertMaterial({ color: 0x05f511, wireframe: true}),
+    }
+  };
 
   constructor(width: number = 50) {
     this.width = width;
@@ -36,13 +49,14 @@ abstract class BaseVoxelTerrain {
 
     this.noiseParams = {
       seed: 122,
-      scale: 50,
-      magnitude: 8,
+      scale: 100,
+      magnitude: 20,
       offset: 1,
     };
 
-    this.rng = new RNG(this.noiseParams.seed);
-    this.simplex = new SimplexNoise(this.rng);
+    const rng = new RNG(this.noiseParams.seed);
+    this.simplex = new SimplexNoise(rng);
+
   }
 
   public generate() {
@@ -144,46 +158,73 @@ abstract class BaseVoxelTerrain {
     return {x, z, widthX, lengthZ, body};
   }
 
-  protected generateMeshes() {
-    const geometry = new THREE.BoxGeometry();
-    const meshes: { [key: number]: THREE.InstancedMesh } = {};
-
+  generateMeshes() {
+    this.three.clear();
+    
     // TODO: We need to know the max count of instances ahead of time. We could find the max
     // count by iterating through the terrain and counting the number of blocks. Given the
     // current implementation, it is unlikely that the max will be greater than width * width * 2.
     const maxInstancedCount = this.width * this.width * 2;
 
-    // Create instanciated meshes for each shades for GRAY
-    for (let i = 0; i < colors.length; i++) {
-      const color = colors[i];
-      const material = new THREE.MeshLambertMaterial({ 
-        color: color,
-        side: THREE.DoubleSide,
-      }); 
+    // Use instanced mesh to improve performance. 
+    const meshes: { [key: string]: THREE.InstancedMesh } = {};
+    const geometry = new THREE.BoxGeometry();
 
-      const mesh = new THREE.InstancedMesh(geometry, material, maxInstancedCount);
+    Object.values(this.blockTypes).forEach((blockType: IBlock) => {
+      const mesh = new THREE.InstancedMesh(geometry, blockType.material, maxInstancedCount);
       mesh.count = 0;
-      mesh.name = color.toString();
+      mesh.name = blockType.id;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
-      meshes[color] = mesh;
-    }
+      meshes[blockType.id] = mesh;
+    });
 
-    // Add instances to the meshes
+    const matrix = new THREE.Matrix4();
     for (let x = 0; x < this.width; x++) {
       for (let z = 0; z < this.width; z++) {
-        const color = randomGray();
-        const mesh = meshes[color];
-        const height = this.heightMap[x][z];  
-        const instanceId = mesh.count;
-        const matrix = new THREE.Matrix4();
-        matrix.setPosition(x + halfBlockSize, height - halfBlockSize, z + halfBlockSize);
-        mesh.setMatrixAt(instanceId, matrix);
-        mesh.count++;
-      }
-    }  
+        const height = this.heightMap[x][z];
+        let y = height;
 
+        while (this.isBlockVisible(x, y, z)) {
+          const blockId = this.blockTypeAt(x, y, z);
+          const mesh = meshes[blockId];
+          const instanceId = mesh.count;
+
+          matrix.setPosition(x + halfBlockSize, y - halfBlockSize, z + halfBlockSize);
+          mesh.setMatrixAt(instanceId, matrix);
+          mesh.count++;
+          
+          y--;
+        }
+      }
+    }
     this.three.add(...Object.values(meshes));
+  }
+
+  isBlockVisible(x: number, y: number, z: number) {
+    const maxHeight = this.heightMap[x][z];
+  
+    if (y === maxHeight) {
+      return true;
+    }
+
+    // Define the heights of adjacent blocks
+    const leftHeight = x > 0 ? this.heightMap[x - 1][z] : -1;
+    const rightHeight = x < this.width - 1 ? this.heightMap[x + 1][z] : -1;
+    const backHeight = z > 0 ? this.heightMap[x][z - 1] : -1;
+    const forwardHeight = z < this.width - 1 ? this.heightMap[x][z + 1] : -1;
+    
+    // Check if the current block is higher than any of the adjacent blocks
+    return (
+      y > leftHeight || 
+      y > rightHeight ||
+      y > backHeight || 
+      y > forwardHeight
+    );
+  }
+
+  blockTypeAt(x: number, y: number, z: number): string {
+    return 'green';
   }
 
   protected generateMeshesFromBodies(blocks : { [key: string]: Block }) {
@@ -196,9 +237,8 @@ abstract class BaseVoxelTerrain {
         const boxShape = shape as CANNON.Box;
 
         const material = new THREE.MeshLambertMaterial({ 
-          color: randomGray(),
+          color: Math.random() * 0x080808,
           side: THREE.DoubleSide,
-          // wireframe: true,
         }); 
 
         const geometry = new THREE.BoxGeometry(
@@ -426,25 +466,4 @@ class RNG {
     result /= 4294937296;
     return result;
   }
-}
-
-  // 12 shades of gray with more contrast        
-const colors: number[] = [
-  0x606060, // Darker gray
-  0x686868,
-  0x707070,
-  0x787878,
-  0x808080, // Standard gray
-  0x888888,
-  0x909090,
-  0x989898,
-  0xA0A0A0,
-  0xA8A8A8,
-  0xB0B0B0,
-  0xB8B8B8 // Lighter gray
-];
-
-function randomGray(): number {
-  const randomIndex = Math.floor(Math.random() * colors.length);
-  return colors[randomIndex];
 };
