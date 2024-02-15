@@ -3,67 +3,124 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
 import Stats from 'three/examples/jsm/libs/stats.module.js';
 
 import { World } from './world';
+import { Player } from './player';
 
-export const createEngine = (world: World) : HTMLElement => {  
-  // Set the renderer and background color
-  const renderer = new THREE.WebGLRenderer({ antialias: true});
-  renderer.setPixelRatio(window.devicePixelRatio);
-  renderer.setSize(window.innerWidth, window.innerHeight);  
-  renderer.setClearColor(0x252525); // RGB(37, 37, 37) in hexadecimal
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  // Set the camera
-  const halfTerrainSize = Math.floor(world.terrain.width / 2.0);
-  const orbitCamera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 4000);
-  orbitCamera.position.set(0, 15, halfTerrainSize)
+export class BaseGame {
+  renderer: THREE.WebGLRenderer;
+  stats: Stats;
+  camera: THREE.PerspectiveCamera;
+  orbit: OrbitControls;
 
-  // Create the orbit controls
-  const orbit = new OrbitControls(orbitCamera, renderer.domElement);
-  orbit.target.set(halfTerrainSize, 0, halfTerrainSize);
-  orbit.update();
-  
-  // TODO: does the player need to be associated with the world?
-  const player = world.player;
-    
-  // Add stats
-  const stats = new Stats();
+  constructor() {
+    // Set the renderer and background color
+    this.renderer = new THREE.WebGLRenderer({ antialias: true});
+    this.renderer.setPixelRatio(window.devicePixelRatio);
+    this.renderer.setSize(window.innerWidth, window.innerHeight);  
+    this.renderer.setClearColor(0x252525); // RGB(37, 37, 37) in hexadecimal
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  // Render the scene  
-  let previousTime = performance.now();
-  renderer.setAnimationLoop(() => {
-    let currentTime = performance.now();  
-    let delta = (currentTime - previousTime) / 1000;
-    
-    world.update(delta);
-    stats.update();
+    // Camera and orbit controls
+    this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 4000);
+    this.orbit = new OrbitControls(this.camera, this.renderer.domElement);
 
-    const cam = player.controls.isLocked ? player.camera : orbitCamera;
-    renderer.render(world.scene, cam);
+    // Add stats
+    this.stats = new Stats();    
+  }
 
-    previousTime = currentTime;
-  });
+  createContainer() : HTMLElement {
+    const div = document.createElement('div');
+    div.style.position = 'absolute';
+    div.style.width = '100%';
+    div.style.height = '100%';
+    div.style.top = '0';
+    div.style.left = '0';
+    div.appendChild(this.renderer.domElement);
+    // div.appendChild(this.stats.dom);
+    return div;
+  }
+};
 
-  // Handle window resize events
-  window.addEventListener('resize', function() {
-    orbitCamera.aspect = window.innerWidth / window.innerHeight;
-    orbitCamera.updateProjectionMatrix();
-    player.camera.aspect = window.innerWidth / window.innerHeight;
-    player.camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
 
-  // Wrap the game in a div
-  const div = document.createElement('div');
-  div.style.position = 'absolute';
-  div.style.width = '100%';
-  div.style.height = '100%';
-  div.style.top = '0';
-  div.style.left = '0';
-  // div.style.zIndex = '0';
+export class Game extends BaseGame {
+  scene: THREE.Scene;
 
-  div.appendChild(renderer.domElement);
-  // div.appendChild(stats.dom);
+  constructor() {
+    super();
+    this.scene = new THREE.Scene();
+  }
 
-  return div;
+  start(x: number, y: number , z: number) : HTMLElement {
+    // Position the camera
+    this.camera.position.set(x - 25, y, z)
+
+    // Position orbit controls
+    this.orbit.target.set(x, 0, z);
+    this.orbit.update();
+        
+    // Render the scene
+    let previousTime = performance.now();
+    this.renderer.setAnimationLoop(() => {
+      let currentTime = performance.now();  
+      let delta = (currentTime - previousTime) / 1000;
+      
+      this.stats.update();
+
+      this.renderer.render(this.scene, this.camera);
+
+      previousTime = currentTime;
+    });
+
+    // Handle window resize events
+    window.addEventListener('resize', () => {
+      this.camera.aspect = window.innerWidth / window.innerHeight;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    return this.createContainer();
+  }
+};
+
+
+export class FPS extends BaseGame {
+  start(world: World, player: Player) : HTMLElement {
+    const x = player.position.x;
+    const z = player.position.z;
+    const y = 10;
+
+    // Position the camera
+    this.camera.position.set(x - 25, y, z)
+
+    // Position orbit controls
+    this.orbit.target.set(x, 0, z);
+    this.orbit.update();
+        
+    // Render the scene  
+    let previousTime = performance.now();
+    this.renderer.setAnimationLoop(() => {
+      let currentTime = performance.now();  
+      let delta = (currentTime - previousTime) / 1000;
+      
+      world.update(delta);
+      this.stats.update();
+
+      const cam = player.controls.isLocked ? player.camera : this.camera;
+      this.renderer.render(world.scene, cam);
+
+      previousTime = currentTime;
+    });
+
+    // Handle window resize events
+    window.addEventListener('resize', () => {
+      this.camera.aspect = window.innerWidth / window.innerHeight;
+      this.camera.updateProjectionMatrix();
+      player.camera.aspect = window.innerWidth / window.innerHeight;
+      player.camera.updateProjectionMatrix();
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    return this.createContainer();
+  }
 };

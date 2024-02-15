@@ -17,8 +17,15 @@ export class Grid implements ITerrain {
     this.three = new THREE.Group();
     
     // Grid helper
-    const gridHelper = new THREE.GridHelper(this.width, this.width); // Size and divisions
-    this.three.add(gridHelper); // Add the grid helper to the mesh
+    // Define the colors for the center line and the grid lines
+    const colorCenterLine = 0x00ff00; // Red for the center line
+    const colorGrid = 0x00ff66; // Green for the grid lines
+
+    // Create a GridHelper with color parameters
+    const gridHelper = new THREE.GridHelper(this.width, this.width, colorCenterLine, colorGrid);
+
+    // Add the grid helper to the mesh
+    this.three.add(gridHelper);
 
     // Physics
     this.body = new CANNON.Body({
