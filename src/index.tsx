@@ -60,16 +60,9 @@ export class Game extends BaseGame {
     this.orbit.update();
         
     // Render the scene
-    let previousTime = performance.now();
-    this.renderer.setAnimationLoop(() => {
-      let currentTime = performance.now();  
-      let delta = (currentTime - previousTime) / 1000;
-      
+    this.renderer.setAnimationLoop(() => {      
       this.stats.update();
-
       this.renderer.render(this.scene, this.camera);
-
-      previousTime = currentTime;
     });
 
     // Handle window resize events
