@@ -42,7 +42,6 @@ export class BaseGame {
   }
 };
 
-
 export class Game extends BaseGame {
   scene: THREE.Scene;
 
@@ -75,7 +74,6 @@ export class Game extends BaseGame {
     return this.createContainer();
   }
 };
-
 
 export class FPS extends BaseGame {
   start(world: World, player: Player) : HTMLElement {
