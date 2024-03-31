@@ -80,7 +80,7 @@ export class FPS extends BaseGame {
     const x = player.position.x;
     const z = player.position.z;
     const y = 10;
-
+    
     // Position the camera
     this.camera.position.set(x - 25, y, z)
 
@@ -93,11 +93,11 @@ export class FPS extends BaseGame {
     this.renderer.setAnimationLoop(() => {
       let currentTime = performance.now();  
       let delta = (currentTime - previousTime) / 1000;
-      
+        
       world.update(delta);
       this.stats.update();
 
-      const cam = player.controls.isLocked ? player.camera : this.camera;
+      const cam = player.inputController.isLocked() ? player.camera : this.camera;
       this.renderer.render(world.scene, cam);
 
       previousTime = currentTime;
