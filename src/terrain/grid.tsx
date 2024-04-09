@@ -1,50 +1,51 @@
 import * as THREE from 'three';
-import * as CANNON from 'cannon-es';
+import Ammo from 'ammo';
+import { ammo } from '../ammo';
 
 import { ITerrain } from './index';
-
 
 export class Grid implements ITerrain {
   width: number = 30;
   three: THREE.Object3D;
-  body: CANNON.Body;
+  body: Ammo.btRigidBody;
   created: boolean = false;
 
   constructor(width: number = 50) {
     this.width = width;
 
-    // Geometry and material
+    // Geometry
     this.three = new THREE.Group();
     
-    // Grid helper
-    // Define the colors for the center line and the grid lines
-    const colorCenterLine = 0x00ff00; // Red for the center line
-    const colorGrid = 0x00ff66; // Green for the grid lines
-
     // Create a GridHelper with color parameters
+    const colorCenterLine = 0xff0000; // Red for the center line
+    const colorGrid = 0x00ff66; // Green for the grid lines
     const gridHelper = new THREE.GridHelper(this.width, this.width, colorCenterLine, colorGrid);
-
-    // Add the grid helper to the mesh
     this.three.add(gridHelper);
 
-    // Physics
-    this.body = new CANNON.Body({
-      mass: 0,
-      material: new CANNON.Material('physics'),
-    });
-    this.body.addShape(new CANNON.Plane());
+    // Create the collision shape for the plane
+    const normal = new ammo.btVector3(0, 1, 0); // Plane normal pointing up
+    const shape = new ammo.btStaticPlaneShape(normal, 0);
 
-    // Rotate the plane to be horizontal
-    this.body.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+    // Create the rigid body's transform (position and orientation)
+    const transform = new ammo.btTransform();
+    transform.setIdentity();
+    transform.setOrigin(new ammo.btVector3(0, 0, 0));
+
+    const mass = 0; // Static bodies have zero mass
+    const localInertia = new ammo.btVector3(0, 0, 0); // Inertia is zero for static bodies
+
+    const motionState = new ammo.btDefaultMotionState(transform);
+    const rbInfo = new ammo.btRigidBodyConstructionInfo(mass, motionState, shape, localInertia);
+    this.body = new ammo.btRigidBody(rbInfo);    
   }
 
   generate() {
     // No meshes to generate (already generated)
   }
 
-  update(world: CANNON.World, entityId: string, x: number, z: number) {
+  update(world: Ammo.btDiscreteDynamicsWorld, entityId: string, x: number, z: number) {
     if (!this.created) { 
-      world.addBody(this.body);
+      world.addRigidBody(this.body);
       this.created = true;  
     }    
   }
