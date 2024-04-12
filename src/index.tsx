@@ -179,7 +179,10 @@ export class FPS extends BaseGame {
     // Iterate through all entities and update them
     for (let entityId in this.entities) {
       const entity = this.entities[entityId];
-      entity.update(delta);
+
+      if (entity.update !== undefined) {
+        entity.update(delta);
+      }
 
       // Update terrain around dynamic entities
       if (entity.mass !== undefined && entity.mass > 0) {
