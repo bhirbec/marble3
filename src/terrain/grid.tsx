@@ -15,7 +15,7 @@ export class Grid implements ITerrain {
 
     // Geometry
     this.three = new THREE.Group();
-    
+
     // Create a GridHelper with color parameters
     const colorCenterLine = 0xff0000; // Red for the center line
     const colorGrid = 0x00ff66; // Green for the grid lines
@@ -36,7 +36,7 @@ export class Grid implements ITerrain {
 
     const motionState = new ammo.btDefaultMotionState(transform);
     const rbInfo = new ammo.btRigidBodyConstructionInfo(mass, motionState, shape, localInertia);
-    this.body = new ammo.btRigidBody(rbInfo);    
+    this.body = new ammo.btRigidBody(rbInfo);
   }
 
   generate() {
@@ -44,9 +44,9 @@ export class Grid implements ITerrain {
   }
 
   update(world: Ammo.btDiscreteDynamicsWorld, entityId: string, x: number, z: number) {
-    if (!this.created) { 
+    if (!this.created) {
       world.addRigidBody(this.body);
-      this.created = true;  
-    }    
+      this.created = true;
+    }
   }
 };
