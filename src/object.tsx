@@ -24,7 +24,7 @@ export class Box extends Entity {
 
   constructor(options?: BoxOptions) {
     // Merging defaults with user options
-    options = {...defaultSphereOptions, ...options};
+    options = {...defaultBoxOptions, ...options};
 
     super({
       mass: options.mass!,
@@ -65,7 +65,7 @@ export class Sphere extends Entity {
     options = {...defaultSphereOptions, ...options};
 
     super({
-      mass: 1,
+      mass: options.mass!,
       // material: new CANNON.Material('physics'),
       shape: new ammo.btSphereShape(options.radius!),
       // linearDamping: 0.75, // simulate friction
@@ -76,8 +76,7 @@ export class Sphere extends Entity {
 
     // Geometry
     const geo = new THREE.SphereGeometry(options.radius!);
-    const material = createDefaultMaterial();
-    const mesh = new THREE.Mesh(geo, material);
+    const mesh = new THREE.Mesh(geo, this.options.material);
     this.three.add(mesh);
   }
 };
