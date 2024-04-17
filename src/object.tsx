@@ -3,54 +3,79 @@ import { ammo } from './ammo';
 
 import { Entity } from './entity';
 
-export class Box extends Entity {
-  width: number = 2;
-  height: number = 2;
-  depth: number = 2;
+type BoxOptions = {
+  width?: number;
+  height?: number;
+  depth?: number;
+  mass?: number;
+  material?: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial | THREE.ShaderMaterial;
+};
 
-  constructor(
-    width: number = 2,
-    height: number = 2,
-    depth: number = 2,
-    mass: number = 1,
-    material?: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial | THREE.ShaderMaterial,
-  ) {
+const defaultBoxOptions: BoxOptions = {
+  width: 1,
+  height: 1,
+  depth: 1,
+  mass: 1,
+  material: undefined,
+};
+
+export class Box extends Entity {
+  options: BoxOptions;
+
+  constructor(options?: BoxOptions) {
+    // Merging defaults with user options
+    options = {...defaultSphereOptions, ...options};
+
     super({
-      mass: mass,
-      // material: new CANNON.Material('physics'),
+      mass: options.mass!,
       shape: new ammo.btBoxShape(new ammo.btVector3(
-        width * 0.5,
-        height * 0.5,
-        depth * 0.5
+        options.width! * 0.5,
+        options.height! * 0.5,
+        options.depth! * 0.5
       )),
     });
 
-    this.width = width;
-    this.height = height;
-    this.depth = depth;
+    this.options = options;
+    this.options.material = options.material || createDefaultMaterial();
 
     // Geometry
-    const geo = new THREE.BoxGeometry(width, height, depth);
-    const mesh = new THREE.Mesh(geo, material || createDefaultMaterial());
+    const geo = new THREE.BoxGeometry(options.width, options.height, options.depth);
+    const mesh = new THREE.Mesh(geo, options.material);
     this.three.add(mesh);
   }
 };
 
-export class Sphere extends Entity {
-  size: number;
+type SphereOptions = {
+  radius?: number;
+  mass?: number;
+  material?: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial | THREE.ShaderMaterial;
+};
 
-  constructor(size: number = 1) {
+const defaultSphereOptions: SphereOptions = {
+  radius: 1,
+  mass: 1,
+  material: undefined,
+};
+
+export class Sphere extends Entity {
+  options: SphereOptions;
+
+  constructor(options?: SphereOptions) {
+    // Merging defaults with user options
+    options = {...defaultSphereOptions, ...options};
+
     super({
       mass: 1,
       // material: new CANNON.Material('physics'),
-      shape: new ammo.btSphereShape(size),
+      shape: new ammo.btSphereShape(options.radius!),
       // linearDamping: 0.75, // simulate friction
     });
 
-    this.size = size;
+    this.options = options;
+    this.options.material = options.material || createDefaultMaterial();
 
     // Geometry
-    const geo = new THREE.SphereGeometry(size);
+    const geo = new THREE.SphereGeometry(options.radius!);
     const material = createDefaultMaterial();
     const mesh = new THREE.Mesh(geo, material);
     this.three.add(mesh);
