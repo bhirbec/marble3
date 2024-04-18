@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ammo } from './ammo';
 
-import { Entity } from './entity';
+import { PhysicEntity } from './entity';
 
 type BoxOptions = {
   width?: number;
@@ -19,7 +19,7 @@ const defaultBoxOptions: BoxOptions = {
   material: undefined,
 };
 
-export class Box extends Entity {
+export class Box extends PhysicEntity {
   options: BoxOptions;
 
   constructor(options?: BoxOptions) {
@@ -57,7 +57,7 @@ const defaultSphereOptions: SphereOptions = {
   material: undefined,
 };
 
-export class Sphere extends Entity {
+export class Sphere extends PhysicEntity {
   options: SphereOptions;
 
   constructor(options?: SphereOptions) {
