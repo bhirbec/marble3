@@ -5,7 +5,7 @@ import Stats from 'three/examples/jsm/libs/stats.module.js';
 import { Player } from './player';
 import Ammo from 'ammo'
 
-import { IEntity } from './entity';
+import { PhysicEntity, GraphicEntity } from './entity';
 import { ITerrain } from './terrain';
 
 
@@ -82,7 +82,7 @@ export class FPS extends BaseGame {
   paused: boolean = false;
 
   // entities is a hash of string to IEntity
-  entities: { [key: string]: IEntity } = {};
+  entities: { [key: string]: PhysicEntity | GraphicEntity } = {};
   entitiesPositions: { [key: string]: { x: number, z: number} } = {};
 
   constructor(physics: Ammo.btDiscreteDynamicsWorld) {
@@ -91,16 +91,16 @@ export class FPS extends BaseGame {
   }
 
   /* Add an entity to the world. */
-  add(entity: IEntity) {
+  add(entity: PhysicEntity | GraphicEntity) {
     this.scene.add(entity.three);
     this.entities[entity.id] = entity;
   }
 
   /* Remove an entity from the world. */
-  remove(entity: IEntity) {
+  remove(entity: PhysicEntity | GraphicEntity) {
     this.scene.remove(entity.three);
 
-    if (entity.body !== undefined) {
+    if (entity instanceof PhysicEntity) {
       this.physics.removeRigidBody(entity.body);
     }
 
@@ -185,7 +185,7 @@ export class FPS extends BaseGame {
       }
 
       // Update terrain around dynamic entities
-      if (entity.mass !== undefined && entity.mass > 0) {
+      if (entity instanceof PhysicEntity && entity.mass > 0) {
         const { x, z } = this.entitiesPositions[entityId] || { x: null, z: null };
         const newX = Math.floor(entity.position.x);
         const newZ = Math.floor(entity.position.z);
