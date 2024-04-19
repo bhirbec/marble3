@@ -3,7 +3,7 @@ import { ammo } from './ammo';
 
 import { PhysicEntity } from './entity';
 
-type BoxOptions = {
+export type BoxOptions = {
   width?: number;
   height?: number;
   depth?: number;
@@ -45,7 +45,7 @@ export class Box extends PhysicEntity {
   }
 };
 
-type SphereOptions = {
+export type SphereOptions = {
   radius?: number;
   mass?: number;
   material?: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial | THREE.ShaderMaterial;
