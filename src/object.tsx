@@ -9,6 +9,8 @@ type BoxOptions = {
   depth?: number;
   mass?: number;
   material?: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial | THREE.ShaderMaterial;
+  castShadow?: boolean;
+  receiveShadow?: boolean;
 };
 
 const defaultBoxOptions: BoxOptions = {
@@ -17,6 +19,8 @@ const defaultBoxOptions: BoxOptions = {
   depth: 1,
   mass: 1,
   material: undefined,
+  castShadow: true,
+  receiveShadow: true,
 };
 
 export class Box extends PhysicEntity {
@@ -41,6 +45,8 @@ export class Box extends PhysicEntity {
     // Geometry
     const geo = new THREE.BoxGeometry(options.width, options.height, options.depth);
     const mesh = new THREE.Mesh(geo, options.material);
+    mesh.castShadow = options.castShadow!;
+    mesh.receiveShadow = options.receiveShadow!;
     this.three.add(mesh);
   }
 };
@@ -49,12 +55,16 @@ type SphereOptions = {
   radius?: number;
   mass?: number;
   material?: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial | THREE.ShaderMaterial;
+  castShadow?: boolean,
+  receiveShadow?: boolean,
 };
 
 const defaultSphereOptions: SphereOptions = {
   radius: 1,
   mass: 1,
   material: undefined,
+  castShadow: true,
+  receiveShadow: true,
 };
 
 export class Sphere extends PhysicEntity {
@@ -77,6 +87,8 @@ export class Sphere extends PhysicEntity {
     // Geometry
     const geo = new THREE.SphereGeometry(options.radius!);
     const mesh = new THREE.Mesh(geo, this.options.material);
+    mesh.castShadow = options.castShadow!;
+    mesh.receiveShadow = options.receiveShadow!;
     this.three.add(mesh);
   }
 };
