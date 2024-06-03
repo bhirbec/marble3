@@ -23,7 +23,6 @@ export const defaultLights = () : THREE.Group => {
   // Create a ambient light
   const ambientLight = new THREE.AmbientLight();
   ambientLight.intensity = 0.5;
-  ambientLight.castShadow = true;
   three.add(ambientLight);
 
   return three;
