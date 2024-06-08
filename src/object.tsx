@@ -3,7 +3,7 @@ import { ammo } from './ammo';
 
 import { PhysicEntity } from './entity';
 
-type BoxOptions = {
+export type BoxOptions = {
   width?: number;
   height?: number;
   depth?: number;
