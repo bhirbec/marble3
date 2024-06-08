@@ -29,6 +29,36 @@ export const CreatePhysics = (): Ammo.btDiscreteDynamicsWorld => {
   return physicsWorld
 }
 
+export const createCharacterController = (size: number) => {
+    // Setup Ammo.js physics representation
+    const transform = new ammo.btTransform();
+    transform.setIdentity();
+    transform.setOrigin(new ammo.btVector3(0, size, 0));
+    transform.setRotation(new ammo.btQuaternion(0, 0, 0, 0));
+
+    const shape = new ammo.btSphereShape(size);
+    // TODO new ammo.btCapsuleShape(size / 2, size * 2)
+    const ghost = new ammo.btPairCachingGhostObject();
+    ghost.setWorldTransform(transform);
+    ghost.setCollisionShape(shape);
+    ghost.setCollisionFlags(2); // CF_CHARACTER_OBJECT
+    ghost.activate(true);
+
+    const controller = new ammo.btKinematicCharacterController(ghost, shape, 0.35, 1);
+    controller.setUseGhostSweepTest(true);
+    controller.setUpInterpolate(true);
+    controller.setGravity(GRAVITY);
+    controller.setMaxSlope(Math.PI / 3);
+    controller.canJump();
+    controller.setJumpSpeed(GRAVITY/2);
+    controller.setMaxJumpHeight(10);
+
+    physics.addCollisionObject(ghost, 32, -1);
+    physics.addAction(controller);
+
+    return { ghost, controller };
+}
+
 type closestCollision = {
   position: THREE.Vector3;
   normal: THREE.Vector3;
