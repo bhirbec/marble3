@@ -180,22 +180,26 @@ export class FPS extends BaseGame {
     for (let entityId in this.entities) {
       const entity = this.entities[entityId];
 
-      if (entity.update !== undefined) {
-        entity.update(delta);
+      if (entity.update === undefined) {
+        continue;
       }
+
+      const position = entity.update(delta);
+      if (position === null) {
+        continue;
+      }
+
+      const { x, z } = this.entitiesPositions[entityId] || { x: null, z: null };
+      const newX = Math.floor(position.x);
+      const newZ = Math.floor(position.z);
+      const hasMoved = x !== newX || z !== newZ;
 
       // Update terrain around dynamic entities
-      if (entity instanceof PhysicEntity && entity.mass > 0) {
-        const { x, z } = this.entitiesPositions[entityId] || { x: null, z: null };
-        const newX = Math.floor(entity.position.x);
-        const newZ = Math.floor(entity.position.z);
-
-        // Generate the terrain arround the new position
-        if (x !== newX || z !== newZ) {
-          terrain.update(this.physics, entityId, newX, newZ);
-          this.entitiesPositions[entity.id] = { x: newX, z: newZ };
-        }
+      if (hasMoved) {
+        terrain.update(this.physics, entityId, newX, newZ);
       }
+
+      this.entitiesPositions[entity.id] = { x: newX, z: newZ };
     };
   }
 };
