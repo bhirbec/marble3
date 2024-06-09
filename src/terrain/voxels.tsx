@@ -8,12 +8,11 @@ import { ITerrain } from './index';
 const blockSize = 1;
 const halfBlockSize = blockSize * 0.5;
 
-export interface IBlock {
-  id: string;
-  name?: string;
-  color: number | null;
-  material?: THREE.Material | THREE.Material[];
-}
+// TODO: rename to MaterialMap and use better hashtable interface
+interface MaterialManager {
+  types: { [key: string]: THREE.Material | THREE.Material[]; };
+  getTypeAt(x?: number, y?: number, z?: number, terrain?: BaseVoxelTerrain): string;
+};
 
 type NoiseParams = {
   seed: number;
@@ -35,33 +34,37 @@ type Block = {
 abstract class BaseVoxelTerrain {
   three: THREE.Group;
   width: number;
-  noiseParams: NoiseParams;
   heightMap: number[][] = [];
   simplex: SimplexNoise;
-  blockTypes: { [key: string]: IBlock } = {
-    green: {
-      id: 'green',
-      color: 0x05f511,
-      material: new THREE.MeshLambertMaterial({ color: 0x05f511, wireframe: true}),
-    }
+
+  noiseParams: NoiseParams = {
+    seed: 122,
+    scale: 100,
+    magnitude: 20,
+    offset: 1,
   };
 
-  constructor(width: number = 50) {
+  materialManager: MaterialManager = {
+    types: {
+      green: new THREE.MeshLambertMaterial({ color: 0x05f511, wireframe: true }),
+    },
+    getTypeAt(): string {
+      return 'green';
+    }
+  }
+
+  constructor(width: number = 50, materialManager?: MaterialManager, noiseParams?: NoiseParams) {
     this.width = width;
     this.three = new THREE.Group();
-
-    this.noiseParams = {
-      seed: 122,
-      scale: 100,
-      magnitude: 20,
-      offset: 1,
-    };
+    this.materialManager = materialManager || this.materialManager;
+    this.noiseParams = noiseParams || this.noiseParams;
 
     const rng = new RNG(this.noiseParams.seed);
     this.simplex = new SimplexNoise(rng);
   }
 
   public generate() {
+    // TODO: turn the heightMap into its own class?
     this.heightMap = this.generateHeightMap();
     this.generateMeshes();
   }
@@ -168,14 +171,14 @@ abstract class BaseVoxelTerrain {
     const meshes: { [key: string]: THREE.InstancedMesh } = {};
     const geometry = new THREE.BoxGeometry();
 
-    Object.values(this.blockTypes).forEach((blockType: IBlock) => {
-      const mesh = new THREE.InstancedMesh(geometry, blockType.material, maxInstancedCount);
+    for (const [id, material] of Object.entries(this.materialManager.types)) {
+      const mesh = new THREE.InstancedMesh(geometry, material, maxInstancedCount);
       mesh.count = 0;
-      mesh.name = blockType.id;
+      mesh.name = id;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
-      meshes[blockType.id] = mesh;
-    });
+      meshes[id] = mesh;
+    };
 
     const matrix = new THREE.Matrix4();
     for (let x = 0; x < this.width; x++) {
@@ -184,7 +187,8 @@ abstract class BaseVoxelTerrain {
         let y = height;
 
         while (this.isBlockVisible(x, y, z)) {
-          const blockId = this.blockTypeAt(x, y, z);
+          // TODO: we pass this as an argument... does it create a circular dependency?
+          const blockId = this.materialManager.getTypeAt(x, y, z, this);
           const mesh = meshes[blockId];
           const instanceId = mesh.count;
 
