@@ -8,8 +8,7 @@ import { ITerrain } from './index';
 const blockSize = 1;
 const halfBlockSize = blockSize * 0.5;
 
-// TODO: rename to MaterialMap and use better hashtable interface
-interface MaterialManager {
+interface MaterialMap {
   types: { [key: string]: THREE.Material | THREE.Material[]; };
   getTypeAt(x?: number, y?: number, z?: number, terrain?: BaseVoxelTerrain): string;
 };
@@ -44,7 +43,7 @@ abstract class BaseVoxelTerrain {
     offset: 1,
   };
 
-  materialManager: MaterialManager = {
+  materialMap: MaterialMap = {
     types: {
       green: new THREE.MeshLambertMaterial({ color: 0x05f511, wireframe: true }),
     },
@@ -53,10 +52,10 @@ abstract class BaseVoxelTerrain {
     }
   }
 
-  constructor(width: number = 50, materialManager?: MaterialManager, noiseParams?: NoiseParams) {
+  constructor(width: number = 50, materialMap?: MaterialMap, noiseParams?: NoiseParams) {
     this.width = width;
     this.three = new THREE.Group();
-    this.materialManager = materialManager || this.materialManager;
+    this.materialMap = materialMap || this.materialMap;
     this.noiseParams = noiseParams || this.noiseParams;
 
     const rng = new RNG(this.noiseParams.seed);
@@ -171,7 +170,7 @@ abstract class BaseVoxelTerrain {
     const meshes: { [key: string]: THREE.InstancedMesh } = {};
     const geometry = new THREE.BoxGeometry();
 
-    for (const [id, material] of Object.entries(this.materialManager.types)) {
+    for (const [id, material] of Object.entries(this.materialMap.types)) {
       const mesh = new THREE.InstancedMesh(geometry, material, maxInstancedCount);
       mesh.count = 0;
       mesh.name = id;
@@ -188,8 +187,8 @@ abstract class BaseVoxelTerrain {
 
         while (this.isBlockVisible(x, y, z)) {
           // TODO: we pass this as an argument... does it create a circular dependency?
-          const blockId = this.materialManager.getTypeAt(x, y, z, this);
-          const mesh = meshes[blockId];
+          const id = this.materialMap.getTypeAt(x, y, z, this);
+          const mesh = meshes[id];
           const instanceId = mesh.count;
 
           matrix.setPosition(x + halfBlockSize, y - halfBlockSize, z + halfBlockSize);
@@ -223,10 +222,6 @@ abstract class BaseVoxelTerrain {
       y > backHeight ||
       y > forwardHeight
     );
-  }
-
-  blockTypeAt(x: number, y: number, z: number): string {
-    return 'green';
   }
 
   protected generateMeshesFromBodies(blocks: { [key: string]: Block }) {
