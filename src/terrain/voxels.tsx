@@ -25,9 +25,6 @@ type Block = {
   z: number;
   widthX: number;
   lengthZ: number;
-  shape: Ammo.btBoxShape;
-  halfExtents: Ammo.btVector3;
-  body: Ammo.btRigidBody;
 };
 
 abstract class BaseVoxelTerrain {
@@ -126,7 +123,7 @@ abstract class BaseVoxelTerrain {
         }
 
         const { widthX, lengthZ } = findLargestRectangle(x, z);
-        blocks[`${x},${z}`] = this.makeBlock(x, z, widthX, lengthZ);
+        blocks[`${x},${z}`] = {x, z, widthX, lengthZ};
 
         // Mark relevant blocks as merged
         for (let markX = x; markX < x + widthX; markX++) {
@@ -140,7 +137,7 @@ abstract class BaseVoxelTerrain {
     return blocks;
   }
 
-  makeBlock(x: number, z: number, widthX: number, lengthZ: number): Block {
+  makeBody(x: number, z: number, widthX: number, lengthZ: number): Ammo.btRigidBody {
     const halfExtents = new ammo.btVector3(widthX * halfBlockSize, halfBlockSize, lengthZ * halfBlockSize);
     const shape = new ammo.btBoxShape(halfExtents);
 
@@ -153,9 +150,7 @@ abstract class BaseVoxelTerrain {
 
     const motionState = new ammo.btDefaultMotionState(transform);
     const rbInfo = new ammo.btRigidBodyConstructionInfo(0, motionState, shape);
-    const body = new ammo.btRigidBody(rbInfo);
-
-    return {x, z, widthX, lengthZ, halfExtents, shape, body};
+    return new ammo.btRigidBody(rbInfo);
   }
 
   generateMeshes() {
@@ -228,29 +223,31 @@ abstract class BaseVoxelTerrain {
     this.three.clear();
 
     Object.values(blocks).forEach(block => {
-      // block.body used to be a CANNON.Body and is now an Ammo.btRigidBody
-      const body = block.body;
+      const body = this.makeBody(block.x, block.z, block.widthX, block.lengthZ);
       const motionState = body.getMotionState();
 
       if (motionState) {
-        // Ammo.js uses btTransform to get position and orientation
-        const transform = new ammo.btTransform();
-        motionState.getWorldTransform(transform);
-
-        const pos = transform.getOrigin();
-        const quat = transform.getRotation();
-        const halfExtents = block.halfExtents
-
         const material = new THREE.MeshLambertMaterial({
           color: Math.random() * 0x080808,
           side: THREE.DoubleSide,
         });
+
+        const halfExtents = new ammo.btVector3(
+          block.widthX * halfBlockSize,
+          halfBlockSize,
+          block.lengthZ * halfBlockSize
+        );
 
         const geometry = new THREE.BoxGeometry(
           halfExtents.x() * 2,
           halfExtents.y() * 2,
           halfExtents.z() * 2
         );
+
+        const transform = new ammo.btTransform();
+        motionState.getWorldTransform(transform);
+        const pos = transform.getOrigin();
+        const quat = transform.getRotation();
 
         const mesh = new THREE.Mesh(geometry, material);
         mesh.position.set(pos.x(), pos.y(), pos.z());
@@ -264,7 +261,7 @@ abstract class BaseVoxelTerrain {
 
 export class VoxelTerrain extends BaseVoxelTerrain implements ITerrain {
   // keep track of the blocks per entity
-  blocksPerEntity: { [entityId: string]: { [key: string]: Block } } = {};
+  bodiesPerEntity: { [entityId: string]: Ammo.btRigidBody[] } = {};
 
   update(world: Ammo.btDiscreteDynamicsWorld, entityId: string, posX : number, posZ : number) {
     // This is the radius of the physical world around the player. Ideally, this should be
@@ -277,15 +274,15 @@ export class VoxelTerrain extends BaseVoxelTerrain implements ITerrain {
     const endX = Math.min(posX + radius, this.width);
     const endZ = Math.min(posZ + radius, this.width);
 
-    // // Remove previous blocks. TODO: this is not optimal since we
-    // // could reuse some of the blocks
-    const prevBlocks = this.blocksPerEntity[entityId] || {};
-    Object.values(prevBlocks).forEach(block => world.removeRigidBody(block.body));
+    // Remove previous bodies
+    const prevBodies = this.bodiesPerEntity[entityId] || [];
+    prevBodies.forEach(body => world.removeRigidBody(body));
 
-    // // Update physical world arround the enity
+    // Update physical world arround the entity
     const blocks = this.makeBlocks(startX, endX, startZ, endZ);
-    this.blocksPerEntity[entityId] = blocks;
-    Object.values(blocks).forEach(block => world.addRigidBody(block.body))
+    const bodies = Object.values(blocks).map(block => this.makeBody(block.x, block.z, block.widthX, block.lengthZ));
+    this.bodiesPerEntity[entityId] = bodies;
+    bodies.forEach(body => world.addRigidBody(body));
 
     // Update meshes from the physical world (debug only)
     // this.generateMeshesFromBodies(blocks);
@@ -398,16 +395,20 @@ export class VoxelTerrain extends BaseVoxelTerrain implements ITerrain {
 
 /* Same as VoxelTerrain but generates the physics of the terrain whole at once.
 TODO: maybe we could merge this with VoxelTerrain and add a generateInFull bool parameter? */
-class FullVoxelTerrain extends BaseVoxelTerrain {
+export class FullVoxelTerrain extends BaseVoxelTerrain {
   created: boolean = false;
 
-  update(world: Ammo.btDiscreteDynamicsWorld, entityId: string, posX : number, posZ : number) {
+  update(world: Ammo.btDiscreteDynamicsWorld) {
     if (this.created) {
       return;
     }
 
     const blocks = this.makeBlocks(0, this.width, 0, this.width)
-    Object.values(blocks).forEach(block => world.addRigidBody(block.body))
+    Object.values(blocks).forEach(block => {
+      const body = this.makeBody(block.x, block.z, block.widthX, block.lengthZ);
+      world.addRigidBody(body)
+    });
+
     this.created = true
   }
 };
