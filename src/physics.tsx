@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { ammo } from './ammo';
-import Ammo from 'ammo'
+import { ammo, Ammo } from './ammo';
 
 const GRAVITY = 10
 
