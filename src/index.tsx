@@ -3,12 +3,10 @@ import * as THREE from 'three';
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
 import Stats from 'three/examples/jsm/libs/stats.module.js';
 
+import { Ammo } from './ammo';
 import { Player } from './player';
-import Ammo from 'ammo'
-
 import { PhysicEntity, GraphicEntity } from './entity';
 import { ITerrain } from './terrain';
-
 
 export class BaseGame {
   renderer: THREE.WebGLRenderer;

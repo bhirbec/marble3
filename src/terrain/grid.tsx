@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import Ammo from 'ammo';
-import { ammo } from '../ammo';
+import { ammo, Ammo } from '../ammo';
 
 import { ITerrain } from './index';
 

@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import Ammo from 'ammo';
-import { ammo } from '../ammo';
+import { ammo, Ammo } from '../ammo';
 import { SimplexNoise } from 'three/examples/jsm/math/SimplexNoise.js';
 
 import { ITerrain } from './index';
