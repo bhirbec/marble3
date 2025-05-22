@@ -196,10 +196,10 @@ export class FPS extends BaseGame {
   }
 
   // Store registered collision callbacks
-  private collisionCallbacks: Map<string, (entity1: PhysicEntity | KinematicEntity, entity2: PhysicEntity | KinematicEntity) => void> = new Map();
+  private collisionCallbacks: Map<string, (entity1: PhysicEntity | KinematicEntity | Player, entity2: PhysicEntity | KinematicEntity | Player) => void> = new Map();
 
   // Method to register a collision callback
-  registerCollisionCallback(entity1: PhysicEntity, entity2: PhysicEntity, callback: (entity1: PhysicEntity | KinematicEntity, entity2: PhysicEntity | KinematicEntity) => void): void {
+  registerCollisionCallback(entity1: PhysicEntity | KinematicEntity | Player, entity2: PhysicEntity | KinematicEntity | Player, callback: (entity1: PhysicEntity | KinematicEntity | Player, entity2: PhysicEntity | KinematicEntity | Player) => void): void {
     const key = this.generateKey(entity1, entity2);
     this.collisionCallbacks.set(key, callback);
   }
@@ -209,6 +209,7 @@ export class FPS extends BaseGame {
     const dispatcher = this.physics.getDispatcher();
     const numManifolds = dispatcher.getNumManifolds();
 
+    // Standard rigid body collisions
     for (let i = 0; i < numManifolds; i++) {
       const contactManifold = dispatcher.getManifoldByIndexInternal(i);
       const body0: Ammo.btCollisionObject = contactManifold.getBody0();
@@ -218,19 +219,24 @@ export class FPS extends BaseGame {
       const entity2 = this.getEntityByBody(body1);
 
       if (entity1 && entity2) {
-        // Generate a key to check if there's a registered callback for this pair of entities
-        const key = this.generateKey(entity1, entity2);
+        const key = this.generateKey(entity1, entity2,);
         if (this.collisionCallbacks.has(key)) {
           const callback = this.collisionCallbacks.get(key);
           if (callback) {
             const numContacts = contactManifold.getNumContacts();
+            // If there are no contacts, this may be a ghost object overlap. Ghost objects (like
+            // Player or KinematicEntity with only a ghost) do not generate contact points in the
+            // manifold.
+            if (numContacts === 0) {
+              callback(entity1, entity2);
+              break
+            }
 
             for (let j = 0; j < numContacts; j++) {
               const pt = contactManifold.getContactPoint(j);
               if (pt.getDistance() < 0) {
-                // Call the registered callback if a collision is detected
                 callback(entity1, entity2);
-                break
+                break;
               }
             }
           }
@@ -240,14 +246,14 @@ export class FPS extends BaseGame {
   }
 
   // Helper method to generate a unique key for entity pairs
-  private generateKey(entity1: PhysicEntity | KinematicEntity, entity2: PhysicEntity | KinematicEntity): string {
+  private generateKey(entity1: PhysicEntity | KinematicEntity | Player, entity2: PhysicEntity | KinematicEntity | Player): string {
     const idA = entity1.id;
     const idB = entity2.id;
     return idA < idB ? `${idA}-${idB}` : `${idB}-${idA}`;
   }
 
   // Helper method to get PhysicEntity by its Ammo body
-  private getEntityByBody(collisionObject: Ammo.btCollisionObject): PhysicEntity | KinematicEntity | undefined {
+  private getEntityByBody(collisionObject: Ammo.btCollisionObject): PhysicEntity | KinematicEntity | Player | undefined {
     for (const id in this.entities) {
       const entity = this.entities[id];
       // Check if the entity is a PhysicEntity and if its body matches
@@ -257,8 +263,8 @@ export class FPS extends BaseGame {
           return entity;
         }
       }
-
-      if (entity instanceof KinematicEntity) {
+      // Check for KinematicEntity or Player (Player extends KinematicEntity)
+      if (entity instanceof KinematicEntity || entity instanceof Player) {
         const ghost: Ammo.btPairCachingGhostObject = entity.ghost;
         if (ghost.getCollisionShape() === collisionObject.getCollisionShape()) {
           return entity;
