@@ -31,7 +31,7 @@ export const CreatePhysics = (): Ammo.btDiscreteDynamicsWorld => {
 export const createCharacterController = (shape: Ammo.btCollisionShape) => {
     const transform = new ammo.btTransform();
     transform.setIdentity();
-    // transform.setOrigin(new ammo.btVector3(0, 0, 0));
+    transform.setOrigin(new ammo.btVector3(0, 0, 0));
     transform.setRotation(new ammo.btQuaternion(0, 0, 0, 0));
 
     const ghost = new ammo.btPairCachingGhostObject();

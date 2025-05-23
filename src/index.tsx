@@ -83,7 +83,7 @@ export class FPS extends BaseGame {
   paused: boolean = false;
 
   // entities is a hash of string to IEntity
-  entities: { [id: string]: PhysicEntity | GraphicEntity } = {};
+  entities: { [id: string]: PhysicEntity | GraphicEntity | Player } = {};
   entitiesPositions: { [key: string]: { x: number, z: number} } = {};
 
   constructor(physics: Ammo.btDiscreteDynamicsWorld) {
@@ -212,14 +212,24 @@ export class FPS extends BaseGame {
     // Standard rigid body collisions
     for (let i = 0; i < numManifolds; i++) {
       const contactManifold = dispatcher.getManifoldByIndexInternal(i);
-      const body0: Ammo.btCollisionObject = contactManifold.getBody0();
-      const body1: Ammo.btCollisionObject = contactManifold.getBody1();
+      const body1: Ammo.btCollisionObject = contactManifold.getBody0();
+      const body2: Ammo.btCollisionObject = contactManifold.getBody1();
 
-      const entity1 = this.getEntityByBody(body0);
-      const entity2 = this.getEntityByBody(body1);
+      // Mapping entities from btCollisionObject was challenging. Initially, we iterated over
+      // all entities to match collision shapes (entity.body.getCollisionShape() === body1.getCollisionShape()),
+      // which was inefficient. Attempts to use setUserPointer() for ID mapping were unreliable.
+      // Ultimately, we implemented setEntityId/getEntityId for robust entity identification.
+
+      // @ts-ignore
+      const id1 = body1.getCollisionShape().getEntityId()
+      const entity1 = this.entities[id1] as PhysicEntity | KinematicEntity
+
+      // @ts-ignore
+      const id2 = body2.getCollisionShape().getEntityId()
+      const entity2 = this.entities[id2] as PhysicEntity | KinematicEntity;
 
       if (entity1 && entity2) {
-        const key = this.generateKey(entity1, entity2,);
+        const key = this.generateKey(entity1, entity2);
         if (this.collisionCallbacks.has(key)) {
           const callback = this.collisionCallbacks.get(key);
           if (callback) {
@@ -250,27 +260,5 @@ export class FPS extends BaseGame {
     const idA = entity1.id;
     const idB = entity2.id;
     return idA < idB ? `${idA}-${idB}` : `${idB}-${idA}`;
-  }
-
-  // Helper method to get PhysicEntity by its Ammo body
-  private getEntityByBody(collisionObject: Ammo.btCollisionObject): PhysicEntity | KinematicEntity | Player | undefined {
-    for (const id in this.entities) {
-      const entity = this.entities[id];
-      // Check if the entity is a PhysicEntity and if its body matches
-      if (entity instanceof PhysicEntity) {
-        const body: Ammo.btRigidBody = entity.body;
-        if (body.getCollisionShape() === collisionObject.getCollisionShape()) {
-          return entity;
-        }
-      }
-      // Check for KinematicEntity or Player (Player extends KinematicEntity)
-      if (entity instanceof KinematicEntity || entity instanceof Player) {
-        const ghost: Ammo.btPairCachingGhostObject = entity.ghost;
-        if (ghost.getCollisionShape() === collisionObject.getCollisionShape()) {
-          return entity;
-        }
-      }
-    }
-    return undefined;
   }
 }
