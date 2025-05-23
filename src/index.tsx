@@ -5,7 +5,8 @@ import Stats from 'three/examples/jsm/libs/stats.module.js';
 
 import { Ammo } from './ammo';
 import { Player } from './player';
-import { PhysicEntity, GraphicEntity } from './entity';
+
+import { PhysicEntity, GraphicEntity, KinematicEntity } from './entity';
 import { ITerrain } from './terrain';
 
 export class BaseGame {
@@ -76,17 +77,20 @@ export class Game extends BaseGame {
 
 export class FPS extends BaseGame {
   physics: Ammo.btDiscreteDynamicsWorld;
+
   timeStep: number = 1 / 60;
   maxSubSteps: number = 10; // Maximum number of steps to subdivide the delta time into
   paused: boolean = false;
 
   // entities is a hash of string to IEntity
-  entities: { [key: string]: PhysicEntity | GraphicEntity } = {};
+  entities: { [id: string]: PhysicEntity | GraphicEntity | Player } = {};
   entitiesPositions: { [key: string]: { x: number, z: number} } = {};
 
   constructor(physics: Ammo.btDiscreteDynamicsWorld) {
     super();
     this.physics = physics;
+
+    // this.physics.setContactProcessedCallback(15);
   }
 
   /* Add an entity to the world. */
@@ -105,18 +109,6 @@ export class FPS extends BaseGame {
 
     delete this.entities[entity.id];
   }
-
-  // handleCollision(entity1: Entity, entity2: Entity, callback: () => void) {
-  //   const body1 = entity1.body;
-  //   const body2 = entity2.body;
-
-  //   body1.addEventListener('collide', (event: { contact: CANNON.ContactEquation }) => {
-  //     const collidedBody = event.contact.bi === body1 ? event.contact.bj : event.contact.bi;
-  //     if (collidedBody.id === body2.id) {
-  //       callback();
-  //     }
-  //   });
-  // };
 
   pause() {
     this.paused = true;
@@ -151,6 +143,7 @@ export class FPS extends BaseGame {
 
       if (!this.paused) {
         this.physics.stepSimulation(delta, this.maxSubSteps, this.timeStep);
+        this.manageCollisions();
         this.update(terrain, delta);
       }
 
@@ -201,4 +194,71 @@ export class FPS extends BaseGame {
       this.entitiesPositions[entity.id] = { x: newX, z: newZ };
     };
   }
-};
+
+  // Store registered collision callbacks
+  private collisionCallbacks: Map<string, (entity1: PhysicEntity | KinematicEntity | Player, entity2: PhysicEntity | KinematicEntity | Player) => void> = new Map();
+
+  // Method to register a collision callback
+  registerCollisionCallback(entity1: PhysicEntity | KinematicEntity | Player, entity2: PhysicEntity | KinematicEntity | Player, callback: (entity1: PhysicEntity | KinematicEntity | Player, entity2: PhysicEntity | KinematicEntity | Player) => void): void {
+    const key = this.generateKey(entity1, entity2);
+    this.collisionCallbacks.set(key, callback);
+  }
+
+  // Manage collisions (called every frame)
+  manageCollisions() {
+    const dispatcher = this.physics.getDispatcher();
+    const numManifolds = dispatcher.getNumManifolds();
+
+    // Standard rigid body collisions
+    for (let i = 0; i < numManifolds; i++) {
+      const contactManifold = dispatcher.getManifoldByIndexInternal(i);
+      const body1: Ammo.btCollisionObject = contactManifold.getBody0();
+      const body2: Ammo.btCollisionObject = contactManifold.getBody1();
+
+      // Mapping entities from btCollisionObject was challenging. Initially, we iterated over
+      // all entities to match collision shapes (entity.body.getCollisionShape() === body1.getCollisionShape()),
+      // which was inefficient. Attempts to use setUserPointer() for ID mapping were unreliable.
+      // Ultimately, we implemented setEntityId/getEntityId for robust entity identification.
+
+      // @ts-ignore
+      const id1 = body1.getCollisionShape().getEntityId()
+      const entity1 = this.entities[id1] as PhysicEntity | KinematicEntity
+
+      // @ts-ignore
+      const id2 = body2.getCollisionShape().getEntityId()
+      const entity2 = this.entities[id2] as PhysicEntity | KinematicEntity;
+
+      if (entity1 && entity2) {
+        const key = this.generateKey(entity1, entity2);
+        if (this.collisionCallbacks.has(key)) {
+          const callback = this.collisionCallbacks.get(key);
+          if (callback) {
+            const numContacts = contactManifold.getNumContacts();
+            // If there are no contacts, this may be a ghost object overlap. Ghost objects (like
+            // Player or KinematicEntity with only a ghost) do not generate contact points in the
+            // manifold.
+            if (numContacts === 0) {
+              callback(entity1, entity2);
+              break
+            }
+
+            for (let j = 0; j < numContacts; j++) {
+              const pt = contactManifold.getContactPoint(j);
+              if (pt.getDistance() < 0) {
+                callback(entity1, entity2);
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Helper method to generate a unique key for entity pairs
+  private generateKey(entity1: PhysicEntity | KinematicEntity | Player, entity2: PhysicEntity | KinematicEntity | Player): string {
+    const idA = entity1.id;
+    const idB = entity2.id;
+    return idA < idB ? `${idA}-${idB}` : `${idB}-${idA}`;
+  }
+}
