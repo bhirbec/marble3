@@ -9,6 +9,10 @@ import { Player } from './player';
 import { PhysicEntity, GraphicEntity, KinematicEntity } from './entity';
 import { ITerrain } from './terrain';
 
+// Horizontal (x/z) distance between two world positions.
+const distance2D = (a: THREE.Vector3, b: THREE.Vector3): number =>
+  Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
+
 export class BaseGame {
   renderer: THREE.WebGLRenderer;
   stats: Stats;
@@ -86,6 +90,15 @@ export class FPS extends BaseGame {
   entities: { [id: string]: PhysicEntity | GraphicEntity | Player } = {};
   entitiesPositions: { [key: string]: { x: number, z: number} } = {};
 
+  // Interaction subsystem: entities registered here receive engine-dispatched
+  // 'focus' / 'blur' / 'interact' events based on player proximity + the
+  // interact key. Only one entity is "focused" (nearest in range) at a time.
+  player?: Player;
+  private interactables = new Map<PhysicEntity | KinematicEntity, number>();
+  private focused: PhysicEntity | KinematicEntity | null = null;
+  private interacting = false;
+  interactKey: string = 'KeyE';
+
   constructor(physics: Ammo.btDiscreteDynamicsWorld) {
     super();
     this.physics = physics;
@@ -93,10 +106,16 @@ export class FPS extends BaseGame {
     // this.physics.setContactProcessedCallback(15);
   }
 
-  /* Add an entity to the world. */
+  /* Add an entity to the world. Entities that declare an `interactRange` (and
+     have a world position) are automatically registered as interactable. */
   add(entity: PhysicEntity | GraphicEntity) {
     this.scene.add(entity.three);
     this.entities[entity.id] = entity;
+
+    if (entity.interactRange !== undefined &&
+        (entity instanceof PhysicEntity || entity instanceof KinematicEntity)) {
+      this.interactables.set(entity, entity.interactRange);
+    }
   }
 
   /* Remove an entity from the world. */
@@ -105,6 +124,14 @@ export class FPS extends BaseGame {
 
     if (entity instanceof PhysicEntity) {
       this.physics.removeRigidBody(entity.body);
+    }
+
+    if (entity instanceof PhysicEntity || entity instanceof KinematicEntity) {
+      this.interactables.delete(entity);
+      if (this.focused === entity) {
+        this.focused.dispatchEvent({ type: 'blur' } as never);
+        this.focused = null;
+      }
     }
 
     delete this.entities[entity.id];
@@ -119,6 +146,7 @@ export class FPS extends BaseGame {
   }
 
   start(terrain: ITerrain, player: Player) : HTMLElement {
+    this.player = player;
     const x = player.position.x;
     const z = player.position.z;
     const y = 10;
@@ -145,6 +173,7 @@ export class FPS extends BaseGame {
         this.physics.stepSimulation(delta, this.maxSubSteps, this.timeStep);
         this.manageCollisions();
         this.update(terrain, delta);
+        this.updateFocus();
       }
 
       this.stats.update();
@@ -163,7 +192,66 @@ export class FPS extends BaseGame {
       this.renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    // Interact key: trigger an interaction with the focused entity (if any).
+    // Ignored while an interaction is already in progress so typing the key in
+    // a dialog doesn't re-fire it.
+    document.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.code === this.interactKey && !this.interacting && this.focused) {
+        e.preventDefault();
+        this.triggerInteract();
+      }
+    });
+
     return this.createContainer();
+  }
+
+  /* The entity currently in interaction range (nearest), or null. */
+  focusedInteractable(): PhysicEntity | KinematicEntity | null {
+    return this.focused;
+  }
+
+  /* Recompute the focused interactable (nearest within its range) and dispatch
+     'blur' on the one losing focus and 'focus' on the one gaining it. */
+  private updateFocus() {
+    if (this.interacting || !this.player) {
+      return;
+    }
+
+    let nearest: PhysicEntity | KinematicEntity | null = null;
+    let nearestDist = Infinity;
+    for (const [entity, range] of this.interactables) {
+      const d = distance2D(this.player.position, entity.position);
+      if (d <= range && d < nearestDist) {
+        nearestDist = d;
+        nearest = entity;
+      }
+    }
+
+    if (nearest !== this.focused) {
+      if (this.focused) {
+        this.focused.dispatchEvent({ type: 'blur' } as never);
+      }
+      this.focused = nearest;
+      if (nearest) {
+        nearest.dispatchEvent({ type: 'focus' } as never);
+      }
+    }
+  }
+
+  /* Start an interaction with the focused entity: disable player input and
+     dispatch 'interact' with a `done` callback the handler calls when finished
+     (which re-enables input). Safe to call from tests. */
+  triggerInteract() {
+    if (this.interacting || !this.focused || !this.player) {
+      return;
+    }
+    this.interacting = true;
+    this.player.inputController.setEnabled(false);
+    const done = () => {
+      this.interacting = false;
+      this.player?.inputController.setEnabled(true);
+    };
+    this.focused.dispatchEvent({ type: 'interact', player: this.player, done } as never);
   }
 
   /* Update the physics world and the meshes. Must be called every frame. */
