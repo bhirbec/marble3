@@ -106,10 +106,16 @@ export class FPS extends BaseGame {
     // this.physics.setContactProcessedCallback(15);
   }
 
-  /* Add an entity to the world. */
+  /* Add an entity to the world. Entities that declare an `interactRange` (and
+     have a world position) are automatically registered as interactable. */
   add(entity: PhysicEntity | GraphicEntity) {
     this.scene.add(entity.three);
     this.entities[entity.id] = entity;
+
+    if (entity.interactRange !== undefined &&
+        (entity instanceof PhysicEntity || entity instanceof KinematicEntity)) {
+      this.interactables.set(entity, entity.interactRange);
+    }
   }
 
   /* Remove an entity from the world. */
@@ -118,6 +124,14 @@ export class FPS extends BaseGame {
 
     if (entity instanceof PhysicEntity) {
       this.physics.removeRigidBody(entity.body);
+    }
+
+    if (entity instanceof PhysicEntity || entity instanceof KinematicEntity) {
+      this.interactables.delete(entity);
+      if (this.focused === entity) {
+        this.focused.dispatchEvent({ type: 'blur' } as never);
+        this.focused = null;
+      }
     }
 
     delete this.entities[entity.id];
@@ -189,12 +203,6 @@ export class FPS extends BaseGame {
     });
 
     return this.createContainer();
-  }
-
-  /* Register an entity to receive 'focus'/'blur'/'interact' events when the
-     player is within `range` (x/z) units of it. */
-  registerInteractable(entity: PhysicEntity | KinematicEntity, range: number) {
-    this.interactables.set(entity, range);
   }
 
   /* The entity currently in interaction range (nearest), or null. */
