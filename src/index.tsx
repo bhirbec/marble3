@@ -147,16 +147,12 @@ export class FPS extends BaseGame {
 
   start(terrain: ITerrain, player: Player) : HTMLElement {
     this.player = player;
-    const x = player.position.x;
-    const z = player.position.z;
-    const y = 10;
 
-    // Position the camera
-    this.camera.position.set(x - 25, y, z)
-
-    // Position orbit controls
-    this.orbit.target.set(x, 0, z);
-    this.orbit.update();
+    // The home view is always first-person (player.camera). The BaseGame
+    // orbit/overview camera is unused here, so disable it — otherwise it would
+    // capture mouse drags on the canvas whenever the pointer is unlocked (e.g.
+    // after pressing Esc) and quietly fight the controls.
+    this.orbit.enabled = false;
 
     // Add terrain
     terrain.generate();
@@ -177,8 +173,10 @@ export class FPS extends BaseGame {
       }
 
       this.stats.update();
-      const cam = player.inputController.isLocked() ? player.camera : this.camera;
-      this.renderer.render(this.scene, cam);
+      // Always render the first-person camera. Pressing Esc releases pointer
+      // lock (mouse-look pauses until the next move/click) but no longer swaps
+      // to the elevated overview camera.
+      this.renderer.render(this.scene, player.camera);
 
       previousTime = currentTime;
     });
