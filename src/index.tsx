@@ -9,9 +9,8 @@ import { Player } from './player';
 import { PhysicEntity, GraphicEntity, KinematicEntity } from './entity';
 import { ITerrain } from './terrain';
 
-// Horizontal (x/z) distance between two world positions.
-const distance2D = (a: THREE.Vector3, b: THREE.Vector3): number =>
-  Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
+// The look-at ray is always cast through the centre of the screen (the crosshair).
+const SCREEN_CENTER = new THREE.Vector2(0, 0);
 
 export class BaseGame {
   renderer: THREE.WebGLRenderer;
@@ -90,14 +89,18 @@ export class FPS extends BaseGame {
   entities: { [id: string]: PhysicEntity | GraphicEntity | Player } = {};
   entitiesPositions: { [key: string]: { x: number, z: number} } = {};
 
-  // Interaction subsystem: entities registered here receive engine-dispatched
-  // 'focus' / 'blur' / 'interact' events based on player proximity + the
-  // interact key. Only one entity is "focused" (nearest in range) at a time.
+  // Interaction subsystem: a ray cast from the screen centre (the crosshair —
+  // a "look-at cursor") picks the entity directly under it; that entity receives
+  // engine 'focus' / 'blur' / 'interact' events. A left click (or the legacy
+  // interact key) fires 'interact'. Only one entity is "focused" at a time.
   player?: Player;
   private interactables = new Map<PhysicEntity | KinematicEntity, number>();
   private focused: PhysicEntity | KinematicEntity | null = null;
   private interacting = false;
   interactKey: string = 'KeyE';
+  private raycaster = new THREE.Raycaster();
+  private crosshair?: HTMLElement;
+  maxInteractDistance = 30; // how far the look-at ray reaches (world units)
 
   constructor(physics: Ammo.btDiscreteDynamicsWorld) {
     super();
@@ -115,6 +118,7 @@ export class FPS extends BaseGame {
     if (entity.interactRange !== undefined &&
         (entity instanceof PhysicEntity || entity instanceof KinematicEntity)) {
       this.interactables.set(entity, entity.interactRange);
+      entity.three.userData.interactable = entity; // map a raycast hit back to the entity
     }
   }
 
@@ -190,9 +194,9 @@ export class FPS extends BaseGame {
       this.renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Interact key: trigger an interaction with the focused entity (if any).
-    // Ignored while an interaction is already in progress so typing the key in
-    // a dialog doesn't re-fire it.
+    // Legacy interact key (still works): trigger an interaction with the focused
+    // entity. Ignored while an interaction is in progress so typing the key in a
+    // dialog doesn't re-fire it.
     document.addEventListener('keydown', (e: KeyboardEvent) => {
       if (e.code === this.interactKey && !this.interacting && this.focused) {
         e.preventDefault();
@@ -200,7 +204,57 @@ export class FPS extends BaseGame {
       }
     });
 
-    return this.createContainer();
+    const container = this.createContainer();
+    this.crosshair = this.buildCrosshair();
+    container.appendChild(this.crosshair);
+
+    // Click the entity under the crosshair to interact (the raycast "cursor").
+    // Clicking empty space engages pointer lock so you can look around.
+    // NB: listen on `document`, not the canvas — while the pointer is locked the
+    // browser targets mouse events at the locked element (document.body), which
+    // would never bubble down to the canvas.
+    document.addEventListener('mousedown', (e: MouseEvent) => {
+      if (e.button !== 0 || this.interacting) return;
+      if (this.focused) {
+        this.triggerInteract();
+      } else if (this.player?.inputController.enabled) {
+        this.player.inputController.lock();
+      }
+    });
+
+    return container;
+  }
+
+  /* The crosshair / look-at cursor (a small centred ring that enlarges and tints
+     when an interactable is under it). pointer-events:none so it never eats clicks. */
+  private buildCrosshair(): HTMLElement {
+    const el = document.createElement('div');
+    el.setAttribute('data-testid', 'crosshair');
+    el.style.cssText = [
+      'position:absolute', 'left:50%', 'top:50%',
+      'width:10px', 'height:10px', 'margin:-5px 0 0 -5px',
+      'border-radius:50%',
+      'border:2px solid rgba(255,255,255,0.8)',
+      'background:rgba(255,255,255,0.15)',
+      'box-shadow:0 0 2px rgba(0,0,0,0.6)',
+      'pointer-events:none', 'z-index:140',
+      'transition:width .1s, height .1s, margin .1s, background .1s, border-color .1s',
+    ].join(';');
+    return el;
+  }
+
+  private setCrosshairActive(active: boolean) {
+    const el = this.crosshair;
+    if (!el) return;
+    if (active) {
+      el.style.width = '22px'; el.style.height = '22px'; el.style.margin = '-11px 0 0 -11px';
+      el.style.background = 'rgba(90,209,255,0.25)';
+      el.style.borderColor = 'rgba(90,209,255,0.95)';
+    } else {
+      el.style.width = '10px'; el.style.height = '10px'; el.style.margin = '-5px 0 0 -5px';
+      el.style.background = 'rgba(255,255,255,0.15)';
+      el.style.borderColor = 'rgba(255,255,255,0.8)';
+    }
   }
 
   /* The entity currently in interaction range (nearest), or null. */
@@ -208,21 +262,38 @@ export class FPS extends BaseGame {
     return this.focused;
   }
 
-  /* Recompute the focused interactable (nearest within its range) and dispatch
-     'blur' on the one losing focus and 'focus' on the one gaining it. */
+  /* Recompute the focused interactable by casting a ray through the screen centre
+     (the crosshair). The first interactable mesh hit within maxInteractDistance
+     becomes focused; 'blur'/'focus' are dispatched on change. */
   private updateFocus() {
     if (this.interacting || !this.player) {
       return;
     }
 
+    const camera = this.player.camera;
+    camera.updateWorldMatrix(true, false); // ensure the ray uses this frame's pose
+    this.raycaster.setFromCamera(SCREEN_CENTER, camera);
+    this.raycaster.far = this.maxInteractDistance;
+
+    const roots: THREE.Object3D[] = [];
+    for (const entity of this.interactables.keys()) {
+      roots.push(entity.three);
+    }
+    const hits = this.raycaster.intersectObjects(roots, true);
+
+    // Walk up from the hit mesh to the entity root tagged in add().
     let nearest: PhysicEntity | KinematicEntity | null = null;
-    let nearestDist = Infinity;
-    for (const [entity, range] of this.interactables) {
-      const d = distance2D(this.player.position, entity.position);
-      if (d <= range && d < nearestDist) {
-        nearestDist = d;
-        nearest = entity;
+    for (const hit of hits) {
+      let obj: THREE.Object3D | null = hit.object;
+      while (obj) {
+        const entity = obj.userData?.interactable as PhysicEntity | KinematicEntity | undefined;
+        if (entity && this.interactables.has(entity)) {
+          nearest = entity;
+          break;
+        }
+        obj = obj.parent;
       }
+      if (nearest) break;
     }
 
     if (nearest !== this.focused) {
@@ -233,6 +304,7 @@ export class FPS extends BaseGame {
       if (nearest) {
         nearest.dispatchEvent({ type: 'focus' } as never);
       }
+      this.setCrosshairActive(!!nearest);
     }
   }
 
@@ -244,9 +316,11 @@ export class FPS extends BaseGame {
       return;
     }
     this.interacting = true;
+    if (this.crosshair) this.crosshair.style.display = 'none';
     this.player.inputController.setEnabled(false);
     const done = () => {
       this.interacting = false;
+      if (this.crosshair) this.crosshair.style.display = '';
       this.player?.inputController.setEnabled(true);
     };
     this.focused.dispatchEvent({ type: 'interact', player: this.player, done } as never);
