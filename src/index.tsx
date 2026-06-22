@@ -9,6 +9,23 @@ import { Player } from './player';
 import { PhysicEntity, GraphicEntity, KinematicEntity } from './entity';
 import { ITerrain } from './terrain';
 
+// Entities that own physics bodies (PhysicEntity, KinematicEntity) expose these to
+// wire themselves into / out of a world. GraphicEntity-only entities (cursors, sky…)
+// don't, so we duck-type rather than register them.
+type PhysicsRegistrable = {
+  registerPhysics(world: Ammo.btDiscreteDynamicsWorld): void;
+  unregisterPhysics(world: Ammo.btDiscreteDynamicsWorld): void;
+};
+const isPhysicsRegistrable = (e: any): e is PhysicsRegistrable =>
+  typeof e?.registerPhysics === 'function';
+
+const registerPhysics = (entity: any, world: Ammo.btDiscreteDynamicsWorld) => {
+  if (isPhysicsRegistrable(entity)) entity.registerPhysics(world);
+};
+const unregisterPhysics = (entity: any, world: Ammo.btDiscreteDynamicsWorld) => {
+  if (isPhysicsRegistrable(entity)) entity.unregisterPhysics(world);
+};
+
 export class BaseGame {
   renderer: THREE.WebGLRenderer;
   stats: Stats;
@@ -98,16 +115,13 @@ export class FPS extends BaseGame {
     this.scene.add(entity.three);
     this.entities[entity.id] = entity;
     entity.three.userData.entity = entity; // resolve a raycast hit back to its entity
+    registerPhysics(entity, this.physics); // wire the entity's bodies into the world
   }
 
   /* Remove an entity from the world. */
   remove(entity: PhysicEntity | GraphicEntity) {
     this.scene.remove(entity.three);
-
-    if (entity instanceof PhysicEntity) {
-      this.physics.removeRigidBody(entity.body);
-    }
-
+    unregisterPhysics(entity, this.physics); // covers rigid bodies and kinematic ghosts
     delete this.entities[entity.id];
   }
 
@@ -174,7 +188,7 @@ export class FPS extends BaseGame {
         continue;
       }
 
-      const position = entity.update(delta);
+      const position = entity.update(delta, this.physics);
       if (position === null) {
         continue;
       }

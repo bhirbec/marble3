@@ -3,8 +3,6 @@ import { ammo, Ammo } from './ammo';
 
 const GRAVITY = 10
 
-export let physics : Ammo.btDiscreteDynamicsWorld;
-
 export const CreatePhysics = (): Ammo.btDiscreteDynamicsWorld => {
   // Set up the physics world
   const collisionConfiguration = new ammo.btDefaultCollisionConfiguration();
@@ -24,10 +22,11 @@ export const CreatePhysics = (): Ammo.btDiscreteDynamicsWorld => {
   const paircache = broadphase.getOverlappingPairCache()
   paircache.setInternalGhostPairCallback(new ammo.btGhostPairCallback());
 
-  physics = physicsWorld;
   return physicsWorld
 }
 
+// Builds a ghost + kinematic character controller for `shape`. The caller is
+// responsible for adding them to a physics world (see KinematicEntity.registerPhysics).
 export const createCharacterController = (shape: Ammo.btCollisionShape) => {
     const transform = new ammo.btTransform();
     transform.setIdentity();
@@ -49,9 +48,6 @@ export const createCharacterController = (shape: Ammo.btCollisionShape) => {
     controller.setJumpSpeed(GRAVITY/2);
     controller.setMaxJumpHeight(10);
 
-    physics.addCollisionObject(ghost, 32, -1);
-    physics.addAction(controller);
-
     return { ghost, controller };
 }
 
@@ -61,7 +57,7 @@ type closestCollision = {
   distance: number;
 };
 
-export const computeClosestCollision = (start: THREE.Vector3, end: THREE.Vector3): closestCollision | null => {
+export const computeClosestCollision = (world: Ammo.btDiscreteDynamicsWorld, start: THREE.Vector3, end: THREE.Vector3): closestCollision | null => {
   const origin = new ammo.btVector3(start.x, start.y, start.z);
   const dest = new ammo.btVector3(end.x, end.y, end.z);
 
@@ -69,7 +65,7 @@ export const computeClosestCollision = (start: THREE.Vector3, end: THREE.Vector3
   const rayCallback = new ammo.ClosestRayResultCallback(origin, dest);
 
   // Perform the ray test
-  physics.rayTest(origin, dest, rayCallback);
+  world.rayTest(origin, dest, rayCallback);
 
   let closestCollision = null;
   if (rayCallback.hasHit()) {
