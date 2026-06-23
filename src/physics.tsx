@@ -25,50 +25,6 @@ export const CreatePhysics = (): Ammo.btDiscreteDynamicsWorld => {
   return physicsWorld
 }
 
-export type SweepHit = {
-  fraction: number; // 0..1 along the sweep where the hit occurred
-  point: THREE.Vector3;
-  normal: THREE.Vector3; // world-space surface normal at the hit
-};
-
-// Convex-sweep `shape` from `start` to `end` and return the closest blocking hit (or
-// null). Used by our character controller's collide-and-slide. NOTE: this does not
-// exclude any object — the caller must remove its own body from the world first so the
-// sweep doesn't immediately hit itself (no JS-subclassable convex callback exists).
-export const sweep = (
-  world: Ammo.btDiscreteDynamicsWorld,
-  shape: Ammo.btConvexShape,
-  start: THREE.Vector3,
-  end: THREE.Vector3,
-): SweepHit | null => {
-  const fromV = new ammo.btVector3(start.x, start.y, start.z);
-  const toV = new ammo.btVector3(end.x, end.y, end.z);
-
-  const fromT = new ammo.btTransform(); fromT.setIdentity(); fromT.setOrigin(fromV);
-  const toT = new ammo.btTransform(); toT.setIdentity(); toT.setOrigin(toV);
-
-  const cb = new ammo.ClosestConvexResultCallback(fromV, toV);
-  world.convexSweepTest(shape, fromT, toT, cb, 0);
-
-  let hit: SweepHit | null = null;
-  if (cb.hasHit()) {
-    const p = cb.get_m_hitPointWorld();
-    const n = cb.get_m_hitNormalWorld();
-    hit = {
-      fraction: cb.get_m_closestHitFraction(),
-      point: new THREE.Vector3(p.x(), p.y(), p.z()),
-      normal: new THREE.Vector3(n.x(), n.y(), n.z()),
-    };
-  }
-
-  ammo.destroy(fromV);
-  ammo.destroy(toV);
-  ammo.destroy(fromT);
-  ammo.destroy(toT);
-  ammo.destroy(cb);
-  return hit;
-}
-
 type closestCollision = {
   position: THREE.Vector3;
   normal: THREE.Vector3;
