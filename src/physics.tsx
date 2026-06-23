@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ammo, Ammo } from './ammo';
 
-const GRAVITY = 10
+export const GRAVITY = 10
 
 export const CreatePhysics = (): Ammo.btDiscreteDynamicsWorld => {
   // Set up the physics world
@@ -25,30 +25,48 @@ export const CreatePhysics = (): Ammo.btDiscreteDynamicsWorld => {
   return physicsWorld
 }
 
-// Builds a ghost + kinematic character controller for `shape`. The caller is
-// responsible for adding them to a physics world (see KinematicEntity.registerPhysics).
-export const createCharacterController = (shape: Ammo.btCollisionShape) => {
-    const transform = new ammo.btTransform();
-    transform.setIdentity();
-    transform.setOrigin(new ammo.btVector3(0, 0, 0));
-    transform.setRotation(new ammo.btQuaternion(0, 0, 0, 0));
+export type SweepHit = {
+  fraction: number; // 0..1 along the sweep where the hit occurred
+  point: THREE.Vector3;
+  normal: THREE.Vector3; // world-space surface normal at the hit
+};
 
-    const ghost = new ammo.btPairCachingGhostObject();
-    ghost.setWorldTransform(transform);
-    ghost.setCollisionShape(shape);
-    ghost.setCollisionFlags(2); // CF_CHARACTER_OBJECT
-    ghost.activate(true);
+// Convex-sweep `shape` from `start` to `end` and return the closest blocking hit (or
+// null). Used by our character controller's collide-and-slide. NOTE: this does not
+// exclude any object — the caller must remove its own body from the world first so the
+// sweep doesn't immediately hit itself (no JS-subclassable convex callback exists).
+export const sweep = (
+  world: Ammo.btDiscreteDynamicsWorld,
+  shape: Ammo.btConvexShape,
+  start: THREE.Vector3,
+  end: THREE.Vector3,
+): SweepHit | null => {
+  const fromV = new ammo.btVector3(start.x, start.y, start.z);
+  const toV = new ammo.btVector3(end.x, end.y, end.z);
 
-    const controller = new ammo.btKinematicCharacterController(ghost, shape, 0.35, 1);
-    controller.setUseGhostSweepTest(true);
-    controller.setUpInterpolate(true);
-    controller.setGravity(GRAVITY);
-    controller.setMaxSlope(Math.PI / 3);
-    controller.canJump();
-    controller.setJumpSpeed(GRAVITY/2);
-    controller.setMaxJumpHeight(10);
+  const fromT = new ammo.btTransform(); fromT.setIdentity(); fromT.setOrigin(fromV);
+  const toT = new ammo.btTransform(); toT.setIdentity(); toT.setOrigin(toV);
 
-    return { ghost, controller };
+  const cb = new ammo.ClosestConvexResultCallback(fromV, toV);
+  world.convexSweepTest(shape, fromT, toT, cb, 0);
+
+  let hit: SweepHit | null = null;
+  if (cb.hasHit()) {
+    const p = cb.get_m_hitPointWorld();
+    const n = cb.get_m_hitNormalWorld();
+    hit = {
+      fraction: cb.get_m_closestHitFraction(),
+      point: new THREE.Vector3(p.x(), p.y(), p.z()),
+      normal: new THREE.Vector3(n.x(), n.y(), n.z()),
+    };
+  }
+
+  ammo.destroy(fromV);
+  ammo.destroy(toV);
+  ammo.destroy(fromT);
+  ammo.destroy(toT);
+  ammo.destroy(cb);
+  return hit;
 }
 
 type closestCollision = {
