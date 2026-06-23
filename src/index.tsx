@@ -4,6 +4,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
 import Stats from 'three/examples/jsm/libs/stats.module.js';
 
 import { Ammo } from './ammo';
+import { CreatePhysics } from './physics';
 import { Player } from './player';
 
 import { PhysicEntity, GraphicEntity, KinematicEntity, PhysicsRegistrable } from './entity';
@@ -92,7 +93,8 @@ export class FPS extends BaseGame {
   entities: { [id: string]: PhysicEntity | GraphicEntity | Player } = {};
   entitiesPositions: { [key: string]: { x: number, z: number} } = {};
 
-  constructor(physics: Ammo.btDiscreteDynamicsWorld) {
+  // The world defaults to a fresh one; callers can still pass a shared world.
+  constructor(physics: Ammo.btDiscreteDynamicsWorld = CreatePhysics()) {
     super();
     this.physics = physics;
 
