@@ -83,7 +83,7 @@ export class Game extends BaseGame {
 };
 
 export class FPS extends BaseGame {
-  physics: Ammo.btDiscreteDynamicsWorld;
+  world: Ammo.btDiscreteDynamicsWorld;
 
   timeStep: number = 1 / 60;
   maxSubSteps: number = 10; // Maximum number of steps to subdivide the delta time into
@@ -94,11 +94,11 @@ export class FPS extends BaseGame {
   entitiesPositions: { [key: string]: { x: number, z: number} } = {};
 
   // The world defaults to a fresh one; callers can still pass a shared world.
-  constructor(physics: Ammo.btDiscreteDynamicsWorld = CreatePhysics()) {
+  constructor(world: Ammo.btDiscreteDynamicsWorld = CreatePhysics()) {
     super();
-    this.physics = physics;
+    this.world = world;
 
-    // this.physics.setContactProcessedCallback(15);
+    // this.world.setContactProcessedCallback(15);
   }
 
   /* Add an entity to the world. */
@@ -106,14 +106,14 @@ export class FPS extends BaseGame {
     this.scene.add(entity.three);
     this.entities[entity.id] = entity;
     entity.three.userData.entity = entity; // resolve a raycast hit back to its entity
-    if (isPhysicsRegistrable(entity)) entity.registerPhysics(this.physics); // wire into the world
+    if (isPhysicsRegistrable(entity)) entity.registerPhysics(this.world); // wire into the world
   }
 
   /* Remove an entity from the world. */
   remove(entity: PhysicEntity | GraphicEntity) {
     this.scene.remove(entity.three);
     // covers rigid bodies and kinematic ghosts
-    if (isPhysicsRegistrable(entity)) entity.unregisterPhysics(this.physics);
+    if (isPhysicsRegistrable(entity)) entity.unregisterPhysics(this.world);
     delete this.entities[entity.id];
   }
 
@@ -144,7 +144,7 @@ export class FPS extends BaseGame {
       let delta = (currentTime - previousTime) / 1000;
 
       if (!this.paused) {
-        this.physics.stepSimulation(delta, this.maxSubSteps, this.timeStep);
+        this.world.stepSimulation(delta, this.maxSubSteps, this.timeStep);
         this.manageCollisions();
         this.update(terrain, delta);
       }
@@ -180,7 +180,7 @@ export class FPS extends BaseGame {
         continue;
       }
 
-      const position = entity.update(delta, this.physics);
+      const position = entity.update(delta, this.world);
       if (position === null) {
         continue;
       }
@@ -192,7 +192,7 @@ export class FPS extends BaseGame {
 
       // Update terrain around dynamic entities
       if (hasMoved) {
-        terrain.update(this.physics, entityId, newX, newZ);
+        terrain.update(this.world, entityId, newX, newZ);
       }
 
       this.entitiesPositions[entity.id] = { x: newX, z: newZ };
@@ -210,7 +210,7 @@ export class FPS extends BaseGame {
 
   // Manage collisions (called every frame)
   manageCollisions() {
-    const dispatcher = this.physics.getDispatcher();
+    const dispatcher = this.world.getDispatcher();
     const numManifolds = dispatcher.getNumManifolds();
 
     // Standard rigid body collisions
