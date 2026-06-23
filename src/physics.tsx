@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ammo, Ammo } from './ammo';
 
-const GRAVITY = 10
+export const GRAVITY = 10
 
 export const CreatePhysics = (): Ammo.btDiscreteDynamicsWorld => {
   // Set up the physics world
@@ -23,32 +23,6 @@ export const CreatePhysics = (): Ammo.btDiscreteDynamicsWorld => {
   paircache.setInternalGhostPairCallback(new ammo.btGhostPairCallback());
 
   return physicsWorld
-}
-
-// Builds a ghost + kinematic character controller for `shape`. The caller is
-// responsible for adding them to a physics world (see KinematicEntity.registerPhysics).
-export const createCharacterController = (shape: Ammo.btCollisionShape) => {
-    const transform = new ammo.btTransform();
-    transform.setIdentity();
-    transform.setOrigin(new ammo.btVector3(0, 0, 0));
-    transform.setRotation(new ammo.btQuaternion(0, 0, 0, 0));
-
-    const ghost = new ammo.btPairCachingGhostObject();
-    ghost.setWorldTransform(transform);
-    ghost.setCollisionShape(shape);
-    ghost.setCollisionFlags(2); // CF_CHARACTER_OBJECT
-    ghost.activate(true);
-
-    const controller = new ammo.btKinematicCharacterController(ghost, shape, 0.35, 1);
-    controller.setUseGhostSweepTest(true);
-    controller.setUpInterpolate(true);
-    controller.setGravity(GRAVITY);
-    controller.setMaxSlope(Math.PI / 3);
-    controller.canJump();
-    controller.setJumpSpeed(GRAVITY/2);
-    controller.setMaxJumpHeight(10);
-
-    return { ghost, controller };
 }
 
 type closestCollision = {
