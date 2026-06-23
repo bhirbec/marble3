@@ -55,6 +55,7 @@ type closestCollision = {
   position: THREE.Vector3;
   normal: THREE.Vector3;
   distance: number;
+  entityId?: string; // owning entity id of the hit shape (see setEntityId in ammo.tsx)
 };
 
 export const computeClosestCollision = (world: Ammo.btDiscreteDynamicsWorld, start: THREE.Vector3, end: THREE.Vector3): closestCollision | null => {
@@ -73,10 +74,17 @@ export const computeClosestCollision = (world: Ammo.btDiscreteDynamicsWorld, sta
     const hitPointWorld = rayCallback.get_m_hitPointWorld();
     const hitNormalWorld = rayCallback.get_m_hitNormalWorld();
 
+    // Resolve the hit collision object back to its engine entity id — same pattern
+    // the engine's collision loop uses (manageCollisions in engine/index.tsx).
+    const hitObject = rayCallback.get_m_collisionObject();
+    // @ts-ignore — getEntityId is patched onto the shape prototype in ammo.tsx
+    const entityId: string | undefined = hitObject.getCollisionShape().getEntityId();
+
     closestCollision = {
       position: new THREE.Vector3(hitPointWorld.x(), hitPointWorld.y(), hitPointWorld.z()),
       normal: new THREE.Vector3(hitNormalWorld.x(), hitNormalWorld.y(), hitNormalWorld.z()),
-      distance: start.distanceTo(new THREE.Vector3(hitPointWorld.x(), hitPointWorld.y(), hitPointWorld.z()))
+      distance: start.distanceTo(new THREE.Vector3(hitPointWorld.x(), hitPointWorld.y(), hitPointWorld.z())),
+      entityId,
     };
   }
 
@@ -86,4 +94,19 @@ export const computeClosestCollision = (world: Ammo.btDiscreteDynamicsWorld, sta
   ammo.destroy(rayCallback);
 
   return closestCollision;
+}
+
+// Cast a ray from the camera through screen-centre and return the closest world
+// collision plus the ray's far end. Shared by the engine cursors and /home's
+// look-at cursor so there is a single raycasting path.
+export const raycastFromCamera = (
+  camera: THREE.Camera,
+  world: Ammo.btDiscreteDynamicsWorld,
+  range: number = 1000,
+): { collision: closestCollision | null; end: THREE.Vector3 } => {
+  camera.updateWorldMatrix(true, false); // use this frame's camera pose
+  const dir = camera.getWorldDirection(new THREE.Vector3()).normalize();
+  const start = camera.getWorldPosition(new THREE.Vector3());
+  const end = new THREE.Vector3().addVectors(start, dir.multiplyScalar(range));
+  return { collision: computeClosestCollision(world, start, end), end };
 }
