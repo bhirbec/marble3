@@ -6,17 +6,12 @@ import Stats from 'three/examples/jsm/libs/stats.module.js';
 import { Ammo } from './ammo';
 import { Player } from './player';
 
-import { PhysicEntity, GraphicEntity, KinematicEntity } from './entity';
+import { PhysicEntity, GraphicEntity, KinematicEntity, PhysicsRegistrable } from './entity';
 import { ITerrain } from './terrain';
 
-// Entities that own physics bodies (PhysicEntity, KinematicEntity) expose these to
-// wire themselves into / out of a world. GraphicEntity-only entities (cursors, sky…)
-// don't, so we duck-type rather than register them.
-type PhysicsRegistrable = {
-  registerPhysics(world: Ammo.btDiscreteDynamicsWorld): void;
-  unregisterPhysics(world: Ammo.btDiscreteDynamicsWorld): void;
-};
-
+// PhysicEntity and KinematicEntity implement PhysicsRegistrable to wire themselves
+// into / out of a world. GraphicEntity-only entities (cursors, sky…) don't, so we
+// duck-type rather than register them.
 const isPhysicsRegistrable = (e: any): e is PhysicsRegistrable =>
   typeof e?.registerPhysics === 'function';
 
