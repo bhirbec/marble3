@@ -34,7 +34,7 @@ export class Box extends PhysicEntity {
   }
 };
 
-interface SphereOptions {
+export interface SphereOptions {
   radius?: number;
   mass?: number;
   material?: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial | THREE.ShaderMaterial;
