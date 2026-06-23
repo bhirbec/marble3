@@ -16,15 +16,9 @@ type PhysicsRegistrable = {
   registerPhysics(world: Ammo.btDiscreteDynamicsWorld): void;
   unregisterPhysics(world: Ammo.btDiscreteDynamicsWorld): void;
 };
+
 const isPhysicsRegistrable = (e: any): e is PhysicsRegistrable =>
   typeof e?.registerPhysics === 'function';
-
-const registerPhysics = (entity: any, world: Ammo.btDiscreteDynamicsWorld) => {
-  if (isPhysicsRegistrable(entity)) entity.registerPhysics(world);
-};
-const unregisterPhysics = (entity: any, world: Ammo.btDiscreteDynamicsWorld) => {
-  if (isPhysicsRegistrable(entity)) entity.unregisterPhysics(world);
-};
 
 export class BaseGame {
   renderer: THREE.WebGLRenderer;
@@ -115,13 +109,14 @@ export class FPS extends BaseGame {
     this.scene.add(entity.three);
     this.entities[entity.id] = entity;
     entity.three.userData.entity = entity; // resolve a raycast hit back to its entity
-    registerPhysics(entity, this.physics); // wire the entity's bodies into the world
+    if (isPhysicsRegistrable(entity)) entity.registerPhysics(this.physics); // wire into the world
   }
 
   /* Remove an entity from the world. */
   remove(entity: PhysicEntity | GraphicEntity) {
     this.scene.remove(entity.three);
-    unregisterPhysics(entity, this.physics); // covers rigid bodies and kinematic ghosts
+    // covers rigid bodies and kinematic ghosts
+    if (isPhysicsRegistrable(entity)) entity.unregisterPhysics(this.physics);
     delete this.entities[entity.id];
   }
 
