@@ -3,7 +3,7 @@ import { ammo } from './ammo';
 
 import { PhysicEntity } from './entity';
 
-export type BoxOptions = {
+export interface BoxOptions {
   width?: number;
   height?: number;
   depth?: number;
@@ -11,7 +11,7 @@ export type BoxOptions = {
   material?: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial | THREE.ShaderMaterial;
   castShadow?: boolean;
   receiveShadow?: boolean;
-};
+}
 
 export class Box extends PhysicEntity {
   constructor({
@@ -34,13 +34,13 @@ export class Box extends PhysicEntity {
   }
 };
 
-type SphereOptions = {
+interface SphereOptions {
   radius?: number;
   mass?: number;
   material?: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial | THREE.ShaderMaterial;
-  castShadow?: boolean,
-  receiveShadow?: boolean,
-};
+  castShadow?: boolean;
+  receiveShadow?: boolean;
+}
 
 export class Sphere extends PhysicEntity {
   constructor({
