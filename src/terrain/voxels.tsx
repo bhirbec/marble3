@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ammo, Ammo } from '../ammo';
+import * as Ammo from 'ammojs-typed';
 import { SimplexNoise } from 'three/examples/jsm/math/SimplexNoise.js';
 
 import { ITerrain } from './index';
@@ -137,19 +137,19 @@ abstract class BaseVoxelTerrain {
   }
 
   makeBody(x: number, z: number, widthX: number, lengthZ: number): Ammo.btRigidBody {
-    const halfExtents = new ammo.btVector3(widthX * halfBlockSize, halfBlockSize, lengthZ * halfBlockSize);
-    const shape = new ammo.btBoxShape(halfExtents);
+    const halfExtents = new Ammo.btVector3(widthX * halfBlockSize, halfBlockSize, lengthZ * halfBlockSize);
+    const shape = new Ammo.btBoxShape(halfExtents);
 
     const height = this.heightMap[x][z] - halfBlockSize;
-    const pos = new ammo.btVector3(x + widthX * halfBlockSize, height, z + lengthZ * halfBlockSize)
+    const pos = new Ammo.btVector3(x + widthX * halfBlockSize, height, z + lengthZ * halfBlockSize)
 
-    const transform = new ammo.btTransform();
+    const transform = new Ammo.btTransform();
     transform.setIdentity();
     transform.setOrigin(pos);
 
-    const motionState = new ammo.btDefaultMotionState(transform);
-    const rbInfo = new ammo.btRigidBodyConstructionInfo(0, motionState, shape);
-    return new ammo.btRigidBody(rbInfo);
+    const motionState = new Ammo.btDefaultMotionState(transform);
+    const rbInfo = new Ammo.btRigidBodyConstructionInfo(0, motionState, shape);
+    return new Ammo.btRigidBody(rbInfo);
   }
 
   generateMeshes() {
@@ -231,7 +231,7 @@ abstract class BaseVoxelTerrain {
           side: THREE.DoubleSide,
         });
 
-        const halfExtents = new ammo.btVector3(
+        const halfExtents = new Ammo.btVector3(
           block.widthX * halfBlockSize,
           halfBlockSize,
           block.lengthZ * halfBlockSize
@@ -243,7 +243,7 @@ abstract class BaseVoxelTerrain {
           halfExtents.z() * 2
         );
 
-        const transform = new ammo.btTransform();
+        const transform = new Ammo.btTransform();
         motionState.getWorldTransform(transform);
         const pos = transform.getOrigin();
         const quat = transform.getRotation();

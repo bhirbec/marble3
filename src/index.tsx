@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
 import Stats from 'three/examples/jsm/libs/stats.module.js';
 
-import { Ammo } from './ammo';
+import * as Ammo from 'ammojs-typed';
 import { CreatePhysics } from './physics';
 import { Player } from './player';
 

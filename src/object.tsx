@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ammo } from './ammo';
+import * as Ammo from 'ammojs-typed';
 
 import { PhysicEntity, PhysicEntityOptions } from './entity';
 
@@ -16,7 +16,7 @@ export class Box extends PhysicEntity {
   constructor({ width = 1, height = 1, depth = 1, ...rest }: BoxOptions = {}) {
     super({
       ...rest,
-      shape: new ammo.btBoxShape(new ammo.btVector3(width * 0.5, height * 0.5, depth * 0.5)),
+      shape: new Ammo.btBoxShape(new Ammo.btVector3(width * 0.5, height * 0.5, depth * 0.5)),
       geometry: new THREE.BoxGeometry(width, height, depth),
     });
   }
@@ -30,7 +30,7 @@ export class Sphere extends PhysicEntity {
   constructor({ radius = 1, ...rest }: SphereOptions = {}) {
     super({
       ...rest,
-      shape: new ammo.btSphereShape(radius),
+      shape: new Ammo.btSphereShape(radius),
       geometry: new THREE.SphereGeometry(radius),
     });
   }
