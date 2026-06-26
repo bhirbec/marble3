@@ -4,8 +4,8 @@ import { ammo } from './ammo';
 import { PhysicEntity, PhysicEntityOptions } from './entity';
 
 // Box/Sphere just turn friendly dimensions into a shape + geometry; everything else
-// (mass, material, shadows, friction/restitution/damping — see PhysicEntityOptions) is
-// inherited and forwarded to PhysicEntity unchanged.
+// (mass, material, shadows — see PhysicEntityOptions) is inherited and forwarded to
+// PhysicEntity unchanged.
 export interface BoxOptions extends Omit<PhysicEntityOptions, 'shape' | 'geometry'> {
   width?: number;  // default 1
   height?: number; // default 1
