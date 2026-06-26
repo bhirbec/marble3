@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ammo, Ammo } from '../ammo';
+import * as Ammo from 'ammojs-typed';
 
 import { ITerrain } from './index';
 
@@ -22,20 +22,20 @@ export class Grid implements ITerrain {
     this.three.add(gridHelper);
 
     // Create the collision shape for the plane
-    const normal = new ammo.btVector3(0, 1, 0); // Plane normal pointing up
-    const shape = new ammo.btStaticPlaneShape(normal, 0);
+    const normal = new Ammo.btVector3(0, 1, 0); // Plane normal pointing up
+    const shape = new Ammo.btStaticPlaneShape(normal, 0);
 
     // Create the rigid body's transform (position and orientation)
-    const transform = new ammo.btTransform();
+    const transform = new Ammo.btTransform();
     transform.setIdentity();
-    transform.setOrigin(new ammo.btVector3(0, 0, 0));
+    transform.setOrigin(new Ammo.btVector3(0, 0, 0));
 
     const mass = 0; // Static bodies have zero mass
-    const localInertia = new ammo.btVector3(0, 0, 0); // Inertia is zero for static bodies
+    const localInertia = new Ammo.btVector3(0, 0, 0); // Inertia is zero for static bodies
 
-    const motionState = new ammo.btDefaultMotionState(transform);
-    const rbInfo = new ammo.btRigidBodyConstructionInfo(mass, motionState, shape, localInertia);
-    this.body = new ammo.btRigidBody(rbInfo);
+    const motionState = new Ammo.btDefaultMotionState(transform);
+    const rbInfo = new Ammo.btRigidBodyConstructionInfo(mass, motionState, shape, localInertia);
+    this.body = new Ammo.btRigidBody(rbInfo);
   }
 
   generate() {
