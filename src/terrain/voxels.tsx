@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import * as Ammo from 'ammojs-typed';
+import * as bullet from 'bullet-ts';
 import { SimplexNoise } from 'three/examples/jsm/math/SimplexNoise.js';
 
 import { ITerrain } from './index';
@@ -136,20 +136,20 @@ abstract class BaseVoxelTerrain {
     return blocks;
   }
 
-  makeBody(x: number, z: number, widthX: number, lengthZ: number): Ammo.btRigidBody {
-    const halfExtents = new Ammo.btVector3(widthX * halfBlockSize, halfBlockSize, lengthZ * halfBlockSize);
-    const shape = new Ammo.btBoxShape(halfExtents);
+  makeBody(x: number, z: number, widthX: number, lengthZ: number): bullet.btRigidBody {
+    const halfExtents = new bullet.btVector3(widthX * halfBlockSize, halfBlockSize, lengthZ * halfBlockSize);
+    const shape = new bullet.btBoxShape(halfExtents);
 
     const height = this.heightMap[x][z] - halfBlockSize;
-    const pos = new Ammo.btVector3(x + widthX * halfBlockSize, height, z + lengthZ * halfBlockSize)
+    const pos = new bullet.btVector3(x + widthX * halfBlockSize, height, z + lengthZ * halfBlockSize)
 
-    const transform = new Ammo.btTransform();
+    const transform = new bullet.btTransform();
     transform.setIdentity();
     transform.setOrigin(pos);
 
-    const motionState = new Ammo.btDefaultMotionState(transform);
-    const rbInfo = new Ammo.btRigidBodyConstructionInfo(0, motionState, shape);
-    return new Ammo.btRigidBody(rbInfo);
+    const motionState = new bullet.btDefaultMotionState(transform);
+    const rbInfo = new bullet.btRigidBodyConstructionInfo(0, motionState, shape);
+    return new bullet.btRigidBody(rbInfo);
   }
 
   generateMeshes() {
@@ -231,7 +231,7 @@ abstract class BaseVoxelTerrain {
           side: THREE.DoubleSide,
         });
 
-        const halfExtents = new Ammo.btVector3(
+        const halfExtents = new bullet.btVector3(
           block.widthX * halfBlockSize,
           halfBlockSize,
           block.lengthZ * halfBlockSize
@@ -243,7 +243,7 @@ abstract class BaseVoxelTerrain {
           halfExtents.z() * 2
         );
 
-        const transform = new Ammo.btTransform();
+        const transform = new bullet.btTransform();
         motionState.getWorldTransform(transform);
         const pos = transform.getOrigin();
         const quat = transform.getRotation();
@@ -260,9 +260,9 @@ abstract class BaseVoxelTerrain {
 
 export class VoxelTerrain extends BaseVoxelTerrain implements ITerrain {
   // keep track of the blocks per entity
-  bodiesPerEntity: { [entityId: string]: Ammo.btRigidBody[] } = {};
+  bodiesPerEntity: { [entityId: string]: bullet.btRigidBody[] } = {};
 
-  update(world: Ammo.btDiscreteDynamicsWorld, entityId: string, posX : number, posZ : number) {
+  update(world: bullet.btDiscreteDynamicsWorld, entityId: string, posX : number, posZ : number) {
     // This is the radius of the physical world around the player. Ideally, this should be
     // calculated based on the entity's speed and the frame rate. For simplicity, we will
     // use a constant value. TODO: this will break if the player moves too fast.
@@ -397,7 +397,7 @@ TODO: maybe we could merge this with VoxelTerrain and add a generateInFull bool 
 export class FullVoxelTerrain extends BaseVoxelTerrain {
   created: boolean = false;
 
-  update(world: Ammo.btDiscreteDynamicsWorld) {
+  update(world: bullet.btDiscreteDynamicsWorld) {
     if (this.created) {
       return;
     }

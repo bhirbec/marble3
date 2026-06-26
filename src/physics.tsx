@@ -1,26 +1,26 @@
 import * as THREE from 'three';
-import * as Ammo from 'ammojs-typed';
+import * as bullet from 'bullet-ts';
 
 export const GRAVITY = 10
 
-export const CreatePhysics = (): Ammo.btDiscreteDynamicsWorld => {
+export const CreatePhysics = (): bullet.btDiscreteDynamicsWorld => {
   // Set up the physics world
-  const collisionConfiguration = new Ammo.btDefaultCollisionConfiguration();
-  const dispatcher = new Ammo.btCollisionDispatcher(collisionConfiguration);
-  const overlappingPairCache = new Ammo.btDbvtBroadphase();
-  const solver = new Ammo.btSequentialImpulseConstraintSolver();
-  const physicsWorld = new Ammo.btDiscreteDynamicsWorld(
+  const collisionConfiguration = new bullet.btDefaultCollisionConfiguration();
+  const dispatcher = new bullet.btCollisionDispatcher(collisionConfiguration);
+  const overlappingPairCache = new bullet.btDbvtBroadphase();
+  const solver = new bullet.btSequentialImpulseConstraintSolver();
+  const physicsWorld = new bullet.btDiscreteDynamicsWorld(
     dispatcher,
-    overlappingPairCache as any as Ammo.btBroadphaseInterface,
+    overlappingPairCache as any as bullet.btBroadphaseInterface,
     solver,
     collisionConfiguration
   );
-  physicsWorld.setGravity(new Ammo.btVector3(0, -GRAVITY, 0));
+  physicsWorld.setGravity(new bullet.btVector3(0, -GRAVITY, 0));
 
   // Needed for ghost object
   const broadphase = physicsWorld.getBroadphase();
   const paircache = broadphase.getOverlappingPairCache()
-  paircache.setInternalGhostPairCallback(new Ammo.btGhostPairCallback());
+  paircache.setInternalGhostPairCallback(new bullet.btGhostPairCallback());
 
   return physicsWorld
 }
@@ -29,15 +29,15 @@ type closestCollision = {
   position: THREE.Vector3;
   normal: THREE.Vector3;
   distance: number;
-  entityId?: string; // owning entity id of the hit shape (see setEntityId in the ammojs-typed entry)
+  entityId?: string; // owning entity id of the hit shape (see setEntityId in the bullet-ts entry)
 };
 
-export const computeClosestCollision = (world: Ammo.btDiscreteDynamicsWorld, start: THREE.Vector3, end: THREE.Vector3): closestCollision | null => {
-  const origin = new Ammo.btVector3(start.x, start.y, start.z);
-  const dest = new Ammo.btVector3(end.x, end.y, end.z);
+export const computeClosestCollision = (world: bullet.btDiscreteDynamicsWorld, start: THREE.Vector3, end: THREE.Vector3): closestCollision | null => {
+  const origin = new bullet.btVector3(start.x, start.y, start.z);
+  const dest = new bullet.btVector3(end.x, end.y, end.z);
 
   // Using ClosestRayResultCallback for the most efficient query
-  const rayCallback = new Ammo.ClosestRayResultCallback(origin, dest);
+  const rayCallback = new bullet.ClosestRayResultCallback(origin, dest);
 
   // Perform the ray test
   world.rayTest(origin, dest, rayCallback);
@@ -51,7 +51,7 @@ export const computeClosestCollision = (world: Ammo.btDiscreteDynamicsWorld, sta
     // Resolve the hit collision object back to its engine entity id — same pattern
     // the engine's collision loop uses (manageCollisions in engine/index.tsx).
     const hitObject = rayCallback.get_m_collisionObject();
-    // @ts-ignore — getEntityId is patched onto the shape prototype by the ammojs-typed entry
+    // @ts-ignore — getEntityId is patched onto the shape prototype by the bullet-ts entry
     const entityId: string | undefined = hitObject.getCollisionShape().getEntityId();
 
     closestCollision = {
@@ -63,9 +63,9 @@ export const computeClosestCollision = (world: Ammo.btDiscreteDynamicsWorld, sta
   }
 
   // Clean up the temporary Ammo objects to prevent memory leaks
-  Ammo.destroy(origin);
-  Ammo.destroy(dest);
-  Ammo.destroy(rayCallback);
+  bullet.destroy(origin);
+  bullet.destroy(dest);
+  bullet.destroy(rayCallback);
 
   return closestCollision;
 }
@@ -75,7 +75,7 @@ export const computeClosestCollision = (world: Ammo.btDiscreteDynamicsWorld, sta
 // look-at cursor so there is a single raycasting path.
 export const raycastFromCamera = (
   camera: THREE.Camera,
-  world: Ammo.btDiscreteDynamicsWorld,
+  world: bullet.btDiscreteDynamicsWorld,
   range: number = 1000,
 ): { collision: closestCollision | null; end: THREE.Vector3 } => {
   camera.updateWorldMatrix(true, false); // use this frame's camera pose

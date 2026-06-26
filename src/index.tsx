@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
 import Stats from 'three/examples/jsm/libs/stats.module.js';
 
-import * as Ammo from 'ammojs-typed';
+import * as bullet from 'bullet-ts';
 import { CreatePhysics } from './physics';
 import { Player } from './player';
 
@@ -83,7 +83,7 @@ export class Game extends BaseGame {
 };
 
 export class FPS extends BaseGame {
-  world: Ammo.btDiscreteDynamicsWorld;
+  world: bullet.btDiscreteDynamicsWorld;
 
   timeStep: number = 1 / 60;
   maxSubSteps: number = 10; // Maximum number of steps to subdivide the delta time into
@@ -94,7 +94,7 @@ export class FPS extends BaseGame {
   entitiesPositions: { [key: string]: { x: number, z: number} } = {};
 
   // The world defaults to a fresh one; callers can still pass a shared world.
-  constructor(world: Ammo.btDiscreteDynamicsWorld = CreatePhysics()) {
+  constructor(world: bullet.btDiscreteDynamicsWorld = CreatePhysics()) {
     super();
     this.world = world;
 
@@ -216,8 +216,8 @@ export class FPS extends BaseGame {
     // Standard rigid body collisions
     for (let i = 0; i < numManifolds; i++) {
       const contactManifold = dispatcher.getManifoldByIndexInternal(i);
-      const body1: Ammo.btCollisionObject = contactManifold.getBody0();
-      const body2: Ammo.btCollisionObject = contactManifold.getBody1();
+      const body1: bullet.btCollisionObject = contactManifold.getBody0();
+      const body2: bullet.btCollisionObject = contactManifold.getBody1();
 
       // Mapping entities from btCollisionObject was challenging. Initially, we iterated over
       // all entities to match collision shapes (entity.body.getCollisionShape() === body1.getCollisionShape()),
