@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import * as Ammo from 'ammojs-typed';
+import * as bullet from 'bullet-ts';
 
 import { ITerrain } from './index';
 
 export class Grid implements ITerrain {
   width: number = 30;
   three: THREE.Object3D;
-  body: Ammo.btRigidBody;
+  body: bullet.btRigidBody;
   created: boolean = false;
 
   constructor(width: number = 50) {
@@ -22,27 +22,27 @@ export class Grid implements ITerrain {
     this.three.add(gridHelper);
 
     // Create the collision shape for the plane
-    const normal = new Ammo.btVector3(0, 1, 0); // Plane normal pointing up
-    const shape = new Ammo.btStaticPlaneShape(normal, 0);
+    const normal = new bullet.btVector3(0, 1, 0); // Plane normal pointing up
+    const shape = new bullet.btStaticPlaneShape(normal, 0);
 
     // Create the rigid body's transform (position and orientation)
-    const transform = new Ammo.btTransform();
+    const transform = new bullet.btTransform();
     transform.setIdentity();
-    transform.setOrigin(new Ammo.btVector3(0, 0, 0));
+    transform.setOrigin(new bullet.btVector3(0, 0, 0));
 
     const mass = 0; // Static bodies have zero mass
-    const localInertia = new Ammo.btVector3(0, 0, 0); // Inertia is zero for static bodies
+    const localInertia = new bullet.btVector3(0, 0, 0); // Inertia is zero for static bodies
 
-    const motionState = new Ammo.btDefaultMotionState(transform);
-    const rbInfo = new Ammo.btRigidBodyConstructionInfo(mass, motionState, shape, localInertia);
-    this.body = new Ammo.btRigidBody(rbInfo);
+    const motionState = new bullet.btDefaultMotionState(transform);
+    const rbInfo = new bullet.btRigidBodyConstructionInfo(mass, motionState, shape, localInertia);
+    this.body = new bullet.btRigidBody(rbInfo);
   }
 
   generate() {
     // No meshes to generate (already generated)
   }
 
-  update(world: Ammo.btDiscreteDynamicsWorld, entityId: string, x: number, z: number) {
+  update(world: bullet.btDiscreteDynamicsWorld, entityId: string, x: number, z: number) {
     if (!this.created) {
       world.addRigidBody(this.body);
       this.created = true;
