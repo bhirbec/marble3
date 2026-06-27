@@ -1,19 +1,17 @@
 import * as THREE from 'three';
 import * as bullet from 'bullet-ts';
 
-import { ITerrain } from './index';
-import { PhysicsRegistrable } from '../entity';
+import { PhysicsRegistrable, GraphicEntity } from '../entity';
 
-export class Grid implements ITerrain, PhysicsRegistrable {
+// A flat ground plane: a single static body plus a grid helper for visuals. It's
+// just an entity — add it with fps.add() and PhysicsRegistrable wires its body in.
+export class Grid extends GraphicEntity implements PhysicsRegistrable {
   width: number = 30;
-  three: THREE.Object3D;
   body: bullet.btRigidBody;
 
   constructor(width: number = 50) {
+    super();
     this.width = width;
-
-    // Geometry
-    this.three = new THREE.Group();
 
     // Create a GridHelper with color parameters
     const colorCenterLine = 0xff0000; // Red for the center line
@@ -36,10 +34,6 @@ export class Grid implements ITerrain, PhysicsRegistrable {
     const motionState = new bullet.btDefaultMotionState(transform);
     const rbInfo = new bullet.btRigidBodyConstructionInfo(mass, motionState, shape, localInertia);
     this.body = new bullet.btRigidBody(rbInfo);
-  }
-
-  generate() {
-    // No meshes to generate (already generated)
   }
 
   registerPhysics(world: bullet.btDiscreteDynamicsWorld) {
