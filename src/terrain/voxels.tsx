@@ -3,6 +3,7 @@ import * as bullet from 'bullet-ts';
 import { SimplexNoise } from 'three/examples/jsm/math/SimplexNoise.js';
 
 import { ITerrain } from './index';
+import { PhysicsRegistrable } from '../entity';
 
 const blockSize = 1;
 const halfBlockSize = blockSize * 0.5;
@@ -394,21 +395,19 @@ export class VoxelTerrain extends BaseVoxelTerrain implements ITerrain {
 
 /* Same as VoxelTerrain but generates the physics of the terrain whole at once.
 TODO: maybe we could merge this with VoxelTerrain and add a generateInFull bool parameter? */
-export class FullVoxelTerrain extends BaseVoxelTerrain {
-  created: boolean = false;
+export class FullVoxelTerrain extends BaseVoxelTerrain implements ITerrain, PhysicsRegistrable {
+  bodies: bullet.btRigidBody[] = [];
 
-  update(world: bullet.btDiscreteDynamicsWorld) {
-    if (this.created) {
-      return;
-    }
-
+  registerPhysics(world: bullet.btDiscreteDynamicsWorld) {
     const blocks = this.makeBlocks(0, this.width, 0, this.width)
-    Object.values(blocks).forEach(block => {
-      const body = this.makeBody(block.x, block.z, block.widthX, block.lengthZ);
-      world.addRigidBody(body)
-    });
+    this.bodies = Object.values(blocks).map(block =>
+      this.makeBody(block.x, block.z, block.widthX, block.lengthZ));
+    this.bodies.forEach(body => world.addRigidBody(body));
+  }
 
-    this.created = true
+  unregisterPhysics(world: bullet.btDiscreteDynamicsWorld) {
+    this.bodies.forEach(body => world.removeRigidBody(body));
+    this.bodies = [];
   }
 };
 
