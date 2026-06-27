@@ -135,6 +135,10 @@ export class FPS extends BaseGame {
     // Add terrain
     terrain.generate();
     this.scene.add(terrain.three);
+    // Static terrain (e.g. Grid) registers its body once here, the same way
+    // entities are wired in via FPS.add(). Streaming terrain (VoxelTerrain)
+    // skips this and manages bodies per-frame in update() instead.
+    if (isPhysicsRegistrable(terrain)) terrain.registerPhysics(this.world);
     this.update(terrain);
 
     // Render the scene
@@ -190,9 +194,9 @@ export class FPS extends BaseGame {
       const newZ = Math.floor(position.z);
       const hasMoved = x !== newX || z !== newZ;
 
-      // Update terrain around dynamic entities
+      // Update terrain around dynamic entities (streaming terrain only)
       if (hasMoved) {
-        terrain.update(this.world, entityId, newX, newZ);
+        terrain.update?.(this.world, entityId, newX, newZ);
       }
 
       this.entitiesPositions[entity.id] = { x: newX, z: newZ };

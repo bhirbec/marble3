@@ -2,12 +2,12 @@ import * as THREE from 'three';
 import * as bullet from 'bullet-ts';
 
 import { ITerrain } from './index';
+import { PhysicsRegistrable } from '../entity';
 
-export class Grid implements ITerrain {
+export class Grid implements ITerrain, PhysicsRegistrable {
   width: number = 30;
   three: THREE.Object3D;
   body: bullet.btRigidBody;
-  created: boolean = false;
 
   constructor(width: number = 50) {
     this.width = width;
@@ -42,10 +42,11 @@ export class Grid implements ITerrain {
     // No meshes to generate (already generated)
   }
 
-  update(world: bullet.btDiscreteDynamicsWorld, entityId: string, x: number, z: number) {
-    if (!this.created) {
-      world.addRigidBody(this.body);
-      this.created = true;
-    }
+  registerPhysics(world: bullet.btDiscreteDynamicsWorld) {
+    world.addRigidBody(this.body);
+  }
+
+  unregisterPhysics(world: bullet.btDiscreteDynamicsWorld) {
+    world.removeRigidBody(this.body);
   }
 };
