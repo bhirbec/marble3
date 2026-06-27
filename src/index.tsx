@@ -8,7 +8,6 @@ import { CreatePhysics } from './physics';
 import { Player } from './player';
 
 import { PhysicEntity, GraphicEntity, KinematicEntity, PhysicsRegistrable } from './entity';
-import { ITerrain } from './terrain';
 
 // PhysicEntity and KinematicEntity implement PhysicsRegistrable to wire themselves
 // into / out of a world. GraphicEntity-only entities (cursors, sky…) don't, so we
@@ -91,7 +90,6 @@ export class FPS extends BaseGame {
 
   // entities is a hash of string to IEntity
   entities: { [id: string]: PhysicEntity | GraphicEntity | Player } = {};
-  entitiesPositions: { [key: string]: { x: number, z: number} } = {};
 
   // The world defaults to a fresh one; callers can still pass a shared world.
   constructor(world: bullet.btDiscreteDynamicsWorld = CreatePhysics()) {
@@ -125,17 +123,18 @@ export class FPS extends BaseGame {
     this.paused = false;
   }
 
-  start(terrain: ITerrain, player: Player) : HTMLElement {
+  start(player: Player) : HTMLElement {
     // The home view is always first-person (player.camera). The BaseGame
     // orbit/overview camera is unused here, so disable it — otherwise it would
     // capture mouse drags on the canvas whenever the pointer is unlocked (e.g.
     // after pressing Esc) and quietly fight the controls.
     this.orbit.enabled = false;
 
-    // Add terrain
-    terrain.generate();
-    this.scene.add(terrain.three);
-    this.update(terrain);
+    // Terrain is just an entity now: games add it via fps.add() before start().
+    // Tick once before the first frame so anything that materializes geometry
+    // on update (e.g. streaming terrain building ground under the player) is in
+    // place before physics steps — otherwise the player would fall through.
+    this.update();
 
     // Render the scene
     let previousTime = performance.now();
@@ -146,7 +145,7 @@ export class FPS extends BaseGame {
       if (!this.paused) {
         this.world.stepSimulation(delta, this.maxSubSteps, this.timeStep);
         this.manageCollisions();
-        this.update(terrain, delta);
+        this.update(delta);
       }
 
       this.stats.update();
@@ -170,33 +169,12 @@ export class FPS extends BaseGame {
     return this.createContainer();
   }
 
-  /* Update the physics world and the meshes. Must be called every frame. */
-  update(terrain: ITerrain, delta: number = 0) {
-    // Iterate through all entities and update them
+  /* Update every entity (meshes synced from physics, controllers ticked, terrain
+     streamed…). Must be called every frame. */
+  update(delta: number = 0) {
     for (let entityId in this.entities) {
-      const entity = this.entities[entityId];
-
-      if (entity.update === undefined) {
-        continue;
-      }
-
-      const position = entity.update(delta, this.world);
-      if (position === null) {
-        continue;
-      }
-
-      const { x, z } = this.entitiesPositions[entityId] || { x: null, z: null };
-      const newX = Math.floor(position.x);
-      const newZ = Math.floor(position.z);
-      const hasMoved = x !== newX || z !== newZ;
-
-      // Update terrain around dynamic entities
-      if (hasMoved) {
-        terrain.update(this.world, entityId, newX, newZ);
-      }
-
-      this.entitiesPositions[entity.id] = { x: newX, z: newZ };
-    };
+      this.entities[entityId].update?.(delta, this);
+    }
   }
 
   // Store registered collision callbacks

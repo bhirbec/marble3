@@ -2,10 +2,18 @@ import * as THREE from 'three';
 import * as bullet from 'bullet-ts';
 import { SimplexNoise } from 'three/examples/jsm/math/SimplexNoise.js';
 
-import { ITerrain } from './index';
+import type { FPS } from '../index';
+import { PhysicsRegistrable, GraphicEntity, PhysicEntity, KinematicEntity } from '../entity';
 
 const blockSize = 1;
 const halfBlockSize = blockSize * 0.5;
+
+// A "moving body" is anything that owns a body and can move: characters
+// (KinematicEntity) and dynamic props (PhysicEntity with mass > 0). Static props
+// (mass 0) and 3D-only entities are ignored. Streaming terrain materializes
+// collision geometry around these so they have something to stand/land on.
+const isMovingBody = (e: any): e is PhysicEntity | KinematicEntity =>
+  e instanceof KinematicEntity || (e instanceof PhysicEntity && e.mass > 0);
 
 interface MaterialMap {
   types: { [key: string]: THREE.Material | THREE.Material[]; };
@@ -26,8 +34,7 @@ type Block = {
   lengthZ: number;
 };
 
-abstract class BaseVoxelTerrain {
-  three: THREE.Group;
+abstract class BaseVoxelTerrain extends GraphicEntity {
   width: number;
   heightMap: number[][] = [];
   simplex: SimplexNoise;
@@ -49,8 +56,8 @@ abstract class BaseVoxelTerrain {
   }
 
   constructor(width: number = 50, materialMap?: MaterialMap, noiseParams?: NoiseParams) {
+    super();
     this.width = width;
-    this.three = new THREE.Group();
     this.materialMap = materialMap || this.materialMap;
     this.noiseParams = noiseParams || this.noiseParams;
 
@@ -258,33 +265,67 @@ abstract class BaseVoxelTerrain {
   }
 };
 
-export class VoxelTerrain extends BaseVoxelTerrain implements ITerrain {
-  // keep track of the blocks per entity
-  bodiesPerEntity: { [entityId: string]: bullet.btRigidBody[] } = {};
+/* Streaming terrain: an entity (added via fps.add) that materializes collision
+   geometry around every moving body each frame and frees it as they move away —
+   so the whole world's physics never has to exist at once. It follows the engine's
+   entities automatically (no manual registration), picking up anything added later
+   (e.g. orbs) on the next frame. */
+export class VoxelTerrain extends BaseVoxelTerrain {
+  // Collision bodies currently materialized around each followed entity.
+  private bodiesPerEntity: { [entityId: string]: bullet.btRigidBody[] } = {};
+  // Last grid cell we streamed around, per entity — skip the rebuild while an
+  // entity stays in the same cell.
+  private lastCell: { [entityId: string]: { x: number, z: number } } = {};
+  // Radius (in cells) of physics materialized around each followed entity. Ideally
+  // derived from speed/framerate; constant for now. TODO: breaks if an entity moves
+  // more than `radius` cells in one frame.
+  private radius = 5;
 
-  update(world: bullet.btDiscreteDynamicsWorld, entityId: string, posX : number, posZ : number) {
-    // This is the radius of the physical world around the player. Ideally, this should be
-    // calculated based on the entity's speed and the frame rate. For simplicity, we will
-    // use a constant value. TODO: this will break if the player moves too fast.
+  update(_delta: number = 0, engine?: FPS): null | THREE.Vector3 {
+    if (!engine) return null;
+    const world = engine.world;
 
-    const radius = 5;
-    const startX = Math.max(posX - radius, 0);
-    const startZ = Math.max(posZ - radius, 0);
-    const endX = Math.min(posX + radius, this.width);
-    const endZ = Math.min(posZ + radius, this.width);
+    for (const id in engine.entities) {
+      const entity = engine.entities[id];
+      if (!isMovingBody(entity)) continue;
 
-    // Remove previous bodies
+      const pos = entity.position;
+      const cellX = Math.floor(pos.x);
+      const cellZ = Math.floor(pos.z);
+
+      const last = this.lastCell[id];
+      if (last && last.x === cellX && last.z === cellZ) continue; // same cell, nothing to do
+      this.lastCell[id] = { x: cellX, z: cellZ };
+
+      this.streamAround(world, id, cellX, cellZ);
+    }
+
+    return null;
+  }
+
+  // Rebuild the collision bodies in a radius around (posX, posZ), replacing whatever
+  // was previously materialized for this entity.
+  private streamAround(world: bullet.btDiscreteDynamicsWorld, entityId: string, posX: number, posZ: number) {
+    const startX = Math.max(posX - this.radius, 0);
+    const startZ = Math.max(posZ - this.radius, 0);
+    const endX = Math.min(posX + this.radius, this.width);
+    const endZ = Math.min(posZ + this.radius, this.width);
+
     const prevBodies = this.bodiesPerEntity[entityId] || [];
     prevBodies.forEach(body => world.removeRigidBody(body));
 
-    // Update physical world arround the entity
     const blocks = this.makeBlocks(startX, endX, startZ, endZ);
     const bodies = Object.values(blocks).map(block => this.makeBody(block.x, block.z, block.widthX, block.lengthZ));
     this.bodiesPerEntity[entityId] = bodies;
     bodies.forEach(body => world.addRigidBody(body));
+  }
 
-    // Update meshes from the physical world (debug only)
-    // this.generateMeshesFromBodies(blocks);
+  // The dev UI (minecraft) tweaks noise params and calls generate() to rebuild the
+  // heightMap/meshes; forget the cached cells so the next frame rematerializes the
+  // physics from the new heightMap instead of leaving stale bodies behind.
+  generate() {
+    super.generate();
+    this.lastCell = {};
   }
 
   // Generate meshes by only renderting the faces (it doesn't work well for now and
@@ -394,21 +435,19 @@ export class VoxelTerrain extends BaseVoxelTerrain implements ITerrain {
 
 /* Same as VoxelTerrain but generates the physics of the terrain whole at once.
 TODO: maybe we could merge this with VoxelTerrain and add a generateInFull bool parameter? */
-export class FullVoxelTerrain extends BaseVoxelTerrain {
-  created: boolean = false;
+export class FullVoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable {
+  bodies: bullet.btRigidBody[] = [];
 
-  update(world: bullet.btDiscreteDynamicsWorld) {
-    if (this.created) {
-      return;
-    }
-
+  registerPhysics(world: bullet.btDiscreteDynamicsWorld) {
     const blocks = this.makeBlocks(0, this.width, 0, this.width)
-    Object.values(blocks).forEach(block => {
-      const body = this.makeBody(block.x, block.z, block.widthX, block.lengthZ);
-      world.addRigidBody(body)
-    });
+    this.bodies = Object.values(blocks).map(block =>
+      this.makeBody(block.x, block.z, block.widthX, block.lengthZ));
+    this.bodies.forEach(body => world.addRigidBody(body));
+  }
 
-    this.created = true
+  unregisterPhysics(world: bullet.btDiscreteDynamicsWorld) {
+    this.bodies.forEach(body => world.removeRigidBody(body));
+    this.bodies = [];
   }
 };
 
