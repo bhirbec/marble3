@@ -173,7 +173,7 @@ export class FPS extends BaseGame {
      streamed…). Must be called every frame. */
   update(delta: number = 0) {
     for (let entityId in this.entities) {
-      this.entities[entityId].update?.(delta, this.world);
+      this.entities[entityId].update?.(delta, this.world, this);
     }
   }
 

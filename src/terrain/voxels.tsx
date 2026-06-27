@@ -2,8 +2,7 @@ import * as THREE from 'three';
 import * as bullet from 'bullet-ts';
 import { SimplexNoise } from 'three/examples/jsm/math/SimplexNoise.js';
 
-import type { FPS } from '../index';
-import { PhysicsRegistrable, GraphicEntity, PhysicEntity, KinematicEntity } from '../entity';
+import { PhysicsRegistrable, GraphicEntity, PhysicEntity, KinematicEntity, EngineContext } from '../entity';
 
 const blockSize = 1;
 const halfBlockSize = blockSize * 0.5;
@@ -281,15 +280,11 @@ export class VoxelTerrain extends BaseVoxelTerrain {
   // more than `radius` cells in one frame.
   private radius = 5;
 
-  constructor(private engine: FPS, width?: number, materialMap?: MaterialMap, noiseParams?: NoiseParams) {
-    super(width, materialMap, noiseParams);
-  }
+  update(_delta: number = 0, world?: bullet.btDiscreteDynamicsWorld, ctx?: EngineContext): null | THREE.Vector3 {
+    if (!world || !ctx) return null;
 
-  update(_delta: number = 0, world?: bullet.btDiscreteDynamicsWorld): null | THREE.Vector3 {
-    if (!world) return null;
-
-    for (const id in this.engine.entities) {
-      const entity = this.engine.entities[id];
+    for (const id in ctx.entities) {
+      const entity = ctx.entities[id];
       if (!isMovingBody(entity)) continue;
 
       const pos = entity.position;
