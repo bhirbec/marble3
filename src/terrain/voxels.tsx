@@ -8,12 +8,18 @@ import { PhysicsRegistrable, GraphicEntity, PhysicEntity, KinematicEntity } from
 const blockSize = 1;
 const halfBlockSize = blockSize * 0.5;
 
-// A "moving body" is anything that owns a body and can move: characters
-// (KinematicEntity) and dynamic props (PhysicEntity with mass > 0). Static props
-// (mass 0) and 3D-only entities are ignored. Streaming terrain materializes
-// collision geometry around these so they have something to stand/land on.
+// A "moving body" is anything that owns a body and can move: characters (which have a
+// CharacterController) and dynamic props (mass > 0). Static props (mass 0, no controller)
+// and 3D-only entities (no body) are ignored. Streaming terrain materializes collision
+// geometry around these so they have something to stand/land on.
+//
+// Duck-typed rather than `instanceof` so it survives Vite HMR: hot-swapping the entity
+// module gives KinematicEntity/PhysicEntity new class identities, which makes
+// `x instanceof KinematicEntity` false for already-constructed entities (and the player
+// silently stops being streamed → falls through the terrain). Same reason
+// isPhysicsRegistrable (engine/index.tsx) is duck-typed.
 const isMovingBody = (e: any): e is PhysicEntity | KinematicEntity =>
-  e instanceof KinematicEntity || (e instanceof PhysicEntity && e.mass > 0);
+  !!e?.body && (e.mass > 0 || !!e.controller);
 
 interface MaterialMap {
   types: { [key: string]: THREE.Material | THREE.Material[]; };
