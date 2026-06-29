@@ -328,8 +328,8 @@ export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable
     this.lastCell = {};
   }
 
-  update(_delta: number = 0, engine?: FPS): null | THREE.Vector3 {
-    if (!engine) return null;
+  update(_delta: number = 0, engine?: FPS): void {
+    if (!engine) return;
     const world = engine.world;
 
     let streamed = false;
@@ -354,8 +354,6 @@ export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable
     if (streamed && this.renderMode === 'streamed') {
       this.generateMeshesFromBodies(Object.values(this.blocksPerEntity).flat());
     }
-
-    return null;
   }
 
   // Rebuild the collision bodies in a radius around (posX, posZ), replacing whatever

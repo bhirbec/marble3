@@ -64,8 +64,8 @@ export class LookAtCursor extends GraphicEntity {
      focus/blur on change. The closest hit decides, so a wall/terrain in front of a
      bot correctly occludes it; we focus the hit only if it resolves to an interactable
      entity within its interactRange. */
-  update(_delta: number, engine?: FPS): null {
-    if (!this.active || !engine) return null;
+  update(_delta: number, engine?: FPS): void {
+    if (!this.active || !engine) return;
 
     // 1) Aim at an in-world bubble option under the crosshair. We DOM-hit-test the
     // screen centre; the crosshair and the CSS2D overlay are pointer-events:none, so
@@ -95,7 +95,6 @@ export class LookAtCursor extends GraphicEntity {
 
     // Crosshair lights up when aiming at either a menu option or a focusable entity.
     this.setCrosshairActive(!!opt || !!nearest);
-    return null;
   }
 
   private optionUnderCrosshair(): HTMLElement | null {
