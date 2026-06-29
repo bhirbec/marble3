@@ -15,6 +15,17 @@ import { PhysicEntity, GraphicEntity, KinematicEntity, PhysicsRegistrable } from
 const isPhysicsRegistrable = (e: any): e is PhysicsRegistrable =>
   typeof e?.registerPhysics === 'function';
 
+// Maps a game's container element back to its BaseGame so callers (e.g. the React
+// <Game> wrapper) can stop it on unmount. The element is also tagged data-game-root so
+// disposeGame() can find a container nested inside a wrapper (e.g. /home).
+const gameByElement = new WeakMap<HTMLElement, BaseGame>();
+
+// Stop + tear down any game whose container is `root` or nested under it.
+export const disposeGame = (root: HTMLElement) => {
+  gameByElement.get(root)?.dispose();
+  root.querySelectorAll<HTMLElement>('[data-game-root]').forEach((el) => gameByElement.get(el)?.dispose());
+};
+
 export class BaseGame {
   renderer: THREE.WebGLRenderer;
   // Overlays the canvas; draws in-world CSS2D bubbles/labels. NOTE: BaseGame only
@@ -25,6 +36,8 @@ export class BaseGame {
   camera: THREE.PerspectiveCamera;
   orbit: OrbitControls;
   scene: THREE.Scene;
+  // The window 'resize' handler installed by start() — kept so dispose() can remove it.
+  protected onWindowResize?: () => void;
 
   constructor() {
     // Set the renderer and background color
@@ -66,7 +79,21 @@ export class BaseGame {
     div.appendChild(this.renderer.domElement);
     div.appendChild(this.labelRenderer.domElement);
     // div.appendChild(this.stats.dom);
+    div.setAttribute('data-game-root', '');
+    gameByElement.set(div, this);
     return div;
+  }
+
+  // Stop the render loop and release resources. Call on unmount, or the loop (and, for
+  // FPS, the physics step) keeps running forever and stacks another on the next mount.
+  dispose() {
+    this.renderer.setAnimationLoop(null);
+    if (this.onWindowResize) {
+      window.removeEventListener('resize', this.onWindowResize);
+      this.onWindowResize = undefined;
+    }
+    this.orbit.dispose();
+    this.renderer.dispose();
   }
 };
 
@@ -86,11 +113,12 @@ export class Game extends BaseGame {
     });
 
     // Handle window resize events
-    window.addEventListener('resize', () => {
+    this.onWindowResize = () => {
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    };
+    window.addEventListener('resize', this.onWindowResize);
 
     return this.createContainer();
   }
@@ -174,14 +202,15 @@ export class FPS extends BaseGame {
     });
 
     // Handle window resize events
-    window.addEventListener('resize', () => {
+    this.onWindowResize = () => {
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
       player.camera.aspect = window.innerWidth / window.innerHeight;
       player.camera.updateProjectionMatrix();
       this.renderer.setSize(window.innerWidth, window.innerHeight);
       this.labelRenderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    };
+    window.addEventListener('resize', this.onWindowResize);
 
     return this.createContainer();
   }
