@@ -3,26 +3,44 @@ import * as bullet from 'bullet-ts';
 
 export const GRAVITY = 10
 
-export const CreatePhysics = (): bullet.btDiscreteDynamicsWorld => {
+export type Physics = {
+  world: bullet.btDiscreteDynamicsWorld;
+  // Free the world AND its sub-objects (dispatcher/broadphase/solver/config/ghost
+  // callback) — all WASM allocations the GC can't reclaim. Call after removing all bodies.
+  dispose: () => void;
+};
+
+export const CreatePhysics = (): Physics => {
   // Set up the physics world
   const collisionConfiguration = new bullet.btDefaultCollisionConfiguration();
   const dispatcher = new bullet.btCollisionDispatcher(collisionConfiguration);
   const overlappingPairCache = new bullet.btDbvtBroadphase();
   const solver = new bullet.btSequentialImpulseConstraintSolver();
-  const physicsWorld = new bullet.btDiscreteDynamicsWorld(
+  const world = new bullet.btDiscreteDynamicsWorld(
     dispatcher,
     overlappingPairCache as any as bullet.btBroadphaseInterface,
     solver,
     collisionConfiguration
   );
-  physicsWorld.setGravity(new bullet.btVector3(0, -GRAVITY, 0));
 
-  // Needed for ghost object
-  const broadphase = physicsWorld.getBroadphase();
-  const paircache = broadphase.getOverlappingPairCache()
-  paircache.setInternalGhostPairCallback(new bullet.btGhostPairCallback());
+  const gravity = new bullet.btVector3(0, -GRAVITY, 0);
+  world.setGravity(gravity);
+  bullet.destroy(gravity); // copied into the world
 
-  return physicsWorld
+  // Needed for ghost objects (kinematic overlap detection).
+  const ghostPairCallback = new bullet.btGhostPairCallback();
+  world.getBroadphase().getOverlappingPairCache().setInternalGhostPairCallback(ghostPairCallback);
+
+  const dispose = () => {
+    bullet.destroy(world);
+    bullet.destroy(solver);
+    bullet.destroy(overlappingPairCache);
+    bullet.destroy(dispatcher);
+    bullet.destroy(collisionConfiguration);
+    bullet.destroy(ghostPairCallback);
+  };
+
+  return { world, dispose };
 }
 
 type closestCollision = {

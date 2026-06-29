@@ -38,6 +38,7 @@ export class BaseGame {
   scene: THREE.Scene;
   // The window 'resize' handler installed by start() — kept so dispose() can remove it.
   protected onWindowResize?: () => void;
+  protected disposed = false;
 
   constructor() {
     // Set the renderer and background color
@@ -87,6 +88,8 @@ export class BaseGame {
   // Stop the render loop and release resources. Call on unmount, or the loop (and, for
   // FPS, the physics step) keeps running forever and stacks another on the next mount.
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
     this.renderer.setAnimationLoop(null);
     if (this.onWindowResize) {
       window.removeEventListener('resize', this.onWindowResize);
@@ -134,12 +137,14 @@ export class FPS extends BaseGame {
   // entities is a hash of string to IEntity
   entities: { [id: string]: PhysicEntity | GraphicEntity | Player } = {};
 
-  // The world defaults to a fresh one; callers can still pass a shared world.
-  constructor(world: bullet.btDiscreteDynamicsWorld = CreatePhysics()) {
-    super();
-    this.world = world;
+  // Frees the world + its native sub-objects; called from dispose().
+  private disposePhysics: () => void;
 
-    // this.world.setContactProcessedCallback(15);
+  constructor() {
+    super();
+    const physics = CreatePhysics();
+    this.world = physics.world;
+    this.disposePhysics = physics.dispose;
   }
 
   /* Add an entity to the world. */
@@ -160,10 +165,13 @@ export class FPS extends BaseGame {
   }
 
   // Tear the whole game down: stop the loop/renderer (super), then free every entity's
-  // Three + Ammo resources. Loop is stopped first so update() can't touch a freed body.
+  // Three + Ammo resources, then the physics world itself. Loop is stopped first so
+  // update() can't touch a freed body; the world is freed last (after its bodies are gone).
   dispose() {
+    if (this.disposed) return;
     super.dispose();
     for (const id of Object.keys(this.entities)) this.remove(this.entities[id]);
+    this.disposePhysics();
   }
 
   pause() {
