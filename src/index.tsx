@@ -7,7 +7,7 @@ import * as bullet from 'bullet-ts';
 import { CreatePhysics } from './physics';
 import { Player } from './player';
 
-import { PhysicEntity, GraphicEntity, KinematicEntity, PhysicsRegistrable } from './entity';
+import { PhysicEntity, GraphicEntity, KinematicEntity, PhysicsRegistrable, EntityShape } from './entity';
 
 // PhysicEntity and KinematicEntity implement PhysicsRegistrable to wire themselves
 // into / out of a world. GraphicEntity-only entities (cursors, sky…) don't, so we
@@ -264,12 +264,10 @@ export class FPS extends BaseGame {
       // which was inefficient. Attempts to use setUserPointer() for ID mapping were unreliable.
       // Ultimately, we implemented setEntityId/getEntityId for robust entity identification.
 
-      // @ts-ignore
-      const id1 = body1.getCollisionShape().getEntityId()
+      const id1 = (body1.getCollisionShape() as EntityShape).getEntityId()
       const entity1 = this.entities[id1] as PhysicEntity | KinematicEntity
 
-      // @ts-ignore
-      const id2 = body2.getCollisionShape().getEntityId()
+      const id2 = (body2.getCollisionShape() as EntityShape).getEntityId()
       const entity2 = this.entities[id2] as PhysicEntity | KinematicEntity;
 
       if (entity1 && entity2) {
