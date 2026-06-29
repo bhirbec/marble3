@@ -3,7 +3,7 @@ import * as bullet from 'bullet-ts';
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 
 import type { FPS } from '../index';
-import { PhysicsRegistrable, GraphicEntity, PhysicEntity, KinematicEntity } from '../entity';
+import { GraphicEntity, PhysicEntity, KinematicEntity } from '../entity';
 
 const blockSize = 1;
 const halfBlockSize = blockSize * 0.5;
@@ -40,10 +40,19 @@ type Block = {
   lengthZ: number;
 };
 
+// How a VoxelTerrain renders. 'full' draws the whole terrain mesh once (generateMeshes).
+// 'streamed' draws only the collision bodies materialized around moving entities
+// (generateMeshesFromBodies), so the rendered mesh exactly matches the streamed physics —
+// handy for visualizing/testing the streaming.
+export type VoxelRenderMode = 'full' | 'streamed';
+
 abstract class BaseVoxelTerrain extends GraphicEntity {
   width: number;
   heightMap: number[][] = [];
   simplex: SimplexNoise;
+  renderMode: VoxelRenderMode;
+  // Shared material for the streamed collision-body meshes (renderMode 'streamed').
+  private bodyMaterial = new THREE.MeshLambertMaterial({ color: 0x8aa1b1, side: THREE.DoubleSide });
 
   noiseParams: NoiseParams = {
     seed: 122,
@@ -61,11 +70,12 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
     }
   }
 
-  constructor(width: number = 50, materialMap?: MaterialMap, noiseParams?: NoiseParams) {
+  constructor(width: number = 50, materialMap?: MaterialMap, noiseParams?: NoiseParams, renderMode: VoxelRenderMode = 'full') {
     super();
     this.width = width;
     this.materialMap = materialMap || this.materialMap;
     this.noiseParams = noiseParams || this.noiseParams;
+    this.renderMode = renderMode;
 
     const rng = new RNG(this.noiseParams.seed);
     this.simplex = new SimplexNoise(rng);
@@ -74,7 +84,9 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
   public generate() {
     // TODO: turn the heightMap into its own class?
     this.heightMap = this.generateHeightMap();
-    this.generateMeshes();
+    // 'full' renders the whole terrain now; 'streamed' renders nothing here — the meshes
+    // are drawn around moving entities each frame (see VoxelTerrain.update).
+    if (this.renderMode === 'full') this.generateMeshes();
   }
 
   private generateHeightMap(): number[][] {
@@ -231,43 +243,29 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
     );
   }
 
-  protected generateMeshesFromBodies(blocks: { [key: string]: Block }) {
+  // Render one box mesh per merged collision block, sized/positioned identically to the
+  // bodies makeBody() creates — so in 'streamed' mode the visible terrain IS the physics.
+  // Disposes the previous meshes' geometry first (shared bodyMaterial is reused) so the
+  // per-frame streaming rebuild doesn't leak GPU memory.
+  protected generateMeshesFromBodies(blocks: Block[]) {
+    for (const child of this.three.children) {
+      if (child instanceof THREE.Mesh) child.geometry.dispose();
+    }
     this.three.clear();
 
-    Object.values(blocks).forEach(block => {
-      const body = this.makeBody(block.x, block.z, block.widthX, block.lengthZ);
-      const motionState = body.getMotionState();
-
-      if (motionState) {
-        const material = new THREE.MeshLambertMaterial({
-          color: Math.random() * 0x080808,
-          side: THREE.DoubleSide,
-        });
-
-        const halfExtents = new bullet.btVector3(
-          block.widthX * halfBlockSize,
-          halfBlockSize,
-          block.lengthZ * halfBlockSize
-        );
-
-        const geometry = new THREE.BoxGeometry(
-          halfExtents.x() * 2,
-          halfExtents.y() * 2,
-          halfExtents.z() * 2
-        );
-
-        const transform = new bullet.btTransform();
-        motionState.getWorldTransform(transform);
-        const pos = transform.getOrigin();
-        const quat = transform.getRotation();
-
-        const mesh = new THREE.Mesh(geometry, material);
-        mesh.position.set(pos.x(), pos.y(), pos.z());
-        mesh.quaternion.set(quat.x(), quat.y(), quat.z(), quat.w());
-
-        this.three.add(mesh);
-      }
-    });
+    for (const block of blocks) {
+      const top = this.heightMap[block.x][block.z]; // collision slab spans [top-1, top]
+      const geometry = new THREE.BoxGeometry(block.widthX, blockSize, block.lengthZ);
+      const mesh = new THREE.Mesh(geometry, this.bodyMaterial);
+      mesh.position.set(
+        block.x + block.widthX * halfBlockSize,
+        top - halfBlockSize,
+        block.z + block.lengthZ * halfBlockSize
+      );
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      this.three.add(mesh);
+    }
   }
 };
 
@@ -279,6 +277,9 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
 export class VoxelTerrain extends BaseVoxelTerrain {
   // Collision bodies currently materialized around each followed entity.
   private bodiesPerEntity: { [entityId: string]: bullet.btRigidBody[] } = {};
+  // The merged blocks behind those bodies, per entity — used to render the streamed
+  // mesh (renderMode 'streamed').
+  private blocksPerEntity: { [entityId: string]: Block[] } = {};
   // Last grid cell we streamed around, per entity — skip the rebuild while an
   // entity stays in the same cell.
   private lastCell: { [entityId: string]: { x: number, z: number } } = {};
@@ -291,6 +292,7 @@ export class VoxelTerrain extends BaseVoxelTerrain {
     if (!engine) return null;
     const world = engine.world;
 
+    let streamed = false;
     for (const id in engine.entities) {
       const entity = engine.entities[id];
       if (!isMovingBody(entity)) continue;
@@ -304,6 +306,13 @@ export class VoxelTerrain extends BaseVoxelTerrain {
       this.lastCell[id] = { x: cellX, z: cellZ };
 
       this.streamAround(world, id, cellX, cellZ);
+      streamed = true;
+    }
+
+    // In 'streamed' mode the visible mesh mirrors the physics: redraw the union of all
+    // entities' streamed blocks whenever the streamed set changed.
+    if (streamed && this.renderMode === 'streamed') {
+      this.generateMeshesFromBodies(Object.values(this.blocksPerEntity).flat());
     }
 
     return null;
@@ -320,184 +329,28 @@ export class VoxelTerrain extends BaseVoxelTerrain {
     const prevBodies = this.bodiesPerEntity[entityId] || [];
     prevBodies.forEach(body => world.removeRigidBody(body));
 
-    const blocks = this.makeBlocks(startX, endX, startZ, endZ);
-    const bodies = Object.values(blocks).map(block => this.makeBody(block.x, block.z, block.widthX, block.lengthZ));
+    const blocks = Object.values(this.makeBlocks(startX, endX, startZ, endZ));
+    const bodies = blocks.map(block => this.makeBody(block.x, block.z, block.widthX, block.lengthZ));
     this.bodiesPerEntity[entityId] = bodies;
+    this.blocksPerEntity[entityId] = blocks;
     bodies.forEach(body => world.addRigidBody(body));
   }
 
   // The dev UI (minecraft) tweaks noise params and calls generate() to rebuild the
   // heightMap/meshes; forget the cached cells so the next frame rematerializes the
-  // physics from the new heightMap instead of leaving stale bodies behind.
+  // physics (and, in 'streamed' mode, the mesh) from the new heightMap.
   generate() {
-    super.generate();
-    this.lastCell = {};
+    super.generate();           // builds heightMap; renders the full mesh only in 'full' mode
+    this.lastCell = {};         // force re-stream next frame
+    if (this.renderMode === 'streamed') this.three.clear(); // drop any stale full mesh
   }
 
-  // Generate meshes by only renderting the faces (it doesn't work well for now and
-  // is not used in the game).
-  generateMeshes0() {
-    this.three.clear();
-
-    const vertices : number[] = [];
-
-    // Normals are vectors perpendicular to the surface of a vertex. They are crucial in
-    // determining how light interacts with the surface, affecting the way it reflects
-    // light and thus how it appears to the viewer. This is particularly relevant for
-    // lighting calculations in rendering. Without Normals, the renderer may calculate lighting
-    // based on default or automatically generated normals. This might work for simple cases
-    // but can lead to incorrect lighting effects for more complex geometries
-    const normals : number[] = [];
-
-    // UV coordinates are used to map textures to the geometry. They tell the renderer
-    // how to wrap a 2D texture image over a 3D model. "U" and "V" refer to the axis of
-    // the 2D texture since "X", "Y", and "Z" are already used to describe the 3D object in space
-    const uvs : number[] = [];
-
-    // iterate over each face
-    const voxels = this.generateVoxels();
-    voxels.forEach((voxel: Voxel) => {
-      voxel.faces.forEach((face: Face) => {
-        // Add vertices for the two triangles that make up the face
-        const [v1, v2, v3, v4] = face.vertices;
-        vertices.push(...v1.toArray(), ...v2.toArray(), ...v3.toArray()); // First triangle
-        vertices.push(...v1.toArray(), ...v3.toArray(), ...v4.toArray()); // Second triangle
-
-        // Normals
-        const normal = FACE_TYPES[face.orientation].normal;
-        normals.push(...normal.toArray(), ...normal.toArray(), ...normal.toArray());
-        normals.push(...normal.toArray(), ...normal.toArray(), ...normal.toArray());
-
-        // UVS
-        const faceUVs = FACE_TYPES[face.orientation].faceUVs;
-        uvs.push(...faceUVs);
-      });
-    });
-
-    // Create the merged geometry from collected vertices and normals
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-    geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); // Optional
-
-    const material = new THREE.MeshLambertMaterial({
-      color: 0x559020,
-      side: THREE.DoubleSide,
-    });
-
-    const mesh = new THREE.Mesh(geo, material);
-    this.three.add(mesh);
+  // Switch rendering between 'full' (whole terrain) and 'streamed' (only the collision
+  // bodies around entities) at runtime, re-rendering accordingly. Handy for testing.
+  setRenderMode(mode: VoxelRenderMode) {
+    this.renderMode = mode;
+    this.generate();
   }
-
-  generateVoxels() : Voxel[] {
-    const addFace = (x: number, y: number, z: number, center: THREE.Vector3, orientation: string): Face => {
-      // Top face vertices (in local block coordinates)
-      const vertices: THREE.Vector3[] = [
-        new THREE.Vector3(x, y + blockSize, z + blockSize),
-        new THREE.Vector3(x + blockSize, y + blockSize, z + blockSize),
-        new THREE.Vector3(x + blockSize, y + blockSize, z),
-        new THREE.Vector3(x, y + blockSize, z),
-      ];
-
-      if (orientation !== 'top') {
-        // Create a quaternion for rotation
-        const rotation: THREE.Vector3 = FACE_TYPES[orientation].rotation!;
-        const quaternion = new THREE.Quaternion();
-        quaternion.setFromAxisAngle(rotation, Math.PI / 2);
-
-        for (let i = 0; i < vertices.length; i++) {
-          const vertex  = vertices[i];
-          vertex.sub(center) // Translate to rotation center
-          vertex.applyQuaternion(quaternion) // Apply rotation
-          vertex.add(center); // Translate back to original position
-        }
-      }
-
-      return { orientation, vertices }
-    }
-
-    const voxels: Voxel[] = [];
-    const orientations = ['top', 'left', 'front', 'right', 'back'];
-
-    for (let x = 0; x < this.width; x++) {
-      for (let z = 0; z < this.width; z++) {
-        const height = this.heightMap[x][z];
-        const center = new THREE.Vector3(x + halfBlockSize, height + halfBlockSize, z + halfBlockSize);
-
-        const faces: Face[] = [];
-        for (let i = 0; i < orientations.length; i++) {
-          const orientation = orientations[i];
-          const face = addFace(x, height, z, center, orientation);
-          faces.push(face);
-        }
-
-        voxels.push({ faces });
-      }
-    }
-
-    return voxels;
-  }
-};
-
-/* Same as VoxelTerrain but generates the physics of the terrain whole at once.
-TODO: maybe we could merge this with VoxelTerrain and add a generateInFull bool parameter? */
-export class FullVoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable {
-  bodies: bullet.btRigidBody[] = [];
-
-  registerPhysics(world: bullet.btDiscreteDynamicsWorld) {
-    const blocks = this.makeBlocks(0, this.width, 0, this.width)
-    this.bodies = Object.values(blocks).map(block =>
-      this.makeBody(block.x, block.z, block.widthX, block.lengthZ));
-    this.bodies.forEach(body => world.addRigidBody(body));
-  }
-
-  unregisterPhysics(world: bullet.btDiscreteDynamicsWorld) {
-    this.bodies.forEach(body => world.removeRigidBody(body));
-    this.bodies = [];
-  }
-};
-
-type Voxel = {
-  faces: Face[];
-}
-
-type Face = {
-  orientation: string
-  vertices: THREE.Vector3[];
-};
-
-type FaceType = {
-  rotation: THREE.Vector3 | null;
-  normal: THREE.Vector3;
-  faceUVs: number[];
-};
-
-const FACE_TYPES: { [key: string]: FaceType } = {
-  top: {
-    rotation: null,
-    normal: new THREE.Vector3(0, 1, 0),
-    faceUVs: [0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1],
-  },
-  left: {
-    rotation: new THREE.Vector3(0, 0, 1),
-    normal: new THREE.Vector3(-1, 0, 0),
-    faceUVs: [0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0],
-  },
-  front: {
-    rotation: new THREE.Vector3(-1, 0, 0),
-    normal: new THREE.Vector3(0, 0, -1),
-    faceUVs: [1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1],
-  },
-  right: {
-    rotation: new THREE.Vector3(0, 0, -1),
-    normal: new THREE.Vector3(1, 0, 0),
-    faceUVs: [1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0],
-  },
-  back: {
-    rotation: new THREE.Vector3(1, 0, 0),
-    normal: new THREE.Vector3(0, 0, 1),
-    faceUVs: [0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1],
-  },
 };
 
 class RNG {
