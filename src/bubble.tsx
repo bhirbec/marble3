@@ -1,5 +1,4 @@
-// @ts-ignore
-import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer';
+import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { GraphicEntity } from './entity';
 
 /* An in-world speech bubble: an HTML element anchored to a 3D point (typically above
