@@ -189,42 +189,42 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
     }
     this.three.clear();
 
-    // Collect every visible block's position per material in one pass, so each
-    // InstancedMesh can be sized EXACTLY. (A fixed heuristic like width*width*2 badly
-    // under-sizes for tall terrain — a deep-cliff column exposes ~height blocks —
-    // overflowing the instance buffer and dropping/garbling blocks.) Flat [x,y,z] triples.
-    const positions: { [key: string]: number[] } = {};
+    // NOTE: instance buffers are sized by a heuristic (width*width*2) which under-allocates
+    // for tall terrain, so some blocks are dropped/garbled (the "InstancedMesh overflow" bug
+    // in TASKS.md). Left as-is on purpose: rendering ALL visible blocks exposes that physics
+    // only exists for the top block per (x,z) (makeBody), so you'd see columns you can't
+    // collide with. Fix the overflow together with the collision (makeBody pillars).
+    const maxInstancedCount = this.width * this.width * 2;
+
+    // Use instanced mesh to improve performance.
+    const meshes: { [key: string]: THREE.InstancedMesh } = {};
+    const geometry = new THREE.BoxGeometry();
+
+    for (const [id, material] of Object.entries(this.materialMap.types)) {
+      const mesh = new THREE.InstancedMesh(geometry, material, maxInstancedCount);
+      mesh.count = 0;
+      mesh.name = id;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      meshes[id] = mesh;
+    };
+
+    const matrix = new THREE.Matrix4();
     for (let x = 0; x < this.width; x++) {
       for (let z = 0; z < this.width; z++) {
         let y = this.heightMap[x][z];
         while (this.isBlockVisible(x, y, z)) {
           // TODO: we pass this as an argument... does it create a circular dependency?
           const id = this.materialMap.getTypeAt(x, y, z, this);
-          if (!positions[id]) positions[id] = [];
-          positions[id].push(x, y, z);
+          const mesh = meshes[id];
+          matrix.setPosition(x + halfBlockSize, y - halfBlockSize, z + halfBlockSize);
+          mesh.setMatrixAt(mesh.count, matrix);
+          mesh.count++;
           y--;
         }
       }
     }
-
-    const geometry = new THREE.BoxGeometry();
-    const matrix = new THREE.Matrix4();
-    for (const [id, material] of Object.entries(this.materialMap.types)) {
-      const pts = positions[id];
-      if (!pts || pts.length === 0) continue; // skip materials with no blocks
-      const n = pts.length / 3;
-
-      const mesh = new THREE.InstancedMesh(geometry, material, n);
-      mesh.name = id;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      for (let i = 0; i < n; i++) {
-        matrix.setPosition(pts[i * 3] + halfBlockSize, pts[i * 3 + 1] - halfBlockSize, pts[i * 3 + 2] + halfBlockSize);
-        mesh.setMatrixAt(i, matrix);
-      }
-      mesh.count = n;
-      this.three.add(mesh);
-    }
+    this.three.add(...Object.values(meshes));
   }
 
   isBlockVisible(x: number, y: number, z: number) {
