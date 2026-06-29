@@ -40,10 +40,19 @@ type Block = {
   lengthZ: number;
 };
 
+// How a VoxelTerrain renders. 'full' draws the whole terrain mesh once (generateMeshes).
+// 'streamed' draws only the collision bodies materialized around moving entities
+// (generateMeshesFromBodies), so the rendered mesh exactly matches the streamed physics —
+// handy for visualizing/testing the streaming.
+export type VoxelRenderMode = 'full' | 'streamed';
+
 abstract class BaseVoxelTerrain extends GraphicEntity {
   width: number;
   heightMap: number[][] = [];
   simplex: SimplexNoise;
+  renderMode: VoxelRenderMode;
+  // Shared material for the streamed collision-body meshes (renderMode 'streamed').
+  private bodyMaterial = new THREE.MeshLambertMaterial({ color: 0x8aa1b1, side: THREE.DoubleSide });
 
   noiseParams: NoiseParams = {
     seed: 122,
@@ -61,11 +70,12 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
     }
   }
 
-  constructor(width: number = 50, materialMap?: MaterialMap, noiseParams?: NoiseParams) {
+  constructor(width: number = 50, materialMap?: MaterialMap, noiseParams?: NoiseParams, renderMode: VoxelRenderMode = 'full') {
     super();
     this.width = width;
     this.materialMap = materialMap || this.materialMap;
     this.noiseParams = noiseParams || this.noiseParams;
+    this.renderMode = renderMode;
 
     const rng = new RNG(this.noiseParams.seed);
     this.simplex = new SimplexNoise(rng);
@@ -74,7 +84,9 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
   public generate() {
     // TODO: turn the heightMap into its own class?
     this.heightMap = this.generateHeightMap();
-    this.generateMeshes();
+    // 'full' renders the whole terrain now; 'streamed' renders nothing here — the meshes
+    // are drawn around moving entities each frame (see VoxelTerrain.update).
+    if (this.renderMode === 'full') this.generateMeshes();
   }
 
   private generateHeightMap(): number[][] {
@@ -231,43 +243,29 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
     );
   }
 
-  protected generateMeshesFromBodies(blocks: { [key: string]: Block }) {
+  // Render one box mesh per merged collision block, sized/positioned identically to the
+  // bodies makeBody() creates — so in 'streamed' mode the visible terrain IS the physics.
+  // Disposes the previous meshes' geometry first (shared bodyMaterial is reused) so the
+  // per-frame streaming rebuild doesn't leak GPU memory.
+  protected generateMeshesFromBodies(blocks: Block[]) {
+    for (const child of this.three.children) {
+      if (child instanceof THREE.Mesh) child.geometry.dispose();
+    }
     this.three.clear();
 
-    Object.values(blocks).forEach(block => {
-      const body = this.makeBody(block.x, block.z, block.widthX, block.lengthZ);
-      const motionState = body.getMotionState();
-
-      if (motionState) {
-        const material = new THREE.MeshLambertMaterial({
-          color: Math.random() * 0x080808,
-          side: THREE.DoubleSide,
-        });
-
-        const halfExtents = new bullet.btVector3(
-          block.widthX * halfBlockSize,
-          halfBlockSize,
-          block.lengthZ * halfBlockSize
-        );
-
-        const geometry = new THREE.BoxGeometry(
-          halfExtents.x() * 2,
-          halfExtents.y() * 2,
-          halfExtents.z() * 2
-        );
-
-        const transform = new bullet.btTransform();
-        motionState.getWorldTransform(transform);
-        const pos = transform.getOrigin();
-        const quat = transform.getRotation();
-
-        const mesh = new THREE.Mesh(geometry, material);
-        mesh.position.set(pos.x(), pos.y(), pos.z());
-        mesh.quaternion.set(quat.x(), quat.y(), quat.z(), quat.w());
-
-        this.three.add(mesh);
-      }
-    });
+    for (const block of blocks) {
+      const top = this.heightMap[block.x][block.z]; // collision slab spans [top-1, top]
+      const geometry = new THREE.BoxGeometry(block.widthX, blockSize, block.lengthZ);
+      const mesh = new THREE.Mesh(geometry, this.bodyMaterial);
+      mesh.position.set(
+        block.x + block.widthX * halfBlockSize,
+        top - halfBlockSize,
+        block.z + block.lengthZ * halfBlockSize
+      );
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      this.three.add(mesh);
+    }
   }
 };
 
@@ -279,6 +277,9 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
 export class VoxelTerrain extends BaseVoxelTerrain {
   // Collision bodies currently materialized around each followed entity.
   private bodiesPerEntity: { [entityId: string]: bullet.btRigidBody[] } = {};
+  // The merged blocks behind those bodies, per entity — used to render the streamed
+  // mesh (renderMode 'streamed').
+  private blocksPerEntity: { [entityId: string]: Block[] } = {};
   // Last grid cell we streamed around, per entity — skip the rebuild while an
   // entity stays in the same cell.
   private lastCell: { [entityId: string]: { x: number, z: number } } = {};
@@ -291,6 +292,7 @@ export class VoxelTerrain extends BaseVoxelTerrain {
     if (!engine) return null;
     const world = engine.world;
 
+    let streamed = false;
     for (const id in engine.entities) {
       const entity = engine.entities[id];
       if (!isMovingBody(entity)) continue;
@@ -304,6 +306,13 @@ export class VoxelTerrain extends BaseVoxelTerrain {
       this.lastCell[id] = { x: cellX, z: cellZ };
 
       this.streamAround(world, id, cellX, cellZ);
+      streamed = true;
+    }
+
+    // In 'streamed' mode the visible mesh mirrors the physics: redraw the union of all
+    // entities' streamed blocks whenever the streamed set changed.
+    if (streamed && this.renderMode === 'streamed') {
+      this.generateMeshesFromBodies(Object.values(this.blocksPerEntity).flat());
     }
 
     return null;
@@ -320,18 +329,27 @@ export class VoxelTerrain extends BaseVoxelTerrain {
     const prevBodies = this.bodiesPerEntity[entityId] || [];
     prevBodies.forEach(body => world.removeRigidBody(body));
 
-    const blocks = this.makeBlocks(startX, endX, startZ, endZ);
-    const bodies = Object.values(blocks).map(block => this.makeBody(block.x, block.z, block.widthX, block.lengthZ));
+    const blocks = Object.values(this.makeBlocks(startX, endX, startZ, endZ));
+    const bodies = blocks.map(block => this.makeBody(block.x, block.z, block.widthX, block.lengthZ));
     this.bodiesPerEntity[entityId] = bodies;
+    this.blocksPerEntity[entityId] = blocks;
     bodies.forEach(body => world.addRigidBody(body));
   }
 
   // The dev UI (minecraft) tweaks noise params and calls generate() to rebuild the
   // heightMap/meshes; forget the cached cells so the next frame rematerializes the
-  // physics from the new heightMap instead of leaving stale bodies behind.
+  // physics (and, in 'streamed' mode, the mesh) from the new heightMap.
   generate() {
-    super.generate();
-    this.lastCell = {};
+    super.generate();           // builds heightMap; renders the full mesh only in 'full' mode
+    this.lastCell = {};         // force re-stream next frame
+    if (this.renderMode === 'streamed') this.three.clear(); // drop any stale full mesh
+  }
+
+  // Switch rendering between 'full' (whole terrain) and 'streamed' (only the collision
+  // bodies around entities) at runtime, re-rendering accordingly. Handy for testing.
+  setRenderMode(mode: VoxelRenderMode) {
+    this.renderMode = mode;
+    this.generate();
   }
 
   // Generate meshes by only renderting the faces (it doesn't work well for now and
