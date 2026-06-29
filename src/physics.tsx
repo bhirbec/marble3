@@ -52,15 +52,20 @@ type closestCollision = {
   entityId?: string; // owning entity id of the hit shape (see setEntityId in the bullet-ts entry)
 };
 
+// Reused ray endpoints — raycasts run several times per frame (cursors/laser) but serially,
+// so a shared pair of scratch vectors avoids allocating + freeing two Ammo objects each call.
+const rayOrigin = new bullet.btVector3(0, 0, 0);
+const rayDest = new bullet.btVector3(0, 0, 0);
+
 export const computeClosestCollision = (world: bullet.btDiscreteDynamicsWorld, start: THREE.Vector3, end: THREE.Vector3): closestCollision | null => {
-  const origin = new bullet.btVector3(start.x, start.y, start.z);
-  const dest = new bullet.btVector3(end.x, end.y, end.z);
+  rayOrigin.setValue(start.x, start.y, start.z);
+  rayDest.setValue(end.x, end.y, end.z);
 
   // Using ClosestRayResultCallback for the most efficient query
-  const rayCallback = new bullet.ClosestRayResultCallback(origin, dest);
+  const rayCallback = new bullet.ClosestRayResultCallback(rayOrigin, rayDest);
 
   // Perform the ray test
-  world.rayTest(origin, dest, rayCallback);
+  world.rayTest(rayOrigin, rayDest, rayCallback);
 
   let closestCollision = null;
   if (rayCallback.hasHit()) {
@@ -73,17 +78,16 @@ export const computeClosestCollision = (world: bullet.btDiscreteDynamicsWorld, s
     const hitObject = rayCallback.get_m_collisionObject();
     const entityId: string | undefined = (hitObject.getCollisionShape() as EntityShape).getEntityId();
 
+    const position = new THREE.Vector3(hitPointWorld.x(), hitPointWorld.y(), hitPointWorld.z());
     closestCollision = {
-      position: new THREE.Vector3(hitPointWorld.x(), hitPointWorld.y(), hitPointWorld.z()),
+      position,
       normal: new THREE.Vector3(hitNormalWorld.x(), hitNormalWorld.y(), hitNormalWorld.z()),
-      distance: start.distanceTo(new THREE.Vector3(hitPointWorld.x(), hitPointWorld.y(), hitPointWorld.z())),
+      distance: start.distanceTo(position),
       entityId,
     };
   }
 
-  // Clean up the temporary Ammo objects to prevent memory leaks
-  bullet.destroy(origin);
-  bullet.destroy(dest);
+  // The endpoints are reused scratch; only the callback is per-call.
   bullet.destroy(rayCallback);
 
   return closestCollision;
@@ -98,8 +102,13 @@ export const raycastFromCamera = (
   range: number = 1000,
 ): { collision: closestCollision | null; end: THREE.Vector3 } => {
   camera.updateWorldMatrix(true, false); // use this frame's camera pose
-  const dir = camera.getWorldDirection(new THREE.Vector3()).normalize();
-  const start = camera.getWorldPosition(new THREE.Vector3());
+  const dir = camera.getWorldDirection(scratchDir).normalize();
+  const start = camera.getWorldPosition(scratchStart);
+  // `end` is returned (the laser holds it), so it stays freshly allocated; dir/start are
+  // transient and reuse module scratch.
   const end = new THREE.Vector3().addVectors(start, dir.multiplyScalar(range));
   return { collision: computeClosestCollision(world, start, end), end };
 }
+
+const scratchDir = new THREE.Vector3();
+const scratchStart = new THREE.Vector3();
