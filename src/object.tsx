@@ -36,22 +36,6 @@ export class Sphere extends PhysicEntity {
   }
 };
 
-// Build a convex hull collision shape from a geometry's vertices. Exact for convex
-// geometries (e.g. an icosahedron); for a concave one (e.g. a torus) it's the solid
-// convex hull — the hole/dents are filled. Geometry must be origin-centered.
-export const convexHullShape = (geometry: THREE.BufferGeometry): bullet.btConvexHullShape => {
-  const shape = new bullet.btConvexHullShape();
-  const pos = geometry.attributes.position;
-  const v = new bullet.btVector3(0, 0, 0);
-  for (let i = 0; i < pos.count; i++) {
-    v.setValue(pos.getX(i), pos.getY(i), pos.getZ(i));
-    shape.addPoint(v, false); // btConvexHullShape copies the point; recalc once below
-  }
-  shape.recalcLocalAabb();
-  bullet.destroy(v);
-  return shape;
-};
-
 export interface IcosahedronOptions extends Omit<PhysicEntityOptions, 'shape' | 'geometry'> {
   radius?: number; // default 1
   detail?: number; // subdivision level (default 0 = 12-vertex icosahedron)
@@ -78,4 +62,20 @@ export class Torus extends PhysicEntity {
     const geometry = new THREE.TorusGeometry(radius, tube, radialSegments, tubularSegments);
     super({ ...rest, shape: convexHullShape(geometry), geometry });
   }
+};
+
+// Build a convex hull collision shape from a geometry's vertices. Exact for convex
+// geometries (e.g. an icosahedron); for a concave one (e.g. a torus) it's the solid
+// convex hull — the hole/dents are filled. Geometry must be origin-centered.
+const convexHullShape = (geometry: THREE.BufferGeometry): bullet.btConvexHullShape => {
+  const shape = new bullet.btConvexHullShape();
+  const pos = geometry.attributes.position;
+  const v = new bullet.btVector3(0, 0, 0);
+  for (let i = 0; i < pos.count; i++) {
+    v.setValue(pos.getX(i), pos.getY(i), pos.getZ(i));
+    shape.addPoint(v, false); // btConvexHullShape copies the point; recalc once below
+  }
+  shape.recalcLocalAabb();
+  bullet.destroy(v);
+  return shape;
 };
