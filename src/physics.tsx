@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import * as bullet from 'bullet-ts';
 
+import type { EntityShape } from './entity';
+
 export const GRAVITY = 10
 
 export type Physics = {
@@ -69,8 +71,7 @@ export const computeClosestCollision = (world: bullet.btDiscreteDynamicsWorld, s
     // Resolve the hit collision object back to its engine entity id — same pattern
     // the engine's collision loop uses (manageCollisions in engine/index.tsx).
     const hitObject = rayCallback.get_m_collisionObject();
-    // @ts-ignore — getEntityId is patched onto the shape prototype by the bullet-ts entry
-    const entityId: string | undefined = hitObject.getCollisionShape().getEntityId();
+    const entityId: string | undefined = (hitObject.getCollisionShape() as EntityShape).getEntityId();
 
     closestCollision = {
       position: new THREE.Vector3(hitPointWorld.x(), hitPointWorld.y(), hitPointWorld.z()),
