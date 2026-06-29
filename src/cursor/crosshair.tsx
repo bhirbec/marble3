@@ -6,6 +6,8 @@ const red = [1, 0, 0];
 const white = [1, 1, 1];
 
 export class Crosshair extends BaseCursor {
+  private lastHit?: boolean;
+
   draw(context2d: CanvasRenderingContext2D, size: number) {
     // Set initial style settings
     context2d.fillStyle = "#FFFFFF";
@@ -34,8 +36,12 @@ export class Crosshair extends BaseCursor {
   update(_delta: number, engine?: FPS) {
     if (!engine) return null;
     const { collision } = raycastFromCamera(this.camera, engine.world);
-    const color = collision !== null ? red : white;
-    this.sprite.material.color.setRGB(color[0], color[1], color[2]);
+    const hit = collision !== null;
+    if (hit !== this.lastHit) { // only rewrite the tint when the hit state changes
+      this.lastHit = hit;
+      const color = hit ? red : white;
+      this.sprite.material.color.setRGB(color[0], color[1], color[2]);
+    }
     return null;
   }
 };

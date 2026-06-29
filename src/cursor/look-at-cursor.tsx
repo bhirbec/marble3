@@ -29,6 +29,8 @@ export class LookAtCursor extends GraphicEntity {
   private active = true;
   // The in-world bubble option currently under the crosshair (DOM hit-test), if any.
   private aimedOption: HTMLElement | null = null;
+  // Tracks the crosshair's visual state so we only rewrite styles when it changes.
+  private crosshairActive?: boolean;
 
   constructor(private player: Player) {
     super();
@@ -147,6 +149,8 @@ export class LookAtCursor extends GraphicEntity {
   }
 
   private setCrosshairActive(active: boolean) {
+    if (active === this.crosshairActive) return; // skip redundant per-frame style writes
+    this.crosshairActive = active;
     const el = this.crosshair;
     if (active) {
       el.style.width = '22px';
