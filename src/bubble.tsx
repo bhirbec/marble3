@@ -54,6 +54,7 @@ export class SpeechBubble {
     this.root.appendChild(tail);
 
     this.object = new CSS2DObject(this.root);
+    this.object.center.set(0.5, 1); // anchor at the tail, so the bubble sits ABOVE the point
     this.object.position.set(0, opts.yOffset ?? 2.5, 0);
   }
 
