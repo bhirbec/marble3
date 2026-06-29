@@ -238,7 +238,7 @@ export class FPS extends BaseGame {
             // manifold.
             if (numContacts === 0) {
               callback(entity1, entity2);
-              break
+              continue; // next manifold — don't abort the whole scan on a ghost overlap
             }
 
             for (let j = 0; j < numContacts; j++) {
