@@ -152,10 +152,18 @@ export class FPS extends BaseGame {
 
   /* Remove an entity from the world. */
   remove(entity: PhysicEntity | GraphicEntity) {
-    this.scene.remove(entity.three);
-    // covers rigid bodies and kinematic ghosts
+    // Remove from the world first (so the solver never holds a destroyed body), then free
+    // the entity's resources (dispose() detaches its group from the scene + frees natives).
     if (isPhysicsRegistrable(entity)) entity.unregisterPhysics(this.world);
     delete this.entities[entity.id];
+    entity.dispose();
+  }
+
+  // Tear the whole game down: stop the loop/renderer (super), then free every entity's
+  // Three + Ammo resources. Loop is stopped first so update() can't touch a freed body.
+  dispose() {
+    super.dispose();
+    for (const id of Object.keys(this.entities)) this.remove(this.entities[id]);
   }
 
   pause() {
