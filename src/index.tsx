@@ -19,7 +19,10 @@ const isPhysicsRegistrable = (e: any): e is PhysicsRegistrable =>
 
 export class BaseGame {
   renderer: THREE.WebGLRenderer;
-  labelRenderer: CSS2DRenderer; // overlays the canvas; draws in-world CSS2D bubbles/labels
+  // Overlays the canvas; draws in-world CSS2D bubbles/labels. NOTE: BaseGame only
+  // creates it — a subclass's render loop must call this.labelRenderer.render(scene,
+  // camera) each frame (see FPS) or CSS2D content silently won't appear.
+  labelRenderer: CSS2DRenderer;
   stats: Stats;
   camera: THREE.PerspectiveCamera;
   orbit: OrbitControls;

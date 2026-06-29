@@ -7,6 +7,14 @@ import { GraphicEntity } from './entity';
    each frame, so it follows the entity and always faces the camera — "the world is
    talking" instead of a flat HTML overlay.
 
+   How the div reaches the DOM (no reference to the renderer — same decoupling as
+   THREE.Mesh ↔ WebGLRenderer): attachTo() adds our CSS2DObject to the entity's scene
+   graph; each frame CSS2DRenderer.render() (see engine BaseGame.labelRenderer) walks
+   the scene, finds CSS2DObjects, and lazily appendChild's their element into its own
+   domElement (and removeChild's on detach). Consequence: the element only enters the
+   DOM on the NEXT rendered frame — a synchronous DOM query right after attachTo() will
+   not find it yet.
+
    Display-only by default (pointer-events off so it never eats canvas clicks). Pass
    `interactive` to enable buttons (setChoices). */
 export interface SpeechBubbleOptions {
