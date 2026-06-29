@@ -23,7 +23,10 @@ const isMovingBody = (e: any): e is PhysicEntity | KinematicEntity =>
 
 interface MaterialMap {
   types: { [key: string]: THREE.Material | THREE.Material[]; };
-  getTypeAt(x?: number, y?: number, z?: number, terrain?: BaseVoxelTerrain): string;
+  // All args are required — the only caller passes (x, y, z, terrain) and the minecraft
+  // impl reads them. (Impls that ignore them, e.g. asteroid's constant, still satisfy this
+  // since a method with fewer params is assignable to one declaring more.)
+  getTypeAt(x: number, y: number, z: number, terrain: BaseVoxelTerrain): string;
 };
 
 type NoiseParams = {
