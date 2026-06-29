@@ -178,11 +178,22 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
   }
 
   generateMeshes() {
+    // Dispose the previous meshes' geometry + instance buffers before clearing, so
+    // repeated regens (e.g. the minecraft GUI) don't leak GPU memory. Materials come
+    // from the shared materialMap and are intentionally NOT disposed.
+    for (const child of this.three.children) {
+      if (child instanceof THREE.InstancedMesh) {
+        child.geometry.dispose();
+        child.dispose();
+      }
+    }
     this.three.clear();
 
-    // TODO: We need to know the max count of instances ahead of time. We could find the max
-    // count by iterating through the terrain and counting the number of blocks. Given the
-    // current implementation, it is unlikely that the max will be greater than width * width * 2.
+    // NOTE: instance buffers are sized by a heuristic (width*width*2) which under-allocates
+    // for tall terrain, so some blocks are dropped/garbled (the "InstancedMesh overflow" bug
+    // in TASKS.md). Left as-is on purpose: rendering ALL visible blocks exposes that physics
+    // only exists for the top block per (x,z) (makeBody), so you'd see columns you can't
+    // collide with. Fix the overflow together with the collision (makeBody pillars).
     const maxInstancedCount = this.width * this.width * 2;
 
     // Use instanced mesh to improve performance.
@@ -201,19 +212,14 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
     const matrix = new THREE.Matrix4();
     for (let x = 0; x < this.width; x++) {
       for (let z = 0; z < this.width; z++) {
-        const height = this.heightMap[x][z];
-        let y = height;
-
+        let y = this.heightMap[x][z];
         while (this.isBlockVisible(x, y, z)) {
           // TODO: we pass this as an argument... does it create a circular dependency?
           const id = this.materialMap.getTypeAt(x, y, z, this);
           const mesh = meshes[id];
-          const instanceId = mesh.count;
-
           matrix.setPosition(x + halfBlockSize, y - halfBlockSize, z + halfBlockSize);
-          mesh.setMatrixAt(instanceId, matrix);
+          mesh.setMatrixAt(mesh.count, matrix);
           mesh.count++;
-
           y--;
         }
       }
