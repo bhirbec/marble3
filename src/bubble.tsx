@@ -51,9 +51,14 @@ export class SpeechBubble {
     // Downward tail (a child, so the renderer's transform on root doesn't clobber it).
     const tail = document.createElement('div');
     Object.assign(tail.style, {
-      position: 'absolute', left: '50%', bottom: '-7px', transform: 'translateX(-50%)',
-      width: '0', height: '0',
-      borderLeft: '8px solid transparent', borderRight: '8px solid transparent',
+      position: 'absolute',
+      left: '50%',
+      bottom: '-7px',
+      transform: 'translateX(-50%)',
+      width: '0',
+      height: '0',
+      borderLeft: '8px solid transparent',
+      borderRight: '8px solid transparent',
       borderTop: '8px solid rgba(18,18,26,0.92)',
     } as CSSStyleDeclaration);
 
@@ -88,10 +93,16 @@ export class SpeechBubble {
       btn.setAttribute('data-bubble-option', '');
       btn.textContent = opt;
       Object.assign(btn.style, {
-        display: 'block', width: '100%', margin: '4px 0', padding: '8px 10px',
-        background: 'rgba(255,255,255,0.10)', color: '#fff',
-        border: '1px solid rgba(255,255,255,0.22)', borderRadius: '9px',
-        font: '600 14px/1.2 system-ui, sans-serif', cursor: 'pointer',
+        display: 'block',
+        width: '100%',
+        margin: '4px 0',
+        padding: '8px 10px',
+        background: 'rgba(255,255,255,0.10)',
+        color: '#fff',
+        border: '1px solid rgba(255,255,255,0.22)',
+        borderRadius: '9px',
+        font: '600 14px/1.2 system-ui, sans-serif',
+        cursor: 'pointer',
       } as CSSStyleDeclaration);
       btn.onmouseenter = () => { btn.style.background = 'rgba(90,209,255,0.25)'; };
       btn.onmouseleave = () => { btn.style.background = 'rgba(255,255,255,0.10)'; };
