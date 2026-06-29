@@ -3,7 +3,7 @@ import * as bullet from 'bullet-ts';
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 
 import type { FPS } from '../index';
-import { GraphicEntity, PhysicEntity, KinematicEntity } from '../entity';
+import { GraphicEntity, PhysicEntity, KinematicEntity, PhysicsRegistrable } from '../entity';
 
 const blockSize = 1;
 const halfBlockSize = blockSize * 0.5;
@@ -174,7 +174,29 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
 
     const motionState = new bullet.btDefaultMotionState(transform);
     const rbInfo = new bullet.btRigidBodyConstructionInfo(0, motionState, shape);
-    return new bullet.btRigidBody(rbInfo);
+    const body = new bullet.btRigidBody(rbInfo);
+
+    // Free the transients: Bullet has copied what it needs (the shape stored its extents,
+    // the motion state copied the transform, the body holds refs to shape + motionState —
+    // those are freed in destroyBodies when the body is removed).
+    bullet.destroy(rbInfo);
+    bullet.destroy(transform);
+    bullet.destroy(pos);
+    bullet.destroy(halfExtents);
+    return body;
+  }
+
+  // Remove bodies from the world AND free their native (WASM) memory — the body plus its
+  // motion state and (per-body) collision shape. Just removeRigidBody() leaks them.
+  protected destroyBodies(world: bullet.btDiscreteDynamicsWorld, bodies: bullet.btRigidBody[]) {
+    for (const body of bodies) {
+      world.removeRigidBody(body);
+      const motionState = body.getMotionState();
+      const shape = body.getCollisionShape();
+      bullet.destroy(body);
+      if (motionState) bullet.destroy(motionState);
+      bullet.destroy(shape);
+    }
   }
 
   generateMeshes() {
@@ -280,7 +302,7 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
    so the whole world's physics never has to exist at once. It follows the engine's
    entities automatically (no manual registration), picking up anything added later
    (e.g. orbs) on the next frame. */
-export class VoxelTerrain extends BaseVoxelTerrain {
+export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable {
   // Collision bodies currently materialized around each followed entity.
   private bodiesPerEntity: { [entityId: string]: bullet.btRigidBody[] } = {};
   // The merged blocks behind those bodies, per entity — used to render the streamed
@@ -293,6 +315,18 @@ export class VoxelTerrain extends BaseVoxelTerrain {
   // derived from speed/framerate; constant for now. TODO: breaks if an entity moves
   // more than `radius` cells in one frame.
   private radius = 5;
+
+  // Streaming adds bodies to the world itself (in update/streamAround), so registration is
+  // a no-op. unregisterPhysics frees whatever is currently materialized — called by
+  // FPS.remove(), so the streamed bodies don't leak when the terrain is removed/unmounted.
+  registerPhysics(_world: bullet.btDiscreteDynamicsWorld) {}
+
+  unregisterPhysics(world: bullet.btDiscreteDynamicsWorld) {
+    for (const bodies of Object.values(this.bodiesPerEntity)) this.destroyBodies(world, bodies);
+    this.bodiesPerEntity = {};
+    this.blocksPerEntity = {};
+    this.lastCell = {};
+  }
 
   update(_delta: number = 0, engine?: FPS): null | THREE.Vector3 {
     if (!engine) return null;
@@ -332,8 +366,7 @@ export class VoxelTerrain extends BaseVoxelTerrain {
     const endX = Math.min(posX + this.radius, this.width);
     const endZ = Math.min(posZ + this.radius, this.width);
 
-    const prevBodies = this.bodiesPerEntity[entityId] || [];
-    prevBodies.forEach(body => world.removeRigidBody(body));
+    this.destroyBodies(world, this.bodiesPerEntity[entityId] || []); // free the old set
 
     const blocks = Object.values(this.makeBlocks(startX, endX, startZ, endZ));
     const bodies = blocks.map(block => this.makeBody(block.x, block.z, block.widthX, block.lengthZ));
