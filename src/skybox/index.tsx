@@ -12,10 +12,22 @@ const textureImports = import.meta.glob('./resources/**/*.{png,jpg,jpeg}', {
 
 export enum SkyboxTheme {
   Space = 'space',
-  ColdSunSet = 'cold_sun_set',
   EpicSunSet1 = 'epic_sun_set_1',
   EpicSunSet2 = 'epic_sun_set_2',
   Milkyway = 'milkyway',
+  NightSky = 'night_sky',
+};
+
+// Resolve a level-config string to a SkyboxTheme. Accepts either the enum value
+// ('epic_sun_set_2') or the key ('EpicSunSet2'); falls back when missing/unknown.
+export const resolveSkyboxTheme = (
+  name: string | undefined,
+  fallback: SkyboxTheme = SkyboxTheme.EpicSunSet2,
+): SkyboxTheme => {
+  if (!name) return fallback;
+  if ((Object.values(SkyboxTheme) as string[]).includes(name)) return name as SkyboxTheme;
+  if (name in SkyboxTheme) return SkyboxTheme[name as keyof typeof SkyboxTheme];
+  return fallback;
 };
 
 export const createSkybox = (theme: SkyboxTheme,  size: number = 2000, opacity: number = 1) => {
