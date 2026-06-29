@@ -2,6 +2,8 @@ import * as THREE from 'three';
 // @ts-ignore
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
 import Stats from 'three/examples/jsm/libs/stats.module.js';
+// @ts-ignore
+import { CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer';
 
 import * as bullet from 'bullet-ts';
 import { CreatePhysics } from './physics';
@@ -17,6 +19,7 @@ const isPhysicsRegistrable = (e: any): e is PhysicsRegistrable =>
 
 export class BaseGame {
   renderer: THREE.WebGLRenderer;
+  labelRenderer: CSS2DRenderer; // overlays the canvas; draws in-world CSS2D bubbles/labels
   stats: Stats;
   camera: THREE.PerspectiveCamera;
   orbit: OrbitControls;
@@ -30,6 +33,16 @@ export class BaseGame {
     this.renderer.setClearColor(0x252525); // RGB(37, 37, 37) in hexadecimal
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // CSS2D label layer: a transparent DOM overlay aligned to the canvas that renders
+    // in-world bubbles/labels (SpeechBubble). pointer-events:none so it never blocks
+    // the canvas; interactive bubbles re-enable pointer-events on their own element.
+    this.labelRenderer = new CSS2DRenderer();
+    this.labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    this.labelRenderer.domElement.style.position = 'absolute';
+    this.labelRenderer.domElement.style.top = '0';
+    this.labelRenderer.domElement.style.left = '0';
+    this.labelRenderer.domElement.style.pointerEvents = 'none';
 
     // Create a scene
     this.scene = new THREE.Scene();
@@ -50,6 +63,7 @@ export class BaseGame {
     div.style.top = '0';
     div.style.left = '0';
     div.appendChild(this.renderer.domElement);
+    div.appendChild(this.labelRenderer.domElement);
     // div.appendChild(this.stats.dom);
     return div;
   }
@@ -153,6 +167,7 @@ export class FPS extends BaseGame {
       // lock (mouse-look pauses until the next move/click) but no longer swaps
       // to the elevated overview camera.
       this.renderer.render(this.scene, player.camera);
+      this.labelRenderer.render(this.scene, player.camera); // draw in-world bubbles/labels
 
       previousTime = currentTime;
     });
@@ -164,6 +179,7 @@ export class FPS extends BaseGame {
       player.camera.aspect = window.innerWidth / window.innerHeight;
       player.camera.updateProjectionMatrix();
       this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.labelRenderer.setSize(window.innerWidth, window.innerHeight);
     });
 
     return this.createContainer();
