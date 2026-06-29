@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import * as bullet from 'bullet-ts';
-import { SimplexNoise } from 'three/examples/jsm/math/SimplexNoise.js';
+import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 
 import type { FPS } from '../index';
 import { PhysicsRegistrable, GraphicEntity, PhysicEntity, KinematicEntity } from '../entity';
