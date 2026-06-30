@@ -7,9 +7,9 @@ import * as bullet from 'bullet-ts';
 import { CreatePhysics } from './physics';
 import { Player } from './player';
 
-import { PhysicEntity, GraphicEntity, KinematicEntity, PhysicsRegistrable, EntityShape } from './entity';
+import { PhysicEntity, GraphicEntity, CharacterEntity, PhysicsRegistrable, EntityShape } from './entity';
 
-// PhysicEntity and KinematicEntity implement PhysicsRegistrable to wire themselves
+// PhysicEntity and CharacterEntity implement PhysicsRegistrable to wire themselves
 // into / out of a world. GraphicEntity-only entities (cursors, sky…) don't, so we
 // duck-type rather than register them.
 const isPhysicsRegistrable = (e: any): e is PhysicsRegistrable =>
@@ -240,10 +240,10 @@ export class FPS extends BaseGame {
   }
 
   // Store registered collision callbacks
-  private collisionCallbacks: Map<string, (entity1: PhysicEntity | KinematicEntity | Player, entity2: PhysicEntity | KinematicEntity | Player) => void> = new Map();
+  private collisionCallbacks: Map<string, (entity1: PhysicEntity | CharacterEntity | Player, entity2: PhysicEntity | CharacterEntity | Player) => void> = new Map();
 
   // Method to register a collision callback
-  registerCollisionCallback(entity1: PhysicEntity | KinematicEntity | Player, entity2: PhysicEntity | KinematicEntity | Player, callback: (entity1: PhysicEntity | KinematicEntity | Player, entity2: PhysicEntity | KinematicEntity | Player) => void): void {
+  registerCollisionCallback(entity1: PhysicEntity | CharacterEntity | Player, entity2: PhysicEntity | CharacterEntity | Player, callback: (entity1: PhysicEntity | CharacterEntity | Player, entity2: PhysicEntity | CharacterEntity | Player) => void): void {
     const key = this.generateKey(entity1, entity2);
     this.collisionCallbacks.set(key, callback);
   }
@@ -265,10 +265,10 @@ export class FPS extends BaseGame {
       // Ultimately, we implemented setEntityId/getEntityId for robust entity identification.
 
       const id1 = (body1.getCollisionShape() as EntityShape).getEntityId()
-      const entity1 = this.entities[id1] as PhysicEntity | KinematicEntity
+      const entity1 = this.entities[id1] as PhysicEntity | CharacterEntity
 
       const id2 = (body2.getCollisionShape() as EntityShape).getEntityId()
-      const entity2 = this.entities[id2] as PhysicEntity | KinematicEntity;
+      const entity2 = this.entities[id2] as PhysicEntity | CharacterEntity;
 
       if (entity1 && entity2) {
         const key = this.generateKey(entity1, entity2);
@@ -277,7 +277,7 @@ export class FPS extends BaseGame {
           if (callback) {
             const numContacts = contactManifold.getNumContacts();
             // If there are no contacts, this may be a ghost object overlap. Ghost objects (like
-            // Player or KinematicEntity with only a ghost) do not generate contact points in the
+            // Player or CharacterEntity with only a ghost) do not generate contact points in the
             // manifold.
             if (numContacts === 0) {
               callback(entity1, entity2);
@@ -298,7 +298,7 @@ export class FPS extends BaseGame {
   }
 
   // Helper method to generate a unique key for entity pairs
-  private generateKey(entity1: PhysicEntity | KinematicEntity | Player, entity2: PhysicEntity | KinematicEntity | Player): string {
+  private generateKey(entity1: PhysicEntity | CharacterEntity | Player, entity2: PhysicEntity | CharacterEntity | Player): string {
     const idA = entity1.id;
     const idB = entity2.id;
     return idA < idB ? `${idA}-${idB}` : `${idB}-${idA}`;
