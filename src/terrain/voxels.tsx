@@ -3,7 +3,7 @@ import * as bullet from 'bullet-ts';
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 
 import type { FPS } from '../index';
-import { GraphicEntity, PhysicEntity, KinematicEntity, PhysicsRegistrable } from '../entity';
+import { GraphicEntity, PhysicEntity, CharacterEntity, PhysicsRegistrable } from '../entity';
 
 const blockSize = 1;
 const halfBlockSize = blockSize * 0.5;
@@ -14,11 +14,11 @@ const halfBlockSize = blockSize * 0.5;
 // geometry around these so they have something to stand/land on.
 //
 // Duck-typed rather than `instanceof` so it survives Vite HMR: hot-swapping the entity
-// module gives KinematicEntity/PhysicEntity new class identities, which makes
-// `x instanceof KinematicEntity` false for already-constructed entities (and the player
+// module gives CharacterEntity/PhysicEntity new class identities, which makes
+// `x instanceof CharacterEntity` false for already-constructed entities (and the player
 // silently stops being streamed → falls through the terrain). Same reason
 // isPhysicsRegistrable (engine/index.tsx) is duck-typed.
-const isMovingBody = (e: any): e is PhysicEntity | KinematicEntity =>
+const isMovingBody = (e: any): e is PhysicEntity | CharacterEntity =>
   !!e?.body && (e.mass > 0 || !!e.controller);
 
 interface MaterialMap {
