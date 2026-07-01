@@ -66,8 +66,11 @@ export class Torus extends PhysicEntity {
 
 // Build a convex hull collision shape from a geometry's vertices. Exact for convex
 // geometries (e.g. an icosahedron); for a concave one (e.g. a torus) it's the solid
-// convex hull — the hole/dents are filled. Geometry must be origin-centered.
-const convexHullShape = (geometry: THREE.BufferGeometry): bullet.btConvexHullShape => {
+// convex hull — the hole/dents are filled. Geometry must be origin-centered. Use this
+// (instead of a circumscribing sphere) when the visual's resting contact must match the
+// collision — a sphere whose radius is the vertex distance leaves the faceted visual
+// floating above the floor.
+export const convexHullShape = (geometry: THREE.BufferGeometry): bullet.btConvexHullShape => {
   const shape = new bullet.btConvexHullShape();
   const pos = geometry.attributes.position;
   const v = new bullet.btVector3(0, 0, 0);
