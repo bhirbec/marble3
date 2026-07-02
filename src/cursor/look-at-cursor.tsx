@@ -18,7 +18,7 @@ const isInteractable = (e: any): e is Interactable => typeof e?.interactRange ==
    Each frame it casts a physics ray through the crosshair (the same Ammo raycast the
    sprite cursors use), resolves the closest hit back to its engine entity via the
    shape's entity id, and focuses it if it's interactable and within its interactRange
-   — dispatching 'focus'/'blur' on it (the Bot turns those into a glow + hint). Because
+   — dispatching 'cursorEnter'/'cursorLeave' on it (the Bot turns those into a glow + hint). Because
    the ray hits the physics world, occluders (walls/terrain) correctly block focus and
    any rigid/kinematic body is pickable. A left click on the focused entity dispatches
    'interact', which opens its in-world bubble menu — crosshair and look controls stay
@@ -30,8 +30,9 @@ export class LookAtCursor extends GraphicEntity {
   private active = true;
   // The in-world bubble option currently under the crosshair (DOM hit-test), if any.
   private aimedOption: HTMLElement | null = null;
-  // Tracks the crosshair's visual state so we only rewrite styles when it changes.
-  private crosshairActive?: boolean;
+  // Tracks whether the crosshair is currently lit (aiming at something) so we only rewrite
+  // styles when that changes. Distinct from `active` above (the cursor's on/off switch).
+  private crosshairLit?: boolean;
   // When false, the DOM crosshair is hidden but focus + click-to-interact still work — used by
   // worlds that already draw their own reticle (e.g. quickfps's shooter crosshair).
   private hideCrosshair: boolean;
@@ -62,9 +63,9 @@ export class LookAtCursor extends GraphicEntity {
     this.active = on;
     this.crosshair.style.display = on ? '' : 'none';
     if (!on && this.focused) {
-      this.focused.dispatchEvent({ type: 'blur' });
+      this.focused.dispatchEvent({ type: 'cursorLeave' });
       this.focused = null;
-      this.setCrosshairActive(false);
+      this.setCrosshairLit(false);
     }
   }
 
@@ -96,13 +97,13 @@ export class LookAtCursor extends GraphicEntity {
       }
     }
     if (nearest !== this.focused) {
-      if (this.focused) this.focused.dispatchEvent({ type: 'blur' });
+      if (this.focused) this.focused.dispatchEvent({ type: 'cursorLeave' });
       this.focused = nearest;
-      if (nearest) nearest.dispatchEvent({ type: 'focus' });
+      if (nearest) nearest.dispatchEvent({ type: 'cursorEnter' });
     }
 
     // Crosshair lights up when aiming at either a menu option or a focusable entity.
-    this.setCrosshairActive(!!opt || !!nearest);
+    this.setCrosshairLit(!!opt || !!nearest);
   }
 
   private optionUnderCrosshair(): HTMLElement | null {
@@ -154,12 +155,12 @@ export class LookAtCursor extends GraphicEntity {
     return el;
   }
 
-  private setCrosshairActive(active: boolean) {
+  private setCrosshairLit(lit: boolean) {
     if (this.hideCrosshair) return; // no DOM crosshair to restyle
-    if (active === this.crosshairActive) return; // skip redundant per-frame style writes
-    this.crosshairActive = active;
+    if (lit === this.crosshairLit) return; // skip redundant per-frame style writes
+    this.crosshairLit = lit;
     const el = this.crosshair;
-    if (active) {
+    if (lit) {
       el.style.width = '22px';
       el.style.height = '22px';
       el.style.margin = '-11px 0 0 -11px';
