@@ -150,7 +150,6 @@ export class FPS extends BaseGame {
   add(entity: PhysicEntity | GraphicEntity) {
     this.scene.add(entity.three);
     this.entities[entity.id] = entity;
-    entity.three.userData.entity = entity; // resolve a raycast hit back to its entity
     if (isPhysicsRegistrable(entity)) entity.registerPhysics(this.world); // wire into the world
   }
 
