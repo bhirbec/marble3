@@ -1,11 +1,9 @@
 // Cursors come in two flavours:
-//   - sprite reticles (BaseCursor → Crosshair/Ring, + LaserPointer) for shooter-style
-//     aiming, used by /quickfps;
-//   - the DOM LookAtCursor, the canonical interaction cursor (focus + click-to-interact)
-//     for interactive levels like /home.
-export { BaseCursor } from './base-cursor';
+//   - DOM reticle overlays: the shooter `Crosshair` (tints on any hit, /quickfps) and the
+//     `LookAtCursor`, the canonical interaction cursor (focus + click-to-interact) for
+//     interactive levels like /home;
+//   - the 3D `LaserPointer` (a THREE.Line from the camera into the world, /quickfps).
 export { Crosshair } from './crosshair';
-export { Ring } from './ring';
 export { LaserPointer } from './laser-pointer';
 export { LookAtCursor } from './look-at-cursor';
 export type { Interactable } from './look-at-cursor';
