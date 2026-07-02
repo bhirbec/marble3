@@ -33,15 +33,10 @@ export class LookAtCursor extends GraphicEntity {
   // Tracks whether the crosshair is currently lit (aiming at something) so we only rewrite
   // styles when that changes. Distinct from `active` above (the cursor's on/off switch).
   private crosshairLit?: boolean;
-  // When false, the DOM crosshair is hidden but focus + click-to-interact still work — used by
-  // worlds that already draw their own reticle (e.g. quickfps's shooter crosshair).
-  private hideCrosshair: boolean;
 
-  constructor(private player: Player, opts: { showCrosshair?: boolean } = {}) {
+  constructor(private player: Player) {
     super();
-    this.hideCrosshair = opts.showCrosshair === false;
     this.crosshair = this.buildCrosshair();
-    if (this.hideCrosshair) this.crosshair.style.display = 'none';
     document.body.appendChild(this.crosshair);
     document.addEventListener('mousedown', this.onMouseDown);
   }
@@ -156,7 +151,6 @@ export class LookAtCursor extends GraphicEntity {
   }
 
   private setCrosshairLit(lit: boolean) {
-    if (this.hideCrosshair) return; // no DOM crosshair to restyle
     if (lit === this.crosshairLit) return; // skip redundant per-frame style writes
     this.crosshairLit = lit;
     const el = this.crosshair;
