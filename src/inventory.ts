@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+import { applyStyles } from './style';
+
 /* The player's item inventory. A tiny id → count map that emits a 'change' event so a HUD
    (or anything else) can re-render. Lives on the Player (the interact/collision pickup paths
    already carry the player). */
@@ -34,17 +36,17 @@ export class Inventory extends THREE.EventDispatcher<{ change: {} }> {
 export function createInventoryHud(inventory: Inventory, parent: HTMLElement): { dispose: () => void } {
   const el = document.createElement('div');
   el.setAttribute('data-testid', 'inventory');
-  el.style.cssText = [
-    'position:absolute',
-    'left:12px',
-    'bottom:12px',
-    'display:flex',
-    'gap:8px',
-    'font-family:monospace',
-    'font-size:14px',
-    'z-index:150',
-    'pointer-events:none',
-  ].join(';');
+  applyStyles(el, {
+    position: 'absolute',
+    left: '12px',
+    bottom: '12px',
+    display: 'flex',
+    gap: '8px',
+    fontFamily: 'monospace',
+    fontSize: '14px',
+    zIndex: '150',
+    pointerEvents: 'none',
+  });
 
   const render = () => {
     const items = inventory.list();
@@ -54,7 +56,12 @@ export function createInventoryHud(inventory: Inventory, parent: HTMLElement): {
         const chip = document.createElement('span');
         chip.setAttribute('data-testid', 'inv-item');
         chip.textContent = count > 1 ? `${id} ×${count}` : id;
-        chip.style.cssText = 'background:rgba(0,0,0,0.6);color:#fff;padding:4px 10px;border-radius:8px';
+        applyStyles(chip, {
+          background: 'rgba(0,0,0,0.6)',
+          color: '#fff',
+          padding: '4px 10px',
+          borderRadius: '8px',
+        });
         return chip;
       }),
     );

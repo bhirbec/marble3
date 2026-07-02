@@ -2,6 +2,7 @@ import type { FPS } from '../index';
 import { GraphicEntity } from '../entity';
 import { Player } from '../player';
 import { raycastFromCamera } from '../physics';
+import { applyStyles } from '../style';
 
 // Anything in the world with an `interactRange` is treated as interactable; the
 // cursor never needs to know about concrete entity types (Bot, future props/doors).
@@ -135,21 +136,21 @@ export class LookAtCursor extends GraphicEntity {
   private buildCrosshair(): HTMLElement {
     const el = document.createElement('div');
     el.setAttribute('data-testid', 'crosshair');
-    el.style.cssText = [
-      'position:absolute',
-      'left:50%',
-      'top:50%',
-      'width:10px',
-      'height:10px',
-      'margin:-5px 0 0 -5px',
-      'border-radius:50%',
-      'border:2px solid rgba(255,255,255,0.8)',
-      'background:rgba(255,255,255,0.15)',
-      'box-shadow:0 0 2px rgba(0,0,0,0.6)',
-      'pointer-events:none',
-      'z-index:140',
-      'transition:width .1s, height .1s, margin .1s, background .1s, border-color .1s',
-    ].join(';');
+    applyStyles(el, {
+      position: 'absolute',
+      left: '50%',
+      top: '50%',
+      width: '10px',
+      height: '10px',
+      margin: '-5px 0 0 -5px',
+      borderRadius: '50%',
+      border: '2px solid rgba(255,255,255,0.8)',
+      background: 'rgba(255,255,255,0.15)',
+      boxShadow: '0 0 2px rgba(0,0,0,0.6)',
+      pointerEvents: 'none',
+      zIndex: '140',
+      transition: 'width .1s, height .1s, margin .1s, background .1s, border-color .1s',
+    });
     return el;
   }
 

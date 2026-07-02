@@ -1,5 +1,6 @@
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { GraphicEntity } from './entity';
+import { applyStyles } from './style';
 
 /* An in-world speech bubble: an HTML element anchored to a 3D point (typically above
    an entity's head) via CSS2DObject. The engine's CSS2DRenderer projects it to screen
@@ -31,7 +32,7 @@ export class SpeechBubble {
     this.root = document.createElement('div');
     // NOTE: CSS2DRenderer overwrites root.style.transform every frame (to position it),
     // so never set transform here — style everything else.
-    Object.assign(this.root.style, {
+    applyStyles(this.root, {
       position: 'relative',
       maxWidth: `${opts.maxWidth ?? 260}px`,
       padding: '10px 14px',
@@ -45,11 +46,11 @@ export class SpeechBubble {
       whiteSpace: 'normal',
       userSelect: 'none',
       pointerEvents: opts.interactive ? 'auto' : 'none',
-    } as CSSStyleDeclaration);
+    });
 
     // Downward tail (a child, so the renderer's transform on root doesn't clobber it).
     const tail = document.createElement('div');
-    Object.assign(tail.style, {
+    applyStyles(tail, {
       position: 'absolute',
       left: '50%',
       bottom: '-7px',
@@ -59,7 +60,7 @@ export class SpeechBubble {
       borderLeft: '8px solid transparent',
       borderRight: '8px solid transparent',
       borderTop: '8px solid rgba(18,18,26,0.92)',
-    } as CSSStyleDeclaration);
+    });
 
     this.body = document.createElement('div');
     this.root.appendChild(this.body);
@@ -91,7 +92,7 @@ export class SpeechBubble {
       // (see LookAtCursor) — selection by aiming, not by moving a mouse pointer.
       btn.setAttribute('data-bubble-option', '');
       btn.textContent = opt;
-      Object.assign(btn.style, {
+      applyStyles(btn, {
         display: 'block',
         width: '100%',
         margin: '4px 0',
@@ -102,7 +103,7 @@ export class SpeechBubble {
         borderRadius: '9px',
         font: '600 14px/1.2 system-ui, sans-serif',
         cursor: 'pointer',
-      } as CSSStyleDeclaration);
+      });
       btn.onmouseenter = () => { btn.style.background = 'rgba(90,209,255,0.25)'; };
       btn.onmouseleave = () => { btn.style.background = 'rgba(255,255,255,0.10)'; };
       btn.onclick = () => onPick(opt);
