@@ -79,7 +79,6 @@ export class BaseGame {
     div.style.left = '0';
     div.appendChild(this.renderer.domElement);
     div.appendChild(this.labelRenderer.domElement);
-    // div.appendChild(this.stats.dom);
     div.setAttribute('data-game-root', '');
     gameByElement.set(div, this);
     return div;
