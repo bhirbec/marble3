@@ -39,14 +39,17 @@ const _prompt = (div: HTMLDivElement, label: string, options: string[], callback
   div.style.borderRadius = '10px';
   div.style.overflow = 'auto';
 
-  // Mount the component
-  document.body.appendChild(div);
+  // Mount inside the active game's container (the [data-game-root] div) so the prompt is torn
+  // down with the game on route change — appending to document.body would orphan it (it would
+  // linger over the next world). Falls back to body if no game root is mounted.
+  const host = (document.querySelector('[data-game-root]') as HTMLElement) ?? document.body;
+  host.appendChild(div);
   const createdRoot = ReactDOM.createRoot(div);
 
   // Wrap the callback to remove the div
   function _callback(answer: string) {
     createdRoot.unmount();
-    document.body.removeChild(div);
+    div.remove();
     callback(answer);
   }
 
