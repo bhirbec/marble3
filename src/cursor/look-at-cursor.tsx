@@ -53,12 +53,6 @@ export class LookAtCursor extends GraphicEntity {
     document.addEventListener('mousedown', this.onMouseDown);
   }
 
-  /* The interactable currently under the crosshair, or null. Exposed only for the `__home`
-     dev/test hook — nothing in the app reads it (the cursor drives focus internally). */
-  get focused(): Interactable | null {
-    return this._focused;
-  }
-
   dispose() {
     document.removeEventListener('mousedown', this.onMouseDown);
     this.crosshair.remove();
