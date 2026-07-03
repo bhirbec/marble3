@@ -13,14 +13,16 @@ export class VideoScreen extends GraphicEntity {
   private c2d: CanvasRenderingContext2D;
   private frame = 0;
   private title: string;
+  private subtitle: string;
 
-  constructor(opts: { width?: number; height?: number; depth?: number; title?: string } = {}) {
+  constructor(opts: { width?: number; height?: number; depth?: number; title?: string; subtitle?: string } = {}) {
     super();
     const w = opts.width ?? 4.4;
     const h = opts.height ?? 2.6;
     const depth = opts.depth ?? 0.12; // thin TV body
 
     this.title = opts.title ?? '▶ MAOMI TV';
+    this.subtitle = opts.subtitle ?? 'bonjour · learn French · live'; // '' → title only
     this.cvs = document.createElement('canvas');
     this.cvs.width = 512;
     this.cvs.height = 300;
@@ -53,9 +55,11 @@ export class VideoScreen extends GraphicEntity {
     c.fillStyle = '#fff';
     c.textAlign = 'center';
     c.font = 'bold 44px system-ui, sans-serif';
-    c.fillText(this.title, W / 2, H / 2 - 4);
-    c.font = '600 22px system-ui, sans-serif';
-    c.fillText('bonjour · learn French · live', W / 2, H / 2 + 36);
+    c.fillText(this.title, W / 2, this.subtitle ? H / 2 - 4 : H / 2 + 12);
+    if (this.subtitle) {
+      c.font = '600 22px system-ui, sans-serif';
+      c.fillText(this.subtitle, W / 2, H / 2 + 36);
+    }
     this.tex.needsUpdate = true;
   }
 
