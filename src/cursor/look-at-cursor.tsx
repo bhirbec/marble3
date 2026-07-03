@@ -4,6 +4,18 @@ import { Player } from '../player';
 import { raycastFromCamera } from '../physics';
 import { applyStyles } from '../style';
 
+// The interaction protocol this cursor dispatches on the entity it's aiming at (the sole
+// dispatcher — that's why it lives here, not on GraphicEntity). Interactable entities (Bot,
+// WorldGate, Collectible) listen via addEventListener; GraphicEntity is typed as an
+// EventDispatcher over this map, so dispatch/listen need no casts. `cursorEnter`/`cursorLeave`
+// fire as the crosshair moves onto/off the entity (hover, like pointerenter/leave); `cursorSelect`
+// on a click while entered (the committed pick).
+export interface CursorEvents {
+  cursorEnter: {};
+  cursorLeave: {};
+  cursorSelect: { player: Player };
+}
+
 // Anything in the world with an `interactRange` is treated as interactable; the
 // cursor never needs to know about concrete entity types (Bot, future props/doors).
 export type Interactable = GraphicEntity & { interactRange: number; characterId?: string };
@@ -21,7 +33,7 @@ const isInteractable = (e: any): e is Interactable => typeof e?.interactRange ==
    — dispatching 'cursorEnter'/'cursorLeave' on it (the Bot turns those into a glow + hint). Because
    the ray hits the physics world, occluders (walls/terrain) correctly block focus and
    any rigid/kinematic body is pickable. A left click on the focused entity dispatches
-   'interact', which opens its in-world bubble menu — crosshair and look controls stay
+   'cursorSelect', which opens its in-world bubble menu — crosshair and look controls stay
    active (no modal), so you then aim the crosshair at a menu option and click to pick
    it. Clicking empty space locks the pointer so you can look around. */
 export class LookAtCursor extends GraphicEntity {
@@ -111,7 +123,7 @@ export class LookAtCursor extends GraphicEntity {
      crosshair at the menu options. */
   private openMenu() {
     if (!this.focused) return;
-    this.focused.dispatchEvent({ type: 'interact', player: this.player });
+    this.focused.dispatchEvent({ type: 'cursorSelect', player: this.player });
   }
 
   /* Back-compat hook (e.g. tests): same as clicking a focused bot. */

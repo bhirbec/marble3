@@ -21,7 +21,7 @@ export interface CollectibleOptions extends Omit<PhysicEntityOptions, 'shape' | 
      than the body's physical contact distance, so walk/both items are collected before the
      player ever bumps them.
    - 'look': set interactRange so the LookAtCursor's physics raycast focuses it; aim + click
-     dispatches 'interact'. (A look-only item is physically solid, like any rigid body.)
+     dispatches 'cursorSelect'. (A look-only item is physically solid, like any rigid body.)
 
    Wire with enablePickup(fps, player, onCollect) after fps.add(this). */
 export class Collectible extends PhysicEntity {
@@ -69,7 +69,7 @@ export class Collectible extends PhysicEntity {
     this.fps = fps;
     this.player = player;
     this.onCollect = onCollect;
-    if (this.mode !== 'walk') this.addEventListener('interact', () => this.collect());
+    if (this.mode !== 'walk') this.addEventListener('cursorSelect', () => this.collect());
   }
 
   private collect() {
