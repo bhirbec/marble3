@@ -38,7 +38,7 @@ const isInteractable = (e: any): e is Interactable => typeof e?.interactRange ==
    it. Clicking empty space locks the pointer so you can look around. */
 export class LookAtCursor extends GraphicEntity {
   private crosshair: HTMLElement;
-  private focused: Interactable | null = null;
+  private _focused: Interactable | null = null;
   private active = true;
   // The in-world bubble option currently under the crosshair (DOM hit-test), if any.
   private aimedOption: HTMLElement | null = null;
@@ -53,9 +53,10 @@ export class LookAtCursor extends GraphicEntity {
     document.addEventListener('mousedown', this.onMouseDown);
   }
 
-  /* The interactable currently under the crosshair, or null. */
-  focusedBot(): Interactable | null {
-    return this.focused;
+  /* The interactable currently under the crosshair, or null. Exposed only for the `__home`
+     dev/test hook — nothing in the app reads it (the cursor drives focus internally). */
+  get focused(): Interactable | null {
+    return this._focused;
   }
 
   dispose() {
@@ -69,9 +70,9 @@ export class LookAtCursor extends GraphicEntity {
   setActive(on: boolean) {
     this.active = on;
     this.crosshair.style.display = on ? '' : 'none';
-    if (!on && this.focused) {
-      this.focused.dispatchEvent({ type: 'cursorLeave' });
-      this.focused = null;
+    if (!on && this._focused) {
+      this._focused.dispatchEvent({ type: 'cursorLeave' });
+      this._focused = null;
       this.setCrosshairLit(false);
     }
   }
@@ -103,9 +104,9 @@ export class LookAtCursor extends GraphicEntity {
         nearest = entity;
       }
     }
-    if (nearest !== this.focused) {
-      if (this.focused) this.focused.dispatchEvent({ type: 'cursorLeave' });
-      this.focused = nearest;
+    if (nearest !== this._focused) {
+      if (this._focused) this._focused.dispatchEvent({ type: 'cursorLeave' });
+      this._focused = nearest;
       if (nearest) nearest.dispatchEvent({ type: 'cursorEnter' });
     }
 
@@ -122,8 +123,8 @@ export class LookAtCursor extends GraphicEntity {
      this keeps the crosshair and look controls active so the player can aim the
      crosshair at the menu options. */
   private openMenu() {
-    if (!this.focused) return;
-    this.focused.dispatchEvent({ type: 'cursorSelect', player: this.player });
+    if (!this._focused) return;
+    this._focused.dispatchEvent({ type: 'cursorSelect', player: this.player });
   }
 
   /* Back-compat hook (e.g. tests): same as clicking a focused bot. */
@@ -134,7 +135,7 @@ export class LookAtCursor extends GraphicEntity {
     // 1) aiming at a bubble option → pick it (fires the option's onPick).
     if (this.aimedOption) { this.aimedOption.click(); return; }
     // 2) aiming at a bot → open its in-world menu.
-    if (this.focused) { this.openMenu(); return; }
+    if (this._focused) { this.openMenu(); return; }
     // 3) empty space → (re)lock the pointer to look around.
     if (this.player.inputController.enabled) this.player.inputController.lock();
   };
