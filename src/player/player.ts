@@ -3,8 +3,8 @@ import * as bullet from 'bullet-ts';
 
 import { CharacterEntity } from '../entity';
 import { Inventory } from '../inventory';
-import { DesktopController } from './desktop';
-import { MobileController } from './mobile';
+import { DesktopController } from './desktop-controller';
+import { MobileController } from './mobile-controller';
 import type { FPS } from '../index';
 
 const ZERO = new THREE.Vector3();
@@ -84,8 +84,8 @@ export class Player extends CharacterEntity {
 
 /* The player's input source, read each frame by Player.update(). Two implementations sit behind this
    one interface (strategy pattern, like Interactable/PhysicsRegistrable): DesktopController (keyboard +
-   PointerLockControls, desktop.ts) and MobileController (on-screen stick/swipe/jump, mobile.ts). Player
-   holds either one as `inputController` and never branches on which.
+   PointerLockControls, desktop-controller.tsx) and MobileController (on-screen stick/swipe/jump,
+   mobile-controller.tsx). Player holds either one as `inputController` and never branches on which.
 
    The isLocked/lock names are pointer-lock-flavoured for now; a neutral rename is a possible follow-up. */
 export interface PlayerInput {
