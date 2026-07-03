@@ -26,6 +26,7 @@ export interface CollectibleOptions extends Omit<PhysicEntityOptions, 'shape' | 
    Wire with enablePickup(fps, player, onCollect) after fps.add(this). */
 export class Collectible extends PhysicEntity {
   readonly item: string;
+  interactRange?: number; // set for look/both — marks it focusable/clickable by the look-at cursor
   private mode: PickupMode;
   private pickupRadius: number;
   private collected = false;
@@ -69,8 +70,11 @@ export class Collectible extends PhysicEntity {
     this.fps = fps;
     this.player = player;
     this.onCollect = onCollect;
-    if (this.mode !== 'walk') this.addEventListener('cursorSelect', () => this.collect());
   }
+
+  // Look pickup: the cursor calls this on click (only fires for look/both — walk-only sets no
+  // interactRange, so the cursor never focuses it). Walk pickup is the distance check in update().
+  onCursorSelect() { this.collect(); }
 
   private collect() {
     if (this.collected || !this.player) return;

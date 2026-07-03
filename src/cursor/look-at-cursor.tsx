@@ -4,21 +4,17 @@ import { Player } from '../player';
 import { raycastFromCamera } from '../physics';
 import { applyStyles } from '../style';
 
-// The interaction protocol this cursor dispatches on the entity it's aiming at (the sole
-// dispatcher — that's why it lives here, not on GraphicEntity). Interactable entities (Bot,
-// WorldGate, Collectible) listen via addEventListener; GraphicEntity is typed as an
-// EventDispatcher over this map, so dispatch/listen need no casts. `cursorEnter`/`cursorLeave`
-// fire as the crosshair moves onto/off the entity (hover, like pointerenter/leave); `cursorSelect`
-// on a click while entered (the committed pick).
-export interface CursorEvents {
-  cursorEnter: {};
-  cursorLeave: {};
-  cursorSelect: { player: Player };
+// The interaction contract the look-at cursor calls on the entity it's aiming at — a capability
+// interface an entity opts into (declare `interactRange` + the methods you care about), exactly
+// like PhysicEntity opts into PhysicsRegistrable. `interactRange` is the marker + focus distance;
+// onCursorEnter/onCursorLeave fire as the crosshair moves onto/off it (hover), onCursorSelect on a
+// click while entered. The methods are optional — implement only what you react to.
+export interface Interactable {
+  interactRange: number;
+  onCursorEnter?(): void;
+  onCursorLeave?(): void;
+  onCursorSelect?(player: Player): void;
 }
-
-// Anything in the world with an `interactRange` is treated as interactable; the
-// cursor never needs to know about concrete entity types (Bot, future props/doors).
-export type Interactable = GraphicEntity & { interactRange: number; characterId?: string };
 const isInteractable = (e: any): e is Interactable => typeof e?.interactRange === 'number';
 
 /* The engine "look-at cursor": a DOM crosshair + click-to-interact. Added to the FPS
@@ -30,10 +26,10 @@ const isInteractable = (e: any): e is Interactable => typeof e?.interactRange ==
    Each frame it casts a physics ray through the crosshair (the same Ammo raycast the
    sprite cursors use), resolves the closest hit back to its engine entity via the
    shape's entity id, and focuses it if it's interactable and within its interactRange
-   — dispatching 'cursorEnter'/'cursorLeave' on it (the Bot turns those into a glow + hint). Because
+   — calling onCursorEnter/onCursorLeave on it (the Bot turns those into a glow + hint). Because
    the ray hits the physics world, occluders (walls/terrain) correctly block focus and
-   any rigid/kinematic body is pickable. A left click on the focused entity dispatches
-   'cursorSelect', which opens its in-world bubble menu — crosshair and look controls stay
+   any rigid/kinematic body is pickable. A left click on the focused entity calls
+   onCursorSelect, which opens its in-world bubble menu — crosshair and look controls stay
    active (no modal), so you then aim the crosshair at a menu option and click to pick
    it. Clicking empty space locks the pointer so you can look around. */
 export class LookAtCursor extends GraphicEntity {
@@ -65,7 +61,7 @@ export class LookAtCursor extends GraphicEntity {
     this.active = on;
     this.crosshair.style.display = on ? '' : 'none';
     if (!on && this._focused) {
-      this._focused.dispatchEvent({ type: 'cursorLeave' });
+      this._focused.onCursorLeave?.();
       this._focused = null;
       this.setCrosshairLit(false);
     }
@@ -99,9 +95,9 @@ export class LookAtCursor extends GraphicEntity {
       }
     }
     if (nearest !== this._focused) {
-      if (this._focused) this._focused.dispatchEvent({ type: 'cursorLeave' });
+      this._focused?.onCursorLeave?.();
       this._focused = nearest;
-      if (nearest) nearest.dispatchEvent({ type: 'cursorEnter' });
+      nearest?.onCursorEnter?.();
     }
 
     // Crosshair lights up when aiming at either a menu option or a focusable entity.
@@ -117,8 +113,7 @@ export class LookAtCursor extends GraphicEntity {
      this keeps the crosshair and look controls active so the player can aim the
      crosshair at the menu options. */
   private openMenu() {
-    if (!this._focused) return;
-    this._focused.dispatchEvent({ type: 'cursorSelect', player: this.player });
+    this._focused?.onCursorSelect?.(this.player);
   }
 
   /* Back-compat hook (e.g. tests): same as clicking a focused bot. */
