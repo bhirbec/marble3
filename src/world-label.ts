@@ -4,8 +4,10 @@ export interface WorldLabelOptions {
   // Turn to face the camera every frame (screen-aligned, like a health bar) instead of staying fixed
   // to the world. The owner must call faceCamera() from its own update() for this to take effect.
   billboard?: boolean;
-  // Colour of the extruded card body (its front background + dark sides). Defaults to a dark slate.
-  background?: number;
+  // Colour of the card's front (and back) face — the text background. Defaults to a mid grey.
+  face?: number;
+  // Colour of the extruded side walls surrounding the face. Defaults to a dark slate.
+  side?: number;
 }
 
 // Scratch quaternions for the per-frame billboard orient (avoid allocating each frame).
@@ -46,7 +48,8 @@ export class WorldLabel {
   private geometry: THREE.PlaneGeometry;
   private material: THREE.MeshBasicMaterial;
   private cardGeo: THREE.ExtrudeGeometry;
-  private cardMat: THREE.MeshStandardMaterial;
+  private faceMat: THREE.MeshStandardMaterial;
+  private sideMat: THREE.MeshStandardMaterial;
 
   constructor(px: [number, number], size: [number, number], opts: WorldLabelOptions = {}) {
     [this.w, this.h] = px;
@@ -65,8 +68,9 @@ export class WorldLabel {
     this.mesh = new THREE.Group();
 
     // The card body: the rounded panel extruded a little for thickness. Flat front (no bevel), so it's
-    // a card with straight dark sides, not a puffy bubble. Lit MeshStandardMaterial with a faint
-    // emissive so the front reads as a consistent dark background while the sides still shade darker.
+    // a card with straight sides, not a puffy bubble. ExtrudeGeometry groups the flat caps (index 0)
+    // separately from the side walls (index 1), so a two-material mesh gives a grey face with dark
+    // surrounding sides. Faint emissive keeps each reading as a consistent colour in any lighting.
     const r = Math.min(sh * 0.28, sw * 0.28);
     this.cardGeo = new THREE.ExtrudeGeometry(roundedRectShape(sw, sh, r), {
       depth: sh * 0.15, bevelEnabled: false, curveSegments: 12,
@@ -74,11 +78,15 @@ export class WorldLabel {
     this.cardGeo.center();
     this.cardGeo.computeBoundingBox();
     const frontZ = this.cardGeo.boundingBox!.max.z;
-    const bg = opts.background ?? 0x14141c;
-    this.cardMat = new THREE.MeshStandardMaterial({
-      color: bg, roughness: 0.5, metalness: 0.05, emissive: bg, emissiveIntensity: 0.55,
+    const face = opts.face ?? 0x4c4c56;
+    const side = opts.side ?? 0x14141c;
+    this.faceMat = new THREE.MeshStandardMaterial({
+      color: face, roughness: 0.5, metalness: 0.05, emissive: face, emissiveIntensity: 0.35,
     });
-    this.mesh.add(new THREE.Mesh(this.cardGeo, this.cardMat));
+    this.sideMat = new THREE.MeshStandardMaterial({
+      color: side, roughness: 0.5, metalness: 0.05, emissive: side, emissiveIntensity: 0.4,
+    });
+    this.mesh.add(new THREE.Mesh(this.cardGeo, [this.faceMat, this.sideMat]));
 
     // The text/content panel(s), sitting just proud of the card's front face. A billboard only ever
     // shows its front (it's re-aimed at the camera); a fixed sign gets a back panel too.
@@ -122,6 +130,7 @@ export class WorldLabel {
     this.geometry.dispose();
     this.material.dispose();
     this.cardGeo.dispose();
-    this.cardMat.dispose();
+    this.faceMat.dispose();
+    this.sideMat.dispose();
   }
 }
