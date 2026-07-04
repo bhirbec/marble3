@@ -4,8 +4,7 @@ export interface WorldLabelOptions {
   // Turn to face the camera every frame (screen-aligned, like a health bar) instead of staying fixed
   // to the world. The owner must call faceCamera() from its own update() for this to take effect.
   billboard?: boolean;
-  // Colour of the 3D plaque behind the text (its beveled, light-catching body). Defaults to a dark
-  // slate that matches the text panels' own backgrounds.
+  // Colour of the extruded card body (its front background + dark sides). Defaults to a dark slate.
   background?: number;
 }
 
@@ -13,7 +12,7 @@ export interface WorldLabelOptions {
 const _camQuat = new THREE.Quaternion();
 const _parentQuat = new THREE.Quaternion();
 
-// A centred rounded-rectangle Shape, w×h with corner radius r — the profile the plaque is extruded from.
+// A centred rounded-rectangle Shape, w×h with corner radius r — the profile the card is extruded from.
 function roundedRectShape(w: number, h: number, r: number): THREE.Shape {
   const s = new THREE.Shape();
   const x = -w / 2, y = -h / 2;
@@ -29,13 +28,14 @@ function roundedRectShape(w: number, h: number, r: number): THREE.Shape {
   return s;
 }
 
-/* A text label that lives IN the 3D scene with real volume: the text sits on a chunky, beveled rounded
-   plaque (a "bubble") that catches scene light on its rounded rim, so it reads as a 3D object, not a
-   flat sticker. Occluded by walls. By default it's a fixed sign on a wall — it foreshortens with
-   perspective as you move, and reads (never mirrored) from either side. Pass `{ billboard: true }` and
-   call faceCamera(camera) each frame to make it track the camera instead (e.g. an enemy health bar).
-   Draw whatever you want on `ctx` (a px[0]×px[1] canvas), then call flush(); the text panel is `size`
-   world units and the plaque is sized to frame it. Add `mesh` under the owner's group and position it. */
+/* A text label that lives IN the 3D scene as a slightly extruded card — a flat rounded panel with a
+   bit of thickness and dark sides, so it reads as a physical card rather than a sticker. Occluded by
+   walls. The rounded silhouette is real geometry (crisp, MSAA-smoothed), and the text/content is drawn
+   on a canvas that sits just proud of the card's front face (the card body is its background). By
+   default it's a fixed sign — it foreshortens with perspective and reads from either side. Pass
+   `{ billboard: true }` and call faceCamera(camera) each frame to make it track the camera (e.g. an
+   enemy health bar). Draw whatever you want on `ctx` (a px[0]×px[1] canvas, transparent background),
+   then call flush(). Add `mesh` under the owner's group and position it. */
 export class WorldLabel {
   readonly mesh: THREE.Group;
   readonly ctx: CanvasRenderingContext2D;
@@ -45,8 +45,8 @@ export class WorldLabel {
   private tex: THREE.CanvasTexture;
   private geometry: THREE.PlaneGeometry;
   private material: THREE.MeshBasicMaterial;
-  private plaqueGeo: THREE.ExtrudeGeometry;
-  private plaqueMat: THREE.MeshStandardMaterial;
+  private cardGeo: THREE.ExtrudeGeometry;
+  private cardMat: THREE.MeshStandardMaterial;
 
   constructor(px: [number, number], size: [number, number], opts: WorldLabelOptions = {}) {
     [this.w, this.h] = px;
@@ -57,48 +57,38 @@ export class WorldLabel {
     canvas.height = this.h;
     this.ctx = canvas.getContext('2d')!;
     this.tex = new THREE.CanvasTexture(canvas);
-    this.tex.anisotropy = 4; // crisper at grazing angles
-    // Unlit so scene lighting can't wash out the text. alphaTest (not blending) so the panel renders
-    // in the OPAQUE pass: it writes depth and is drawn deterministically — occluded by walls in front,
-    // but never winking on/off from transparency sort order. Single-sided (FrontSide) so text never
-    // mirrors; the canvas' clear pixels (rounded corners) are cut out by the alpha test.
+    this.tex.anisotropy = 4; // crisper text at grazing angles
+    // Text/content only, unlit so lighting can't wash it out. alphaTest (opaque pass) so it draws
+    // deterministically over the card's front face without transparency-sort flicker.
     this.material = new THREE.MeshBasicMaterial({ map: this.tex, alphaTest: 0.5 });
     this.geometry = new THREE.PlaneGeometry(sw, sh);
     this.mesh = new THREE.Group();
 
-    // The volume: a rounded plaque, a bit larger than the text, extruded with a big soft bevel so its
-    // rim bulges like a bubble and catches light (lit MeshStandardMaterial, faint emissive so it never
-    // goes fully black). This is what gives the label depth.
-    const pad = sh * 0.32;
-    const shape = roundedRectShape(sw + pad, sh + pad, (sh + pad) * 0.48);
-    const bevel = sh * 0.16;
-    this.plaqueGeo = new THREE.ExtrudeGeometry(shape, {
-      depth: sh * 0.3, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4,
-      curveSegments: 12,
+    // The card body: the rounded panel extruded a little for thickness. Flat front (no bevel), so it's
+    // a card with straight dark sides, not a puffy bubble. Lit MeshStandardMaterial with a faint
+    // emissive so the front reads as a consistent dark background while the sides still shade darker.
+    const r = Math.min(sh * 0.28, sw * 0.28);
+    this.cardGeo = new THREE.ExtrudeGeometry(roundedRectShape(sw, sh, r), {
+      depth: sh * 0.15, bevelEnabled: false, curveSegments: 12,
     });
-    this.plaqueGeo.center();
-    this.plaqueGeo.computeBoundingBox();
-    const frontZ = this.plaqueGeo.boundingBox!.max.z;
-    const bg = opts.background ?? 0x16161f;
-    this.plaqueMat = new THREE.MeshStandardMaterial({
-      color: bg,
-      roughness: 0.3,
-      metalness: 0.15,
-      emissive: bg,
-      emissiveIntensity: 0.35,
+    this.cardGeo.center();
+    this.cardGeo.computeBoundingBox();
+    const frontZ = this.cardGeo.boundingBox!.max.z;
+    const bg = opts.background ?? 0x14141c;
+    this.cardMat = new THREE.MeshStandardMaterial({
+      color: bg, roughness: 0.5, metalness: 0.05, emissive: bg, emissiveIntensity: 0.55,
     });
-    this.mesh.add(new THREE.Mesh(this.plaqueGeo, this.plaqueMat));
+    this.mesh.add(new THREE.Mesh(this.cardGeo, this.cardMat));
 
-    // The text panel(s), sitting just proud of the plaque's front face. A billboard only ever shows its
-    // front (it's re-aimed at the camera), so one suffices; a fixed sign gets a back panel too so it
-    // reads from behind.
+    // The text/content panel(s), sitting just proud of the card's front face. A billboard only ever
+    // shows its front (it's re-aimed at the camera); a fixed sign gets a back panel too.
     const front = new THREE.Mesh(this.geometry, this.material);
-    front.position.z = frontZ + 0.004;
+    front.position.z = frontZ + 0.003;
     this.mesh.add(front);
     if (!this.billboard) {
       const back = new THREE.Mesh(this.geometry, this.material);
       back.rotation.y = Math.PI;
-      back.position.z = -(frontZ + 0.004);
+      back.position.z = -(frontZ + 0.003);
       this.mesh.add(back);
     }
   }
@@ -131,7 +121,7 @@ export class WorldLabel {
     this.tex.dispose();
     this.geometry.dispose();
     this.material.dispose();
-    this.plaqueGeo.dispose();
-    this.plaqueMat.dispose();
+    this.cardGeo.dispose();
+    this.cardMat.dispose();
   }
 }
