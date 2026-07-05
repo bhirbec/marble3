@@ -39,6 +39,13 @@ export class BaseGame {
   // The window 'resize' handler installed by start() — kept so dispose() can remove it.
   protected onWindowResize?: () => void;
   protected disposed = false;
+  // Optional per-frame render override: when set, the FPS loop calls this INSTEAD of
+  // renderer.render(scene, camera). Lets a game route its frame through a post-processing
+  // EffectComposer (e.g. bloom) without changing the default path for every other world.
+  renderFrame?: (scene: THREE.Scene, camera: THREE.Camera) => void;
+  // Optional extra resize hook, called after the engine resizes the renderer/labels/cameras —
+  // e.g. to resize a post-processing composer. A plain field, so there's nothing extra to remove.
+  onResizeHook?: (width: number, height: number) => void;
 
   constructor() {
     // Set the renderer and background color
@@ -209,7 +216,8 @@ export class FPS extends BaseGame {
       // Always render the first-person camera. Pressing Esc releases pointer
       // lock (mouse-look pauses until the next move/click) but no longer swaps
       // to the elevated overview camera.
-      this.renderer.render(this.scene, player.camera);
+      if (this.renderFrame) this.renderFrame(this.scene, player.camera);
+      else this.renderer.render(this.scene, player.camera);
       this.labelRenderer.render(this.scene, player.camera); // draw in-world bubbles/labels
 
       previousTime = currentTime;
@@ -223,6 +231,7 @@ export class FPS extends BaseGame {
       player.camera.updateProjectionMatrix();
       this.renderer.setSize(window.innerWidth, window.innerHeight);
       this.labelRenderer.setSize(window.innerWidth, window.innerHeight);
+      this.onResizeHook?.(window.innerWidth, window.innerHeight);
     };
     window.addEventListener('resize', this.onWindowResize);
 
