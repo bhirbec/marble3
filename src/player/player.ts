@@ -11,7 +11,7 @@ const ZERO = new THREE.Vector3();
 
 // Pick the mobile controller on touchscreens (or when forced via `?touch`, for testing on desktop);
 // otherwise the desktop controller. Desktop keeps WASD + mouse-look untouched.
-const TOUCH_ENABLED =
+export const TOUCH_ENABLED =
   (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) ||
   'ontouchstart' in window ||
   new URLSearchParams(location.search).has('touch');
