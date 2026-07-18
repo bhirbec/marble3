@@ -268,6 +268,11 @@ export class FPS extends BaseGame {
 
   // Manage collisions (called every frame)
   manageCollisions() {
+    // Nothing subscribed → skip the whole per-frame manifold scan. Otherwise we'd walk every contact
+    // pair (potentially thousands in a dense pile) crossing into WASM for each just to match none — a
+    // pure-waste O(contacts) pass. Worlds that register a callback (e.g. /asteroid) still run it. (P2)
+    if (this.collisionCallbacks.size === 0) return;
+
     const dispatcher = this.world.getDispatcher();
     const numManifolds = dispatcher.getNumManifolds();
 
