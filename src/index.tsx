@@ -137,7 +137,18 @@ export class FPS extends BaseGame {
   world: bullet.btDiscreteDynamicsWorld;
 
   timeStep: number = 1 / 60;
-  maxSubSteps: number = 10; // Maximum number of steps to subdivide the delta time into
+  // Physics budget = GRACEFUL DEGRADATION under overload. When the machine can't simulate a whole
+  // frame's worth of physics in real time, we bound the work per frame instead of chasing real-time
+  // with ever more catch-up steps — which spirals (heavier frame → bigger delta → more substeps →
+  // heavier still → frozen). At maxSubSteps=2 physics stays real-time down to ~30fps; past that,
+  // simulated time falls behind (slow-motion) but the frame stays responsive and recovers when load
+  // drops. Below the overload threshold this never triggers (a 30-60fps frame needs 1-2 substeps), so
+  // normal worlds see no change — it's only the safety net. (Was 10, which is what let it spiral; see
+  // perf-backlog P1.)
+  maxSubSteps: number = 2;
+  // Same graceful-degradation principle, different trigger: cap the delta so a stall (tab backgrounded,
+  // GC pause, spawn spike) can't hand Bullet a multi-second catch-up interval to fast-forward in one frame.
+  maxStepDelta: number = 0.1;
   paused: boolean = false;
 
   // entities is a hash of string to IEntity
@@ -207,7 +218,7 @@ export class FPS extends BaseGame {
       let delta = (currentTime - previousTime) / 1000;
 
       if (!this.paused) {
-        this.world.stepSimulation(delta, this.maxSubSteps, this.timeStep);
+        this.world.stepSimulation(Math.min(delta, this.maxStepDelta), this.maxSubSteps, this.timeStep);
         this.manageCollisions();
         this.update(delta);
       }
