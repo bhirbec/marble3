@@ -4,6 +4,14 @@ import * as bullet from 'bullet-ts';
 import type { FPS } from '../index';
 import { GraphicEntity } from './graphic';
 
+// Reused native scratches for construction + placement. Bullet copies what it reads (setOrigin,
+// btDefaultMotionState, the rbInfo inertia) and never holds these, so one shared set is safe — and
+// avoids leaking a btTransform/btVector3 per spawn and a btVector3 per `position` set (Ammo objects
+// are not GC'd; a `new bullet.X` never freed stays in the WASM heap for the page's lifetime).
+const scratchTransform = new bullet.btTransform();
+const scratchInertia = new bullet.btVector3(0, 0, 0);
+const scratchVec = new bullet.btVector3(0, 0, 0);
+
 // bullet-ts patches getEntityId/setEntityId onto the collision-shape prototype at runtime
 // (used to resolve a raycast/collision hit back to its owning entity). This typed view
 // exposes them at the few call sites — declared once, instead of scattered `@ts-ignore`.
@@ -57,20 +65,23 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     this.shape = shape;
     shape.setMargin(0.05);
 
-    const transform = new bullet.btTransform();
-    transform.setIdentity();
-    transform.setOrigin(new bullet.btVector3(0, 0, 0)); // Set position
-    transform.setRotation(new bullet.btQuaternion(0, 0, 0, 1)); // Set rotation
+    // Identity initial pose (the entity is placed via `position` after add). setIdentity() already
+    // zeroes the origin + sets an identity rotation, so no separate origin/rotation vectors are needed.
+    scratchTransform.setIdentity();
 
-    // Only calculate inertia for non-static bodies (mass > 0)
-    const localInertia = new bullet.btVector3(0, 0, 0);
+    // Only calculate inertia for non-static bodies (mass > 0); static bodies ignore it.
+    scratchInertia.setValue(0, 0, 0);
     if (mass > 0) {
-      shape.calculateLocalInertia(mass, localInertia);
+      shape.calculateLocalInertia(mass, scratchInertia);
     }
 
-    const motionState = new bullet.btDefaultMotionState(transform);
-    const rbInfo = new bullet.btRigidBodyConstructionInfo(mass, motionState, shape, localInertia);
+    // btDefaultMotionState copies the transform; rbInfo copies the inertia and references the
+    // motionState + shape by pointer — so rbInfo is free to destroy once the body is built (the
+    // body keeps its own pointers to motionState + shape, which dispose() frees later).
+    const motionState = new bullet.btDefaultMotionState(scratchTransform);
+    const rbInfo = new bullet.btRigidBodyConstructionInfo(mass, motionState, shape, scratchInertia);
     this.body = new bullet.btRigidBody(rbInfo);
+    bullet.destroy(rbInfo);
 
     // Dynamic bodies get some friction + damping so a shoved body doesn't slide/roll like
     // ice. (Static bodies keep Bullet's defaults.)
@@ -121,7 +132,8 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
 
   set position(position: THREE.Vector3) {
     const transform = this.body.getWorldTransform();
-    transform.setOrigin(new bullet.btVector3(position.x, position.y, position.z));
+    scratchVec.setValue(position.x, position.y, position.z); // reused — setOrigin copies it
+    transform.setOrigin(scratchVec);
     this.body.setWorldTransform(transform);
     this.three.position.copy(position);
   }
