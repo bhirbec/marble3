@@ -13,15 +13,22 @@ export interface DefaultLightsOptions {
   // level that's mostly a flat floor with objects sitting on it (e.g. /home) should pass 0 so
   // contact shadows hug the base.
   shadowNormalBias?: number;
+  // World point the shadow frustum is centred on. Directional shadows only cover a fixed
+  // (2*shadowExtent)^2 patch; center it on the play area so an OFFSET world (built around CENTER≠0,
+  // e.g. /egypt) gets covered, crisp shadows instead of edge-of-patch acne. Default: the origin.
+  shadowCenter?: THREE.Vector3;
 }
 
-export const defaultLights = ({ shadowExtent = 100, shadowNormalBias = 0.02 }: DefaultLightsOptions = {}) : THREE.Group => {
+export const defaultLights = ({ shadowExtent = 100, shadowNormalBias = 0.02, shadowCenter }: DefaultLightsOptions = {}) : THREE.Group => {
   // Create a group
   const three = new THREE.Group();
 
-  // Create a directional light
+  // Create a directional light. Keep its angle (a fixed offset from its target) but slide the whole
+  // shadow patch to sit over `shadowCenter`, so the covered area tracks the world, not the origin.
   const sun = new THREE.DirectionalLight();
-  sun.position.set(10, 50, 0);
+  const center = shadowCenter ?? new THREE.Vector3(0, 0, 0);
+  sun.position.set(center.x + 10, center.y + 50, center.z);
+  sun.target.position.copy(center);
   sun.intensity = 1.5;
   sun.castShadow = true;
   // Fit the shadow frustum to the play area so the map's texels land on what's visible.
@@ -39,6 +46,7 @@ export const defaultLights = ({ shadowExtent = 100, shadowNormalBias = 0.02 }: D
   sun.shadow.mapSize.width = 1024*2;
   sun.shadow.mapSize.height = 1024*2;
   three.add(sun);
+  three.add(sun.target); // the target must be in the scene graph so its world matrix (the frustum aim) updates
 
   // Create a ambient light
   const ambientLight = new THREE.AmbientLight();
