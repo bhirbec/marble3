@@ -8,6 +8,8 @@ import { MobileController } from './mobile-controller';
 import type { FPS } from '../index';
 
 const ZERO = new THREE.Vector3();
+// Scratch for reading the camera's yaw each frame (YXZ so .y is the yaw component).
+const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
 
 // Pick the mobile controller on touchscreens (or when forced via `?touch`, for testing on desktop);
 // otherwise the desktop controller. Desktop keeps WASD + mouse-look untouched.
@@ -31,6 +33,9 @@ export class Player extends CharacterEntity {
   camera: THREE.PerspectiveCamera;
   inputController: PlayerInput;
   readonly inventory = new Inventory();
+  // Camera eye height above the capsule *centre*. The camera is not parented to the body
+  // (see constructor), so update() copies the body position onto it and adds this offset.
+  private readonly eyeOffset: number;
 
   constructor(opts: PlayerOptions) {
     const radius = opts.radius ?? 0.4;
@@ -48,11 +53,16 @@ export class Player extends CharacterEntity {
     // Keep the eye at the same height above the floor as the old sphere player (which put the
     // eye 2.0 above the floor = 0.5 radius + 1.5 camera). The capsule centre rests
     // (HEIGHT/2 + radius) above the floor, so place the camera the remainder above the centre.
-    this.camera.position.y = 2.0 - (CAPSULE_HEIGHT / 2 + radius);
+    this.eyeOffset = 2.0 - (CAPSULE_HEIGHT / 2 + radius);
 
     // Player controls: touchscreen → MobileController, otherwise the desktop DesktopController.
     this.inputController = TOUCH_ENABLED ? new MobileController(this.camera) : new DesktopController(this.camera);
-    this.three.add(this.camera);
+
+    // The camera is intentionally NOT parented to the body. PointerLockControls owns the camera's
+    // *world* orientation; nesting it under the (yawing) body would compose the body's yaw on top
+    // of the camera's own — doubling the horizontal look — and, because that body yaw quaternion is
+    // un-normalized, inject a scale/shear that reads as a zoom when looking up/down. Instead update()
+    // rides the camera on the body's position each frame while PLC keeps sole control of the look.
   }
 
   // Feed input to the controller, then let CharacterEntity.update() do the movement.
@@ -70,9 +80,16 @@ export class Player extends CharacterEntity {
 
     super.update(delta, engine);
 
-    // Body yaw follows the camera yaw.
-    const quat = this.camera.quaternion;
-    this.three.quaternion.set(0, quat.y, 0, quat.w);
+    // Ride the camera on the body: copy the body's (physics-driven) position and add the eye
+    // height. Since the camera is unparented, its local transform IS its world transform, so PLC
+    // keeps sole, un-scaled control of the look orientation (see constructor).
+    const p = this.three.position;
+    this.camera.position.set(p.x, p.y + this.eyeOffset, p.z);
+
+    // Body yaw follows the camera yaw. Read the yaw only (not the raw quaternion) so the body
+    // carries a clean, normalized yaw — it no longer feeds back into the (unparented) camera.
+    _euler.setFromQuaternion(this.camera.quaternion, 'YXZ');
+    this.three.rotation.set(0, _euler.y, 0);
   }
 
   dispose() {

@@ -82,7 +82,12 @@ export class DesktopController implements PlayerInput {
     if (!this.enabled || this.KEYS.indexOf(event.code) === -1) {
       return;
     }
-    this.lock();
+    // Only request the lock when we don't already hold it. keydown auto-repeats and every WASD
+    // tap fires this, so calling controls.lock() unconditionally spams requestPointerLock() and
+    // Chrome logs "Unable to use Pointer Lock API" for the redundant requests.
+    if (!this.controls.isLocked) {
+      this.lock();
+    }
     this.keys[event.code] = true;
   }
 
