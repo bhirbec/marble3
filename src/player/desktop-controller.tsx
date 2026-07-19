@@ -58,9 +58,18 @@ export class DesktopController implements PlayerInput {
   }
 
   lock() {
+    // PointerLockControls.lock() calls requestPointerLock() but drops the promise it returns. Modern
+    // Chrome rejects that promise when the request is refused (e.g. the SecurityError thrown when
+    // re-locking within the browser's cooldown right after Esc), which surfaces as an
+    // "Uncaught (in promise)". Request the lock ourselves so we can swallow that benign rejection;
+    // PLC still tracks isLocked via its own pointerlockchange listener.
+    const el = this.controls.domElement as HTMLElement;
     try {
-      this.controls.lock();
+      const res = (el.requestPointerLock as () => Promise<void> | undefined)?.();
+      // catch() rather than await: this is fire-and-forget and the rejection is expected/benign.
+      if (res && typeof res.then === 'function') res.catch(() => {});
     } catch (e) {
+      // Older browsers throw synchronously instead of rejecting — also benign.
       console.log('controls lock error', e);
     }
   }
@@ -82,7 +91,12 @@ export class DesktopController implements PlayerInput {
     if (!this.enabled || this.KEYS.indexOf(event.code) === -1) {
       return;
     }
-    this.lock();
+    // Only request the lock when we don't already hold it. keydown auto-repeats and every WASD
+    // tap fires this, so calling controls.lock() unconditionally spams requestPointerLock() and
+    // Chrome logs "Unable to use Pointer Lock API" for the redundant requests.
+    if (!this.controls.isLocked) {
+      this.lock();
+    }
     this.keys[event.code] = true;
   }
 

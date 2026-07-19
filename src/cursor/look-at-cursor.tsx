@@ -125,8 +125,13 @@ export class LookAtCursor extends GraphicEntity {
     if (this.aimedOption) { this.aimedOption.click(); return; }
     // 2) aiming at a bot → open its in-world menu.
     if (this._focused) { this.openMenu(); return; }
-    // 3) empty space → (re)lock the pointer to look around.
-    if (this.player.inputController.enabled) this.player.inputController.lock();
+    // 3) empty space on the game surface → (re)lock the pointer to look around. This listener is on
+    //    the whole document, so ignore clicks on HUD/overlay chrome (e.g. the "⌂ Home" link):
+    //    re-locking there is pointless and, right after Esc, throws Chrome's "cannot acquire
+    //    immediately after the user has exited the lock" SecurityError.
+    if (e.target instanceof HTMLCanvasElement && this.player.inputController.enabled) {
+      this.player.inputController.lock();
+    }
   };
 
   /* A small centred ring that enlarges and tints when a bot is under it.
