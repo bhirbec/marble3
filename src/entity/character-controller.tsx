@@ -86,6 +86,13 @@ export class CharacterController {
     this.jumpRequested = true;
   }
 
+  // Clear the accumulated fall speed (e.g. after a respawn teleport, so the body doesn't keep the
+  // terminal velocity it built up while falling). The body's own linear velocity is zeroed
+  // separately by the CharacterEntity position setter.
+  reset() {
+    this.verticalSpeed = 0;
+  }
+
   // Drive the body for this frame. Call after stepSimulation. `world` powers the ground probe and
   // `dt` (seconds) integrates gravity; without a world we fall back to a plain horizontal drive.
   update(world?: bullet.btDiscreteDynamicsWorld, dt: number = 1 / 60) {
