@@ -63,8 +63,8 @@ export class CharacterEntity extends PhysicEntity {
     this.body.activate(true);
   }
 
-  update(_delta: number = 0, _engine?: FPS): void {
-    this.controller.update(); // set this frame's velocity from the walk direction
+  update(delta: number = 0, engine?: FPS): void {
+    this.controller.update(engine?.world, delta); // drive velocity from walk direction + ground probe
     // Sync the mesh from the body's MotionState: Bullet writes the *interpolated* graphics
     // transform there each step, so rendering stays smooth when the frame rate differs from
     // the fixed 60 Hz sim (vs the last-tick body transform from getWorldTransform).
