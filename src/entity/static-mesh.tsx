@@ -12,7 +12,7 @@ import { PhysicEntity } from './physic';
 
    Scale the `root` (root.scale.setScalar(...)) BEFORE calling this if you want the collision scaled —
    it's baked from the world matrices. Concave trimesh shapes must be static (mass 0). */
-export function buildTriangleMeshShape(root: THREE.Object3D): {
+function buildTriangleMeshShape(root: THREE.Object3D): {
   shape: bullet.btBvhTriangleMeshShape;
   mesh: bullet.btTriangleMesh;
   triangles: number;
