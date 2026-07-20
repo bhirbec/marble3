@@ -29,6 +29,14 @@ export interface PlayerOptions {
 // catch on edges. Y-axis aligned; angularFactor 0 keeps it upright.
 const CAPSULE_HEIGHT = 1.0;
 
+// Respawn the player when it falls this many units below its captured spawn (i.e. walked off a
+// finite platform). Relative to the spawn, not an absolute Y, so it's world-agnostic; generous so
+// deep-but-legit terrain doesn't false-trigger.
+const FALL_RESET_DROP = 30;
+// Respawn a little above the captured spawn so the player drops back in cleanly (and is never
+// re-embedded in the floor) rather than popping in exactly at ground level.
+const RESPAWN_RISE = 2;
+
 export class Player extends CharacterEntity {
   camera: THREE.PerspectiveCamera;
   inputController: PlayerInput;
@@ -36,6 +44,9 @@ export class Player extends CharacterEntity {
   // Camera eye height above the capsule *centre*. The camera is not parented to the body
   // (see constructor), so update() copies the body position onto it and adds this offset.
   private readonly eyeOffset: number;
+  // Respawn point for fall-recovery: captured lazily as the first spot the player lands on
+  // (undefined until then). See update().
+  private spawn?: THREE.Vector3;
 
   constructor(opts: PlayerOptions) {
     const radius = opts.radius ?? 0.4;
@@ -79,6 +90,18 @@ export class Player extends CharacterEntity {
     }
 
     super.update(delta, engine);
+
+    // Fall-recovery: remember the first spot we land on, then if we ever fall far below it (walked
+    // off a finite platform), teleport back to it so we don't fall forever. No-op on worlds with an
+    // infinite floor (they never fall). Runs before the camera-ride so the reset shows this frame.
+    if (!this.spawn) {
+      if (this.controller.grounded) this.spawn = this.three.position.clone();
+    } else if (this.three.position.y < this.spawn.y - FALL_RESET_DROP) {
+      // Reappear a little above the spawn and drop in (setter zeroes body velocity + syncs
+      // this.three.position); reset() clears the controller's accumulated fall speed.
+      this.position = new THREE.Vector3(this.spawn.x, this.spawn.y + RESPAWN_RISE, this.spawn.z);
+      this.controller.reset();
+    }
 
     // Ride the camera on the body: copy the body's (physics-driven) position and add the eye
     // height. Since the camera is unparented, its local transform IS its world transform, so PLC
