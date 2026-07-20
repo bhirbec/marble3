@@ -33,6 +33,9 @@ const CAPSULE_HEIGHT = 1.0;
 // finite platform). Relative to the spawn, not an absolute Y, so it's world-agnostic; generous so
 // deep-but-legit terrain doesn't false-trigger.
 const FALL_RESET_DROP = 30;
+// Respawn a little above the captured spawn so the player drops back in cleanly (and is never
+// re-embedded in the floor) rather than popping in exactly at ground level.
+const RESPAWN_RISE = 2;
 
 export class Player extends CharacterEntity {
   camera: THREE.PerspectiveCamera;
@@ -94,8 +97,10 @@ export class Player extends CharacterEntity {
     if (!this.spawn) {
       if (this.controller.grounded) this.spawn = this.three.position.clone();
     } else if (this.three.position.y < this.spawn.y - FALL_RESET_DROP) {
-      this.position = this.spawn;   // setter zeroes body velocity + syncs this.three.position
-      this.controller.reset();      // clear the controller's accumulated fall speed
+      // Reappear a little above the spawn and drop in (setter zeroes body velocity + syncs
+      // this.three.position); reset() clears the controller's accumulated fall speed.
+      this.position = new THREE.Vector3(this.spawn.x, this.spawn.y + RESPAWN_RISE, this.spawn.z);
+      this.controller.reset();
     }
 
     // Ride the camera on the body: copy the body's (physics-driven) position and add the eye
