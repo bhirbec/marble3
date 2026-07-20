@@ -3,7 +3,7 @@
 export { GraphicEntity } from './graphic';
 export { PhysicEntity } from './physic';
 export { CharacterEntity } from './character';
-export { StaticMesh, buildTriangleMeshShape } from './static-mesh';
+export { StaticMesh } from './static-mesh';
 export { Cleanup } from './cleanup';
 export type { EntityShape, PhysicEntityOptions, PhysicsRegistrable } from './physic';
 export type { CharacterEntityOptions } from './character';
