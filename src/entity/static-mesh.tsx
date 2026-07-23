@@ -3,37 +3,92 @@ import * as bullet from 'bullet-ts';
 
 import { PhysicEntity } from './physic';
 
-/* Build a STATIC concave collision shape (btBvhTriangleMeshShape) from every triangle of a THREE
-   object hierarchy. This is how an ARBITRARY mesh — a downloaded glTF building, a sculpted terrain,
-   a whole city — becomes something the player can walk on / bump into, instead of approximating it
-   with primitive boxes. Each mesh's world matrix is baked into its vertices, so the collision matches
-   exactly what's rendered. The returned btTriangleMesh holds the vertex/index data the shape's BVH
-   points into, so it must OUTLIVE the shape — StaticMesh keeps it and frees it in dispose().
+/* A static entity whose collision IS an arbitrary mesh. The visual is that same THREE
+   object — or, when a separate `visual` is given, collision and rendering split: pass a
+   simplified collision proxy as `root` (e.g. the ingest pipeline's data/3d proxy.glb) and
+   the full textured model as `visual`. Both must carry the SAME transform (scale/offset)
+   so physics stays aligned with what's rendered. Place with `.position`; scale the
+   objects before constructing (the collision is baked). Ray-pickable like any body (so
+   it can be made Interactable).
 
-   Scale the `root` (root.scale.setScalar(...)) BEFORE calling this if you want the collision scaled —
-   it's baked from the world matrices. Concave trimesh shapes must be static (mass 0). */
-function buildTriangleMeshShape(root: THREE.Object3D): {
-  shape: bullet.btBvhTriangleMeshShape;
-  mesh: bullet.btTriangleMesh;
+   Instanced geometry is SHARED, not duplicated (P7): a glTF that places one obelisk mesh
+   4× stores its triangles + BVH once, referenced by 4 btCompoundShape children with rigid
+   per-child transforms. `triangles` counts what the world collides with (per instance);
+   `storedTriangles` counts what Bullet actually holds in memory. */
+export class StaticMesh extends PhysicEntity {
+  readonly triangles: number;
+  readonly storedTriangles: number;
+  private owned: { shapes: bullet.btCollisionShape[]; meshes: bullet.btTriangleMesh[] };
+
+  constructor(root: THREE.Object3D, visual?: THREE.Object3D) {
+    const built = buildCompoundMeshShape(root);
+    super({ mass: 0, shape: built.shape }); // static; no generated geometry — we supply the mesh as our visual
+    this.owned = built.owned;
+    this.triangles = built.triangles;
+    this.storedTriangles = built.storedTriangles;
+    this.three.add(visual ?? root);
+  }
+
+  dispose() {
+    if (this.disposed) return;
+    super.dispose();                                       // frees the body + the compound + Three resources
+    for (const s of this.owned.shapes) bullet.destroy(s);  // then the child shapes the compound referenced
+    for (const m of this.owned.meshes) bullet.destroy(m);  // then the mesh data their BVHs pointed into
+  }
+}
+
+/* Build a STATIC concave collision shape from every triangle of a THREE object hierarchy:
+   a btCompoundShape whose children are btBvhTriangleMeshShapes. This is how an ARBITRARY
+   mesh — a downloaded glTF building, a whole city — becomes something the player can walk
+   on / bump into, instead of approximating it with primitive boxes.
+
+   Sharing: nodes that reference the same BufferGeometry at the same scale share ONE baked
+   triangle mesh + BVH (the expensive parts); each placement is a compound child carrying
+   only a rigid transform. Scale can't ride on the child transform (Bullet child transforms
+   are rotation+translation only, and this Ammo build has no btScaledBvhTriangleMeshShape),
+   so it's baked into the shared vertices and made part of the sharing key — instances
+   differing only in position/rotation still collapse to one bake.
+
+   Fallback: a node whose world matrix doesn't decompose cleanly into T·R·S (shear from
+   rotated non-uniform-scale chains) is baked the old way — world-space triangles into a
+   dedicated identity-transform child — correct, just unshared.
+
+   The returned btTriangleMeshes hold the vertex/index data the BVHs point into, so they
+   must OUTLIVE the shapes — StaticMesh keeps them and frees them in dispose(). Concave
+   trimesh shapes must be static (mass 0). */
+function buildCompoundMeshShape(root: THREE.Object3D): {
+  shape: bullet.btCompoundShape;
+  owned: { shapes: bullet.btCollisionShape[]; meshes: bullet.btTriangleMesh[] };
   triangles: number;
+  storedTriangles: number;
 } {
   root.updateWorldMatrix(true, true);
-  const triMesh = new bullet.btTriangleMesh();
+  const compound = new bullet.btCompoundShape();
+  const owned = { shapes: [] as bullet.btCollisionShape[], meshes: [] as bullet.btTriangleMesh[] };
+  // (geometry, scale) → the shared bake
+  const shared = new Map<string, { shape: bullet.btBvhTriangleMeshShape; triangles: number }>();
+  let irregular: bullet.btTriangleMesh | null = null;
+
   // Three reused native vectors — addTriangle COPIES what it reads, so one set is safe for all tris.
   const na = new bullet.btVector3(0, 0, 0);
   const nb = new bullet.btVector3(0, 0, 0);
   const nc = new bullet.btVector3(0, 0, 0);
   const v = new THREE.Vector3();
+  const p = new THREE.Vector3();
+  const q = new THREE.Quaternion();
+  const s = new THREE.Vector3();
+  const recomposed = new THREE.Matrix4();
   let triangles = 0;
+  let storedTriangles = 0;
 
-  root.traverse((obj) => {
-    const m = obj as THREE.Mesh;
-    if (!m.isMesh || !m.geometry?.attributes?.position) return;
-    const pos = m.geometry.attributes.position;
-    const index = m.geometry.index;
-    const world = m.matrixWorld;
+  // Bake one geometry's triangles into `triMesh`, mapping each vertex through `mapVertex`.
+  const bake = (geometry: THREE.BufferGeometry, triMesh: bullet.btTriangleMesh, mapVertex: (vec: THREE.Vector3) => void): number => {
+    const pos = geometry.attributes.position;
+    const index = geometry.index;
+    let count = 0;
     const put = (native: bullet.btVector3, i: number) => {
-      v.fromBufferAttribute(pos, i).applyMatrix4(world);
+      v.fromBufferAttribute(pos, i);
+      mapVertex(v);
       native.setValue(v.x, v.y, v.z);
     };
     const addTri = (i0: number, i1: number, i2: number) => {
@@ -41,44 +96,82 @@ function buildTriangleMeshShape(root: THREE.Object3D): {
       put(nb, i1);
       put(nc, i2);
       triMesh.addTriangle(na, nb, nc);
-      triangles++;
+      count++;
     };
     if (index) {
       for (let i = 0; i < index.count; i += 3) addTri(index.getX(i), index.getX(i + 1), index.getX(i + 2));
     } else {
       for (let i = 0; i < pos.count; i += 3) addTri(i, i + 1, i + 2);
     }
+    return count;
+  };
+
+  root.traverse((obj) => {
+    const m = obj as THREE.Mesh;
+    if (!m.isMesh || !m.geometry?.attributes?.position) return;
+
+    m.matrixWorld.decompose(p, q, s);
+    recomposed.compose(p, q, s);
+    if (!matricesClose(recomposed, m.matrixWorld)) {
+      // Sheared transform — bake world-space into the shared irregular child (unshared but correct).
+      if (!irregular) irregular = new bullet.btTriangleMesh();
+      const world = m.matrixWorld;
+      const n = bake(m.geometry, irregular, (vec) => vec.applyMatrix4(world));
+      triangles += n;
+      storedTriangles += n;
+      return;
+    }
+
+    const key = `${m.geometry.uuid}|${s.x.toFixed(6)},${s.y.toFixed(6)},${s.z.toFixed(6)}`;
+    let entry = shared.get(key);
+    if (!entry) {
+      const triMesh = new bullet.btTriangleMesh();
+      const scale = s.clone();
+      const n = bake(m.geometry, triMesh, (vec) => vec.multiply(scale));
+      // useQuantizedAabbCompression + buildBvh: a compressed BVH is fast to raycast/query for a big static mesh.
+      const shape = new bullet.btBvhTriangleMeshShape(triMesh, true, true);
+      owned.meshes.push(triMesh);
+      owned.shapes.push(shape);
+      storedTriangles += n;
+      entry = { shape, triangles: n };
+      shared.set(key, entry);
+    }
+
+    // Rigid per-instance placement; Bullet copies the transform, so free the natives after.
+    const origin = new bullet.btVector3(p.x, p.y, p.z);
+    const rotation = new bullet.btQuaternion(q.x, q.y, q.z, q.w);
+    const transform = new bullet.btTransform(rotation, origin);
+    compound.addChildShape(transform, entry.shape);
+    bullet.destroy(transform);
+    bullet.destroy(rotation);
+    bullet.destroy(origin);
+    triangles += entry.triangles;
   });
+
+  if (irregular) {
+    const shape = new bullet.btBvhTriangleMeshShape(irregular, true, true);
+    owned.meshes.push(irregular);
+    owned.shapes.push(shape);
+    const identity = new bullet.btTransform();
+    identity.setIdentity();
+    compound.addChildShape(identity, shape);
+    bullet.destroy(identity);
+  }
 
   bullet.destroy(na);
   bullet.destroy(nb);
   bullet.destroy(nc);
-  // useQuantizedAabbCompression + buildBvh: a compressed BVH is fast to raycast/query for a big static mesh.
-  const shape = new bullet.btBvhTriangleMeshShape(triMesh, true, true);
-  return { shape, mesh: triMesh, triangles };
+  return { shape: compound, owned, triangles, storedTriangles };
 }
 
-/* A static entity whose collision IS an arbitrary mesh (via buildTriangleMeshShape). The visual is
-   that same THREE object — or, when a separate `visual` is given, collision and rendering split: pass
-   a simplified collision proxy as `root` (e.g. the ingest pipeline's data/3d proxy.glb) and the full
-   textured model as `visual`. Both must carry the SAME transform (scale/offset) so physics stays
-   aligned with what's rendered. Place with `.position`; scale the objects before constructing (the
-   collision is baked). Ray-pickable like any body (so it can be made Interactable). */
-export class StaticMesh extends PhysicEntity {
-  readonly triangles: number;
-  private triMesh: bullet.btTriangleMesh;
-
-  constructor(root: THREE.Object3D, visual?: THREE.Object3D) {
-    const { shape, mesh, triangles } = buildTriangleMeshShape(root);
-    super({ mass: 0, shape }); // static; no generated geometry — we supply the mesh as our visual
-    this.triMesh = mesh;
-    this.triangles = triangles;
-    this.three.add(visual ?? root);
+// TRS-decomposition fidelity check: tolerant enough for float noise, strict enough to
+// catch real shear.
+function matricesClose(a: THREE.Matrix4, b: THREE.Matrix4): boolean {
+  let maxAbs = 0;
+  for (let i = 0; i < 16; i++) maxAbs = Math.max(maxAbs, Math.abs(b.elements[i]));
+  const tolerance = 1e-4 * (1 + maxAbs);
+  for (let i = 0; i < 16; i++) {
+    if (Math.abs(a.elements[i] - b.elements[i]) > tolerance) return false;
   }
-
-  dispose() {
-    if (this.disposed) return;
-    super.dispose();              // frees the body + the BVH shape + Three resources
-    bullet.destroy(this.triMesh); // then the mesh data the shape's BVH referenced
-  }
+  return true;
 }
