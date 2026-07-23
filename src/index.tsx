@@ -5,6 +5,7 @@ import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 
 import * as bullet from 'bullet-ts';
 import { CreatePhysics } from './physics';
+import { mountLoadingScreen } from './loading';
 import { Player } from './player';
 
 import { PhysicEntity, GraphicEntity, CharacterEntity, PhysicsRegistrable, EntityShape } from './entity';
@@ -156,12 +157,18 @@ export class FPS extends BaseGame {
 
   // Frees the world + its native sub-objects; called from dispose().
   private disposePhysics: () => void;
+  // The loading screen (it gates world entry on asset readiness — unrelated to WorldGate
+  // portals): hooked to the loading manager HERE, in the constructor — before any
+  // world code can request an asset (see engine/loading.ts on why timing matters). Its
+  // overlay element is attached to the container in start().
+  private loadingScreen: { overlay: HTMLElement; dismiss: () => void };
 
   constructor() {
     super();
     const physics = CreatePhysics();
     this.world = physics.world;
     this.disposePhysics = physics.dispose;
+    this.loadingScreen = mountLoadingScreen(this);
   }
 
   /* Add an entity to the world. */
@@ -185,6 +192,7 @@ export class FPS extends BaseGame {
   // update() can't touch a freed body; the world is freed last (after its bodies are gone).
   dispose() {
     if (this.disposed) return;
+    this.loadingScreen.dismiss();
     super.dispose();
     for (const id of Object.keys(this.entities)) this.remove(this.entities[id]);
     this.disposePhysics();
@@ -254,7 +262,12 @@ export class FPS extends BaseGame {
     };
     window.addEventListener('resize', this.onWindowResize);
 
-    return this.createContainer();
+    // Cover the world with the loading screen (armed in the constructor) until its assets
+    // have streamed in — the world stays paused (but rendering) underneath, so the
+    // reveal is a complete scene instead of a black skybox with popping models.
+    const el = this.createContainer();
+    el.appendChild(this.loadingScreen.overlay);
+    return el;
   }
 
   /* Update every entity (meshes synced from physics, controllers ticked, terrain
