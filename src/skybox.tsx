@@ -2,24 +2,19 @@ import * as THREE from 'three';
 
 /* Skybox rendering. The engine is agnostic of WHICH skyboxes exist — callers pass the
    directory holding the six cube faces (see games/skyboxes.ts for the catalog). The only
-   contract the engine owns is the face naming/order convention:
+   contract the engine owns is the face naming/order/format convention: six .webp faces
 
-     <dir>/left.<ext>  right  up  down  front  back
+     <dir>/left.webp  right  up  down  front  back
 
-   `ext` defaults to jpg; a skybox whose faces compress better in another format (e.g.
-   noise-like starfields, which jpeg handles worse than png) overrides it in its spec. */
-export interface SkyboxSpec {
-  dir: string;
-  ext?: string;
-}
-
-export const createSkybox = (spec: SkyboxSpec, size: number = 2000, opacity: number = 1) => {
-  const ext = spec.ext ?? 'jpg';
+   published by backend/node's upload-skybox (WebP is uniform across every theme — it
+   handles both photographic skies and noise-like starfields well — so there's no
+   per-skybox format to specify). */
+export const createSkybox = (dir: string, size: number = 2000, opacity: number = 1) => {
   // Face order matters to CubeTextureLoader — this matches the order the engine has
   // always used.
   const faces = ['left', 'right', 'up', 'down', 'front', 'back'];
   const textures = new THREE.CubeTextureLoader().load(
-    faces.map((face) => `${spec.dir}/${face}.${ext}`),
+    faces.map((face) => `${dir}/${face}.webp`),
   );
 
   const geo = new THREE.BoxGeometry(size, size, size);
