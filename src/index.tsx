@@ -205,6 +205,14 @@ export class FPS extends BaseGame {
     // after pressing Esc) and quietly fight the controls.
     this.orbit.enabled = false;
 
+    // The camera must be IN the scene graph or its children never render (three only
+    // traverses from the scene root) — that's what draws camera-attached props like the
+    // quickfps gun viewmodel + muzzle flash. As a direct child of the root it has an
+    // identity parent transform, so PointerLockControls' sole ownership of the world
+    // orientation is preserved (the double-yaw bug that led 0cfec7e to unparent it from
+    // the body can't recur here).
+    this.scene.add(player.camera);
+
     // Terrain is just an entity now: games add it via fps.add() before start().
     // Tick once before the first frame so anything that materializes geometry
     // on update (e.g. streaming terrain building ground under the player) is in
