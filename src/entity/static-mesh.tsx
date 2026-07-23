@@ -58,20 +58,22 @@ function buildTriangleMeshShape(root: THREE.Object3D): {
   return { shape, mesh: triMesh, triangles };
 }
 
-/* A static entity whose collision IS an arbitrary mesh (via buildTriangleMeshShape) and whose visual
-   is that same THREE object. Drop in a loaded glTF scene and the player can walk on it. Place it with
-   `.position`; scale the object before constructing (the collision is baked). Ray-pickable like any
-   body (so it can be made Interactable). */
+/* A static entity whose collision IS an arbitrary mesh (via buildTriangleMeshShape). The visual is
+   that same THREE object — or, when a separate `visual` is given, collision and rendering split: pass
+   a simplified collision proxy as `root` (e.g. the ingest pipeline's data/3d proxy.glb) and the full
+   textured model as `visual`. Both must carry the SAME transform (scale/offset) so physics stays
+   aligned with what's rendered. Place with `.position`; scale the objects before constructing (the
+   collision is baked). Ray-pickable like any body (so it can be made Interactable). */
 export class StaticMesh extends PhysicEntity {
   readonly triangles: number;
   private triMesh: bullet.btTriangleMesh;
 
-  constructor(root: THREE.Object3D) {
+  constructor(root: THREE.Object3D, visual?: THREE.Object3D) {
     const { shape, mesh, triangles } = buildTriangleMeshShape(root);
     super({ mass: 0, shape }); // static; no generated geometry — we supply the mesh as our visual
     this.triMesh = mesh;
     this.triangles = triangles;
-    this.three.add(root);
+    this.three.add(visual ?? root);
   }
 
   dispose() {
