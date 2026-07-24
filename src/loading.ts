@@ -23,6 +23,12 @@ import { applyStyles } from './style';
    The manager's callbacks are global singletons: the previous handlers are saved on mount
    and restored on dismissal/dispose, so screens never stack across world navigations.
 
+   COUNTERS ARE CUMULATIVE: THREE.DefaultLoadingManager's itemsLoaded/itemsTotal only ever
+   grow over the app's lifetime — they're never reset (there's no API to). So the raw numbers
+   would read 31/31, then 41/41, then 51/51… as you move between worlds. We therefore capture
+   a baseline (the drained count carried over from the previous world) on this screen's first
+   callback and show progress RELATIVE to it, so every world's bar counts from 0.
+
    TIMING MATTERS: the manager only announces the idle→busy transition (onStart) — an
    in-flight transfer emits nothing until an item finishes. So the screen must hook the
    manager BEFORE the world requests its first asset: it's created in the FPS
@@ -108,6 +114,16 @@ export function mountLoadingScreen(
   let disposed = false;
   let settleTimer: ReturnType<typeof setTimeout> | undefined;
 
+  // The manager's cumulative count when THIS screen started (captured on the first callback):
+  // the previous world drained to loaded === total === base, so subtracting base yields this
+  // world's own 0-based progress. See "COUNTERS ARE CUMULATIVE" above.
+  let base = -1;
+  const relative = (loaded: number, total: number): { loaded: number; total: number } => {
+    if (base < 0) base = loaded; // first signal — the count carried over from the previous world
+    const l = Math.max(0, loaded - base);
+    return { loaded: l, total: Math.max(l, total - base) };
+  };
+
   const dismiss = () => {
     if (disposed) return;
     disposed = true;
@@ -128,11 +144,13 @@ export function mountLoadingScreen(
 
   manager.onStart = (url, loaded, total) => {
     clearTimeout(settleTimer); // new traffic — stay covered
+    relative(loaded, total); // seed the baseline from the first item's start
     previous.onStart?.(url, loaded, total);
   };
   manager.onProgress = (url, loaded, total) => {
-    barFill.style.width = `${Math.round((loaded / Math.max(total, 1)) * 100)}%`;
-    label.textContent = `Loading… ${loaded}/${total}`;
+    const r = relative(loaded, total);
+    barFill.style.width = `${Math.round((r.loaded / Math.max(r.total, 1)) * 100)}%`;
+    label.textContent = `Loading… ${r.loaded}/${r.total}`;
     previous.onProgress?.(url, loaded, total);
   };
   manager.onLoad = () => {
