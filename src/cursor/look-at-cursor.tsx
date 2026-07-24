@@ -20,7 +20,7 @@ const isInteractable = (e: any): e is Interactable => typeof e?.interactRange ==
 /* The engine "look-at cursor": a DOM crosshair + click-to-interact. Added to the FPS
    world as a GraphicEntity, so its update() ticks every frame via the engine's entity
    loop (no special engine support needed). This is the canonical interaction cursor for
-   interactive levels (e.g. /home); the sprite cursors in engine/cursor.tsx remain for
+   interactive levels (e.g. /proto); the sprite cursors in engine/cursor.tsx remain for
    shooter-style reticles (e.g. /quickfps).
 
    Each frame it casts a physics ray through the crosshair (the same Ammo raycast the

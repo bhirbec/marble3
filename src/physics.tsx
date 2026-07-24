@@ -94,7 +94,7 @@ export const computeClosestCollision = (world: bullet.btDiscreteDynamicsWorld, s
 }
 
 // Cast a ray from the camera through screen-centre and return the closest world
-// collision plus the ray's far end. Shared by the engine cursors and /home's
+// collision plus the ray's far end. Shared by the engine cursors and /proto's
 // look-at cursor so there is a single raycasting path.
 export const raycastFromCamera = (
   camera: THREE.Camera,
