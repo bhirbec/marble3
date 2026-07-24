@@ -18,7 +18,7 @@ const isPhysicsRegistrable = (e: any): e is PhysicsRegistrable =>
 
 // Maps a game's container element back to its BaseGame so callers (e.g. the React
 // <Game> wrapper) can stop it on unmount. The element is also tagged data-game-root so
-// disposeGame() can find a container nested inside a wrapper (e.g. /home).
+// disposeGame() can find a container nested inside a wrapper (e.g. /proto).
 const gameByElement = new WeakMap<HTMLElement, BaseGame>();
 
 // Stop + tear down any game whose container is `root` or nested under it.

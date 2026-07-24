@@ -129,7 +129,7 @@ export class Player extends CharacterEntity {
 
    The isLocked/lock names are pointer-lock-flavoured for now; a neutral rename is a possible follow-up. */
 export interface PlayerInput {
-  // Input isn't suspended (e.g. by a focused dialog). Read by the look-at cursor + the /home __home hook.
+  // Input isn't suspended (e.g. by a focused dialog). Read by the look-at cursor + the /proto __home hook.
   enabled: boolean;
   // "Captured" → the player should move this frame (desktop: pointer is locked; mobile: enabled).
   isLocked(): boolean;
