@@ -13,8 +13,8 @@ import { PhysicEntity, GraphicEntity, CharacterEntity, PhysicsRegistrable, Entit
 // PhysicEntity and CharacterEntity implement PhysicsRegistrable to wire themselves
 // into / out of a world. GraphicEntity-only entities (cursors, sky…) don't, so we
 // duck-type rather than register them.
-const isPhysicsRegistrable = (e: any): e is PhysicsRegistrable =>
-  typeof e?.registerPhysics === 'function';
+const isPhysicsRegistrable = (e: unknown): e is PhysicsRegistrable =>
+  typeof (e as PhysicsRegistrable | undefined)?.registerPhysics === 'function';
 
 // Maps a game's container element back to its BaseGame so callers (e.g. the React
 // <Game> wrapper) can stop it on unmount. The element is also tagged data-game-root so
@@ -105,7 +105,7 @@ export class BaseGame {
     this.orbit.dispose();
     this.renderer.dispose();
   }
-};
+}
 
 export class Game extends BaseGame {
   start(x: number, y: number , z: number) : HTMLElement {
@@ -132,7 +132,7 @@ export class Game extends BaseGame {
 
     return this.createContainer();
   }
-};
+}
 
 export class FPS extends BaseGame {
   world: bullet.btDiscreteDynamicsWorld;
@@ -230,8 +230,8 @@ export class FPS extends BaseGame {
     // Render the scene
     let previousTime = performance.now();
     this.renderer.setAnimationLoop(() => {
-      let currentTime = performance.now();
-      let delta = (currentTime - previousTime) / 1000;
+      const currentTime = performance.now();
+      const delta = (currentTime - previousTime) / 1000;
 
       if (!this.paused) {
         this.world.stepSimulation(Math.min(delta, this.maxStepDelta), this.maxSubSteps, this.timeStep);
@@ -273,7 +273,7 @@ export class FPS extends BaseGame {
   /* Update every entity (meshes synced from physics, controllers ticked, terrain
      streamed…). Must be called every frame. */
   update(delta: number = 0) {
-    for (let entityId in this.entities) {
+    for (const entityId in this.entities) {
       this.entities[entityId].update?.(delta, this);
     }
   }

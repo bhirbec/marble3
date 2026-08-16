@@ -15,7 +15,8 @@ export interface Interactable {
   onCursorLeave?(): void;
   onCursorSelect?(player: Player): void;
 }
-const isInteractable = (e: any): e is Interactable => typeof e?.interactRange === 'number';
+const isInteractable = (e: unknown): e is Interactable =>
+  typeof (e as Interactable | undefined)?.interactRange === 'number';
 
 /* The engine "look-at cursor": a DOM crosshair + click-to-interact. Added to the FPS
    world as a GraphicEntity, so its update() ticks every frame via the engine's entity

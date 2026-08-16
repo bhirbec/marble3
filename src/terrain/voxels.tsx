@@ -18,8 +18,10 @@ const halfBlockSize = blockSize * 0.5;
 // `x instanceof CharacterEntity` false for already-constructed entities (and the player
 // silently stops being streamed → falls through the terrain). Same reason
 // isPhysicsRegistrable (engine/index.tsx) is duck-typed.
-const isMovingBody = (e: any): e is PhysicEntity | CharacterEntity =>
-  !!e?.body && (e.mass > 0 || !!e.controller);
+const isMovingBody = (e: unknown): e is PhysicEntity | CharacterEntity => {
+  const c = e as Partial<PhysicEntity & CharacterEntity> | undefined;
+  return !!c?.body && ((c.mass ?? 0) > 0 || !!c.controller);
+};
 
 interface MaterialMap {
   types: { [key: string]: THREE.Material | THREE.Material[]; };
@@ -27,7 +29,7 @@ interface MaterialMap {
   // impl reads them. (Impls that ignore them, e.g. asteroid's constant, still satisfy this
   // since a method with fewer params is assignable to one declaring more.)
   getTypeAt(x: number, y: number, z: number, terrain: BaseVoxelTerrain): string;
-};
+}
 
 type NoiseParams = {
   seed: number;
@@ -121,7 +123,7 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
     const merged = new Array(this.width).fill(null).map(() => new Array(this.width).fill(false));
 
     const findLargestRectangle = (x: number, z: number): { widthX: number, lengthZ: number } => {
-      let height = this.heightMap[x][z];
+      const height = this.heightMap[x][z];
       let widthX = 1;
       let lengthZ = 1;
 
@@ -232,7 +234,7 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       meshes[id] = mesh;
-    };
+    }
 
     const matrix = new THREE.Matrix4();
     for (let x = 0; x < this.width; x++) {
@@ -298,7 +300,7 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
       this.three.add(mesh);
     }
   }
-};
+}
 
 /* Streaming terrain: an entity (added via fps.add) that materializes collision
    geometry around every moving body each frame and frees it as they move away —
@@ -391,7 +393,7 @@ export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable
     this.renderMode = mode;
     this.generate();
   }
-};
+}
 
 class RNG {
   m_w: number = 123456789;
@@ -410,4 +412,4 @@ class RNG {
     result /= 4294937296;
     return result;
   }
-};
+}

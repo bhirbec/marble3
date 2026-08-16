@@ -20,7 +20,7 @@ export class Box extends PhysicEntity {
       geometry: new THREE.BoxGeometry(width, height, depth),
     });
   }
-};
+}
 
 export interface SphereOptions extends Omit<PhysicEntityOptions, 'shape' | 'geometry'> {
   radius?: number; // default 1
@@ -34,7 +34,7 @@ export class Sphere extends PhysicEntity {
       geometry: new THREE.SphereGeometry(radius),
     });
   }
-};
+}
 
 export interface IcosahedronOptions extends Omit<PhysicEntityOptions, 'shape' | 'geometry'> {
   radius?: number; // default 1
@@ -46,7 +46,7 @@ export class Icosahedron extends PhysicEntity {
     const geometry = new THREE.IcosahedronGeometry(radius, detail);
     super({ ...rest, shape: convexHullShape(geometry), geometry });
   }
-};
+}
 
 export interface TorusOptions extends Omit<PhysicEntityOptions, 'shape' | 'geometry'> {
   radius?: number;          // ring radius (default 1)
@@ -62,7 +62,7 @@ export class Torus extends PhysicEntity {
     const geometry = new THREE.TorusGeometry(radius, tube, radialSegments, tubularSegments);
     super({ ...rest, shape: convexHullShape(geometry), geometry });
   }
-};
+}
 
 // Build a convex hull collision shape from a geometry's vertices. Exact for convex
 // geometries (e.g. an icosahedron); for a concave one (e.g. a torus) it's the solid

@@ -78,4 +78,4 @@ export class CharacterEntity extends PhysicEntity {
     this.controller.dispose(); // frees the controller's native scratch vector
     super.dispose();           // frees the body/motionState/shape + Three
   }
-};
+}

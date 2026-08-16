@@ -120,7 +120,7 @@ export class Player extends CharacterEntity {
     this.inputController.dispose(); // remove key/pointer-lock listeners
     super.dispose();               // CharacterEntity → free body/controller + Three
   }
-};
+}
 
 /* The player's input source, read each frame by Player.update(). Two implementations sit behind this
    one interface (strategy pattern, like Interactable/PhysicsRegistrable): DesktopController (keyboard +

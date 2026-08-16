@@ -41,4 +41,4 @@ export class GraphicEntity {
   // `engine` (engine.world / engine.entities) instead of reaching for a global.
   update(_delta: number = 0, _engine?: FPS): void {
   }
-};
+}

@@ -18,4 +18,4 @@ export class Grid extends PhysicEntity {
     const colorGrid = 0x00ff66; // green grid lines
     this.three.add(new THREE.GridHelper(width, width, colorCenterLine, colorGrid));
   }
-};
+}

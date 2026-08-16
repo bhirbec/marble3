@@ -68,4 +68,4 @@ export class Crosshair extends GraphicEntity {
     this.el.remove();
     super.dispose();
   }
-};
+}

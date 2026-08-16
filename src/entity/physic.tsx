@@ -150,4 +150,4 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
       this.three.quaternion.set(quat.x(), quat.y(), quat.z(), quat.w());
     }
   }
-};
+}

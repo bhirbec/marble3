@@ -29,4 +29,4 @@ export class LaserPointer extends GraphicEntity {
     this.line.geometry.setFromPoints([localStart, localEnd]);
     return null;
   }
-};
+}

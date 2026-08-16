@@ -5,7 +5,7 @@ import { applyStyles } from './style';
 /* The player's item inventory. A tiny id → count map that emits a 'change' event so a HUD
    (or anything else) can re-render. Lives on the Player (the interact/collision pickup paths
    already carry the player). */
-export class Inventory extends THREE.EventDispatcher<{ change: {} }> {
+export class Inventory extends THREE.EventDispatcher<{ change: object }> {
   private items = new Map<string, number>();
 
   add(id: string, n = 1) {

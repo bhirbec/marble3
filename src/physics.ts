@@ -20,7 +20,7 @@ export const CreatePhysics = (): Physics => {
   const solver = new bullet.btSequentialImpulseConstraintSolver();
   const world = new bullet.btDiscreteDynamicsWorld(
     dispatcher,
-    overlappingPairCache as any as bullet.btBroadphaseInterface,
+    overlappingPairCache as unknown as bullet.btBroadphaseInterface,
     solver,
     collisionConfiguration
   );
