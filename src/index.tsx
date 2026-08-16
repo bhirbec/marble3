@@ -44,6 +44,12 @@ export class BaseGame {
   // renderer.render(scene, camera). Lets a game route its frame through a post-processing
   // EffectComposer (e.g. bloom) without changing the default path for every other world.
   renderFrame?: (scene: THREE.Scene, camera: THREE.Camera) => void;
+  // Optional fixed view camera: when set, the frame AND the in-world CSS2D labels are drawn
+  // through it instead of the player's. For a world watched from outside rather than played from
+  // inside (a display scene), where the player only exists to hold the loop up. Both must use the
+  // same camera or the labels are projected from somewhere the viewer is not — a bubble in front
+  // of the bot on screen is then "behind the camera" to the label renderer, which drops it.
+  viewCamera?: THREE.Camera;
   // Optional extra resize hook, called after the engine resizes the renderer/labels/cameras —
   // e.g. to resize a post-processing composer. A plain field, so there's nothing extra to remove.
   onResizeHook?: (width: number, height: number) => void;
@@ -243,9 +249,10 @@ export class FPS extends BaseGame {
       // Always render the first-person camera. Pressing Esc releases pointer
       // lock (mouse-look pauses until the next move/click) but no longer swaps
       // to the elevated overview camera.
-      if (this.renderFrame) this.renderFrame(this.scene, player.camera);
-      else this.renderer.render(this.scene, player.camera);
-      this.labelRenderer.render(this.scene, player.camera); // draw in-world bubbles/labels
+      const view = this.viewCamera ?? player.camera;
+      if (this.renderFrame) this.renderFrame(this.scene, view);
+      else this.renderer.render(this.scene, view);
+      this.labelRenderer.render(this.scene, view); // draw in-world bubbles/labels
 
       previousTime = currentTime;
     });
