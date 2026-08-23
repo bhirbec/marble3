@@ -55,6 +55,9 @@ export class BaseGame {
   // Optional extra resize hook, called after the engine resizes the renderer/labels/cameras —
   // e.g. to resize a post-processing composer. A plain field, so there's nothing extra to remove.
   onResizeHook?: (width: number, height: number) => void;
+  // Optional per-frame hook for Game-style scenes that need animation without reinstalling the
+  // whole render loop locally.
+  onFrame?: (delta: number) => void;
 
   constructor() {
     // Set the renderer and background color
@@ -119,6 +122,8 @@ export class BaseGame {
 
 export class Game extends BaseGame {
   start(x: number, y: number , z: number) : HTMLElement {
+    let previousTime = performance.now();
+
     // Position the camera
     this.camera.position.set(x - 25, y, z)
 
@@ -128,8 +133,12 @@ export class Game extends BaseGame {
 
     // Render the scene
     this.renderer.setAnimationLoop(() => {
+      const currentTime = performance.now();
+      const delta = (currentTime - previousTime) / 1000;
+      this.onFrame?.(delta);
       this.stats.update();
       this.renderer.render(this.scene, this.camera);
+      previousTime = currentTime;
     });
 
     // Handle window resize events

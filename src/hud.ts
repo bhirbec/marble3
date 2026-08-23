@@ -1,13 +1,27 @@
 import { applyStyles } from './style';
 
-export const HUD_SLOTS = ['top', 'top-left', 'bottom', 'center'] as const;
+/* Screen chrome for a world: score lines, bars, a banner, buttons, a dialog.
+ *
+ * Slots are a closed set of positions, not free-form CSS — a game says where a thing belongs, not
+ * how to lay it out. `above-center` and `below-center` hug a centred playfield from outside; the
+ * distance is one CSS variable (`--hud-gap`) the game sets from the size of its own board, because
+ * only the game knows how big that is. */
+export const HUD_SLOTS = ['top', 'top-left', 'above-center', 'below-center', 'bottom', 'center'] as const;
 export type HudSlot = typeof HUD_SLOTS[number];
+
+const FLASH_ANIMATION = 'maomi-hud-flash';
 
 type HudBar = {
   value: number;
   max: number;
   color: string;
   slot?: HudSlot;
+};
+
+type HudDialog = {
+  title: string;
+  lines: string[];
+  onClose: () => void;
 };
 
 type HudItem = {
@@ -27,15 +41,30 @@ export function createHud() {
     pointerEvents: 'none',
   });
 
+  // The blink for `hint`. A keyframe needs a stylesheet — inline styles cannot express one — so the
+  // HUD carries its own, scoped by an unlikely animation name and removed with the root.
+  const style = document.createElement('style');
+  style.textContent = `@keyframes ${FLASH_ANIMATION}{0%,46%{opacity:1}54%,100%{opacity:.18}}`;
+  root.appendChild(style);
+
   const slots = {
     top: slot({ top: '20px', left: '20px', right: '20px', alignItems: 'center' }),
     'top-left': slot({ top: '20px', left: '20px', alignItems: 'flex-start' }),
+    'above-center': slot({ left: '0', right: '0', bottom: 'calc(50% + var(--hud-gap, 24vh))', alignItems: 'center' }),
+    'below-center': slot({ left: '0', right: '0', top: 'calc(50% + var(--hud-gap, 24vh))', alignItems: 'center' }),
     bottom: slot({ bottom: '20px', left: '20px', right: '20px', alignItems: 'center' }),
     center: slot({ inset: '0', alignItems: 'center', justifyContent: 'center' }),
   } satisfies Record<HudSlot, HTMLElement>;
   Object.values(slots).forEach((el) => root.appendChild(el));
 
+  // A row rather than a column, for slots that hold side-by-side controls.
+  applyStyles(slots['below-center'], { flexDirection: 'row', justifyContent: 'center' });
+  applyStyles(slots['above-center'], { flexDirection: 'row', justifyContent: 'center', gap: '18px' });
+
   const items = new Map<string, HudItem>();
+  // Click handlers live here rather than in the closure `upsert` builds, so re-declaring a button
+  // with a new handler rebinds it instead of firing the one it was first created with.
+  const handlers = new Map<string, () => void>();
   const upsert = (id: string, slotName: HudSlot, build: () => HudItem): HudItem => {
     const item = items.get(id);
     if (item && item.slot === slotName) return item;
@@ -46,6 +75,12 @@ export function createHud() {
     return next;
   };
 
+  const remove = (id: string) => {
+    items.get(id)?.el.remove();
+    items.delete(id);
+    handlers.delete(id);
+  };
+
   return {
     root,
     text(id: string, text: string, slotName: HudSlot = 'top-left') {
@@ -54,6 +89,24 @@ export function createHud() {
         applyStyles(el, {
           color: '#ffffff',
           whiteSpace: 'pre-line',
+        });
+        return { slot: slotName, el };
+      });
+      item.el.textContent = text;
+    },
+    /* An arcade attract-prompt: the same line, blinking, so it reads as an invitation to start
+       rather than as a caption nobody looks at. */
+    hint(text: string, slotName: HudSlot = 'bottom') {
+      if (!text) return remove('__hint__');
+      const item = upsert('__hint__', slotName, () => {
+        const el = document.createElement('div');
+        applyStyles(el, {
+          color: '#ffffff',
+          font: '700 15px/1 system-ui, sans-serif',
+          letterSpacing: '0.14em',
+          textTransform: 'uppercase',
+          textShadow: '0 2px 10px rgba(0,0,0,0.55)',
+          animation: `${FLASH_ANIMATION} 1.25s ease-in-out infinite`,
         });
         return { slot: slotName, el };
       });
@@ -82,20 +135,42 @@ export function createHud() {
       item.fill!.style.background = color;
       item.fill!.style.width = `${Math.max(0, Math.min(1, max > 0 ? value / max : 0)) * 100}%`;
     },
+    /* The one interactive element. The HUD root and its slots are pointer-transparent so the world
+       underneath stays clickable, so a button has to opt back in for itself. */
+    button(id: string, label: string, onClick: () => void, slotName: HudSlot = 'top-left') {
+      const item = upsert(id, slotName, () => {
+        const el = document.createElement('button');
+        applyStyles(el, {
+          pointerEvents: 'auto',
+          padding: '8px 16px',
+          borderRadius: '999px',
+          border: '1px solid rgba(255,255,255,0.22)',
+          background: 'rgba(18,18,26,0.85)',
+          color: '#ffffff',
+          font: '600 13px/1 system-ui, sans-serif',
+          cursor: 'pointer',
+        });
+        el.addEventListener('click', () => handlers.get(id)?.());
+        return { slot: slotName, el };
+      });
+      handlers.set(id, onClick);
+      item.el.textContent = label;
+    },
     banner(text: string) {
-      if (!text) {
-        items.get('__banner__')?.el.remove();
-        items.delete('__banner__');
-        return;
-      }
+      if (!text) return remove('__banner__');
       const item = upsert('__banner__', 'center', () => {
         const el = document.createElement('div');
         applyStyles(el, {
-          padding: '12px 18px',
+          // pre-line because callers write multi-line banners ("Game over\n…") and without it the
+          // newline collapsed into a space; a max width so a long one is a card, not a full-bleed
+          // stripe across the world.
+          maxWidth: 'min(520px, 78vw)',
+          whiteSpace: 'pre-line',
+          padding: '14px 20px',
           borderRadius: '14px',
           background: 'rgba(18,18,26,0.88)',
           color: '#ffffff',
-          font: '600 20px/1.2 system-ui, sans-serif',
+          font: '600 18px/1.45 system-ui, sans-serif',
           textAlign: 'center',
           boxShadow: '0 10px 30px rgba(0, 0, 0, 0.28)',
         });
@@ -103,8 +178,79 @@ export function createHud() {
       });
       item.el.textContent = text;
     },
+    /* A card over a dimmed world: a title, a few lines, and one way out. Unlike `banner` it takes
+       the pointer, so the click that dismisses it never reaches the world behind. Pass no dialog to
+       close it. */
+    dialog(content: HudDialog | null) {
+      if (!content) return remove('__dialog__');
+      remove('__dialog__');
+
+      const backdrop = document.createElement('div');
+      applyStyles(backdrop, {
+        position: 'absolute',
+        inset: '0',
+        pointerEvents: 'auto',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '24px',
+        background: 'rgba(6,8,16,0.62)',
+        backdropFilter: 'blur(2px)',
+      });
+
+      const card = document.createElement('div');
+      applyStyles(card, {
+        maxWidth: 'min(460px, 100%)',
+        maxHeight: '100%',
+        overflowY: 'auto',
+        padding: '22px 24px',
+        borderRadius: '18px',
+        border: '1px solid rgba(255,255,255,0.16)',
+        background: 'rgba(16,18,30,0.97)',
+        color: '#e8e8f2',
+        boxShadow: '0 24px 60px rgba(0,0,0,0.5)',
+      });
+
+      const heading = document.createElement('h2');
+      applyStyles(heading, { margin: '0 0 12px', font: '700 20px/1.2 system-ui, sans-serif', color: '#ffffff' });
+      heading.textContent = content.title;
+      card.appendChild(heading);
+
+      content.lines.forEach((line) => {
+        const p = document.createElement('p');
+        applyStyles(p, { margin: '0 0 10px', font: '400 15px/1.55 system-ui, sans-serif' });
+        p.textContent = line;
+        card.appendChild(p);
+      });
+
+      const close = document.createElement('button');
+      applyStyles(close, {
+        marginTop: '8px',
+        padding: '9px 18px',
+        borderRadius: '999px',
+        border: 'none',
+        background: '#ffd24a',
+        color: '#1a1a24',
+        font: '700 14px/1 system-ui, sans-serif',
+        cursor: 'pointer',
+      });
+      close.textContent = 'Got it';
+      close.addEventListener('click', () => handlers.get('__dialog__')?.());
+      card.appendChild(close);
+
+      // Clicking the dimmed area closes too, but a click inside the card must not.
+      card.addEventListener('click', (event) => event.stopPropagation());
+      backdrop.addEventListener('click', () => handlers.get('__dialog__')?.());
+      backdrop.appendChild(card);
+
+      handlers.set('__dialog__', content.onClose);
+      slots.center.appendChild(backdrop);
+      items.set('__dialog__', { slot: 'center', el: backdrop });
+      close.focus();
+    },
     dispose() {
       items.clear();
+      handlers.clear();
       root.remove();
     },
   };
