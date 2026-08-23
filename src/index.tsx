@@ -5,6 +5,7 @@ import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 
 import * as bullet from 'bullet-ts';
 import { CreatePhysics } from './physics';
+import { createHud, type Hud } from './hud';
 import { mountLoadingScreen } from './loading';
 import { Player } from './player';
 
@@ -35,6 +36,7 @@ export class BaseGame {
   labelRenderer: CSS2DRenderer;
   stats: Stats;
   camera: THREE.PerspectiveCamera;
+  hud: Hud;
   orbit: OrbitControls;
   scene: THREE.Scene;
   // The window 'resize' handler installed by start() — kept so dispose() can remove it.
@@ -82,6 +84,7 @@ export class BaseGame {
 
     // Add stats
     this.stats = new Stats();
+    this.hud = createHud();
   }
 
   createContainer() : HTMLElement {
@@ -109,6 +112,7 @@ export class BaseGame {
       this.onWindowResize = undefined;
     }
     this.orbit.dispose();
+    this.hud.dispose();
     this.renderer.dispose();
   }
 }
@@ -212,11 +216,13 @@ export class FPS extends BaseGame {
     this.paused = false;
   }
 
-  start(player: Player) : HTMLElement {
-    // The home view is always first-person (player.camera). The BaseGame
-    // orbit/overview camera is unused here, so disable it — otherwise it would
-    // capture mouse drags on the canvas whenever the pointer is unlocked (e.g.
-    // after pressing Esc) and quietly fight the controls.
+  start(player: Player): HTMLElement;
+  start(view: { camera: THREE.PerspectiveCamera }): HTMLElement;
+  start(subject: Player | { camera: THREE.PerspectiveCamera }) : HTMLElement {
+    const camera = subject.camera;
+
+    // FPS worlds never use BaseGame's orbit interactions, whether the camera is a
+    // walking player's or a fixed preview's, so disable them before the first frame.
     this.orbit.enabled = false;
 
     // The camera must be IN the scene graph or its children never render (three only
@@ -225,7 +231,7 @@ export class FPS extends BaseGame {
     // identity parent transform, so PointerLockControls' sole ownership of the world
     // orientation is preserved (the double-yaw bug that led 0cfec7e to unparent it from
     // the body can't recur here).
-    this.scene.add(player.camera);
+    this.scene.add(camera);
 
     // Terrain is just an entity now: games add it via fps.add() before start().
     // Tick once before the first frame so anything that materializes geometry
@@ -249,7 +255,7 @@ export class FPS extends BaseGame {
       // Always render the first-person camera. Pressing Esc releases pointer
       // lock (mouse-look pauses until the next move/click) but no longer swaps
       // to the elevated overview camera.
-      const view = this.viewCamera ?? player.camera;
+      const view = this.viewCamera ?? camera;
       if (this.renderFrame) this.renderFrame(this.scene, view);
       else this.renderer.render(this.scene, view);
       this.labelRenderer.render(this.scene, view); // draw in-world bubbles/labels
@@ -261,8 +267,10 @@ export class FPS extends BaseGame {
     this.onWindowResize = () => {
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
-      player.camera.aspect = window.innerWidth / window.innerHeight;
-      player.camera.updateProjectionMatrix();
+      if (camera !== this.camera) {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+      }
       this.renderer.setSize(window.innerWidth, window.innerHeight);
       this.labelRenderer.setSize(window.innerWidth, window.innerHeight);
       this.onResizeHook?.(window.innerWidth, window.innerHeight);
@@ -273,6 +281,7 @@ export class FPS extends BaseGame {
     // have streamed in — the world stays paused (but rendering) underneath, so the
     // reveal is a complete scene instead of a black skybox with popping models.
     const el = this.createContainer();
+    el.appendChild(this.hud.root);
     el.appendChild(this.loadingScreen.overlay);
     return el;
   }
