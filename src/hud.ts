@@ -1,4 +1,4 @@
-import { applyStyles } from './style';
+import { CARD, applyStyles } from './style';
 
 /* Screen chrome for a world: score lines, bars, a banner, buttons, a dialog.
  *
@@ -6,7 +6,7 @@ import { applyStyles } from './style';
  * how to lay it out. `above-center` and `below-center` hug a centred playfield from outside; the
  * distance is one CSS variable (`--hud-gap`) the game sets from the size of its own board, because
  * only the game knows how big that is. */
-export const HUD_SLOTS = ['top', 'top-left', 'above-center', 'below-center', 'bottom', 'center'] as const;
+export const HUD_SLOTS = ['top', 'top-left', 'above-center', 'below-center', 'bottom', 'center', 'rail'] as const;
 export type HudSlot = typeof HUD_SLOTS[number];
 
 const FLASH_ANIMATION = 'maomi-hud-flash';
@@ -53,6 +53,9 @@ export function createHud() {
     'above-center': slot({ left: '0', right: '0', bottom: 'calc(50% + var(--hud-gap, 24vh))', alignItems: 'center' }),
     'below-center': slot({ left: '0', right: '0', top: 'calc(50% + var(--hud-gap, 24vh))', alignItems: 'center' }),
     bottom: slot({ bottom: '20px', left: '20px', right: '20px', alignItems: 'center' }),
+    // A screen-sized layer for a panel that positions itself along an edge (games/scoreboard).
+    // Before `center`, so the dialog scrim painted into that slot dims it too.
+    rail: slot({ inset: '0' }),
     center: slot({ inset: '0', alignItems: 'center', justifyContent: 'center' }),
   } satisfies Record<HudSlot, HTMLElement>;
   Object.values(slots).forEach((el) => root.appendChild(el));
@@ -204,11 +207,7 @@ export function createHud() {
         maxHeight: '100%',
         overflowY: 'auto',
         padding: '22px 24px',
-        borderRadius: '18px',
-        border: '1px solid rgba(255,255,255,0.16)',
-        background: 'rgba(16,18,30,0.97)',
-        color: '#e8e8f2',
-        boxShadow: '0 24px 60px rgba(0,0,0,0.5)',
+        ...CARD,
       });
 
       const heading = document.createElement('h2');
@@ -247,6 +246,15 @@ export function createHud() {
       slots.center.appendChild(backdrop);
       items.set('__dialog__', { slot: 'center', el: backdrop });
       close.focus();
+    },
+    // Attach an element the engine did not build, or remove it. One per slot; null to remove.
+    mount(slotName: HudSlot, el: HTMLElement | null) {
+      const id = `__mount__${slotName}`;
+      if (items.get(id)?.el === el) return;
+      remove(id);
+      if (!el) return;
+      slots[slotName].appendChild(el);
+      items.set(id, { slot: slotName, el });
     },
     dispose() {
       items.clear();
