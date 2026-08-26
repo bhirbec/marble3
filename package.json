@@ -1,0 +1,200 @@
+{
+  "name": "@maomi/sge",
+  "version": "0.1.0",
+  "description": "Simple Game Engine — a small TypeScript 3D game engine: Three.js rendering, Bullet physics (WASM), an FPS player with desktop + touch controls, voxel terrain, and a DOM HUD.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Benoit Hirbec",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./backdrop": {
+      "types": "./dist/backdrop.d.ts",
+      "default": "./dist/backdrop.js"
+    },
+    "./billboard": {
+      "types": "./dist/billboard.d.ts",
+      "default": "./dist/billboard.js"
+    },
+    "./bubble": {
+      "types": "./dist/bubble.d.ts",
+      "default": "./dist/bubble.js"
+    },
+    "./collectible": {
+      "types": "./dist/collectible.d.ts",
+      "default": "./dist/collectible.js"
+    },
+    "./cursor/crosshair": {
+      "types": "./dist/cursor/crosshair.d.ts",
+      "default": "./dist/cursor/crosshair.js"
+    },
+    "./cursor": {
+      "types": "./dist/cursor/index.d.ts",
+      "default": "./dist/cursor/index.js"
+    },
+    "./cursor/laser-pointer": {
+      "types": "./dist/cursor/laser-pointer.d.ts",
+      "default": "./dist/cursor/laser-pointer.js"
+    },
+    "./cursor/look-at-cursor": {
+      "types": "./dist/cursor/look-at-cursor.d.ts",
+      "default": "./dist/cursor/look-at-cursor.js"
+    },
+    "./entity/character-controller": {
+      "types": "./dist/entity/character-controller.d.ts",
+      "default": "./dist/entity/character-controller.js"
+    },
+    "./entity/character": {
+      "types": "./dist/entity/character.d.ts",
+      "default": "./dist/entity/character.js"
+    },
+    "./entity/cleanup": {
+      "types": "./dist/entity/cleanup.d.ts",
+      "default": "./dist/entity/cleanup.js"
+    },
+    "./entity/graphic": {
+      "types": "./dist/entity/graphic.d.ts",
+      "default": "./dist/entity/graphic.js"
+    },
+    "./entity": {
+      "types": "./dist/entity/index.d.ts",
+      "default": "./dist/entity/index.js"
+    },
+    "./entity/physic": {
+      "types": "./dist/entity/physic.d.ts",
+      "default": "./dist/entity/physic.js"
+    },
+    "./entity/static-mesh": {
+      "types": "./dist/entity/static-mesh.d.ts",
+      "default": "./dist/entity/static-mesh.js"
+    },
+    "./fullscreen": {
+      "types": "./dist/fullscreen.d.ts",
+      "default": "./dist/fullscreen.js"
+    },
+    "./hud": {
+      "types": "./dist/hud.d.ts",
+      "default": "./dist/hud.js"
+    },
+    "./input-lock": {
+      "types": "./dist/input-lock.d.ts",
+      "default": "./dist/input-lock.js"
+    },
+    "./inventory": {
+      "types": "./dist/inventory.d.ts",
+      "default": "./dist/inventory.js"
+    },
+    "./lights": {
+      "types": "./dist/lights.d.ts",
+      "default": "./dist/lights.js"
+    },
+    "./loading": {
+      "types": "./dist/loading.d.ts",
+      "default": "./dist/loading.js"
+    },
+    "./object": {
+      "types": "./dist/object.d.ts",
+      "default": "./dist/object.js"
+    },
+    "./orientation": {
+      "types": "./dist/orientation.d.ts",
+      "default": "./dist/orientation.js"
+    },
+    "./physics": {
+      "types": "./dist/physics.d.ts",
+      "default": "./dist/physics.js"
+    },
+    "./player/desktop-controller": {
+      "types": "./dist/player/desktop-controller.d.ts",
+      "default": "./dist/player/desktop-controller.js"
+    },
+    "./player": {
+      "types": "./dist/player/index.d.ts",
+      "default": "./dist/player/index.js"
+    },
+    "./player/mobile-controller": {
+      "types": "./dist/player/mobile-controller.d.ts",
+      "default": "./dist/player/mobile-controller.js"
+    },
+    "./player/player": {
+      "types": "./dist/player/player.d.ts",
+      "default": "./dist/player/player.js"
+    },
+    "./skybox": {
+      "types": "./dist/skybox.d.ts",
+      "default": "./dist/skybox.js"
+    },
+    "./style": {
+      "types": "./dist/style.d.ts",
+      "default": "./dist/style.js"
+    },
+    "./terrain/grid": {
+      "types": "./dist/terrain/grid.d.ts",
+      "default": "./dist/terrain/grid.js"
+    },
+    "./terrain/voxels": {
+      "types": "./dist/terrain/voxels.d.ts",
+      "default": "./dist/terrain/voxels.js"
+    },
+    "./texture": {
+      "types": "./dist/texture.d.ts",
+      "default": "./dist/texture.js"
+    },
+    "./transition": {
+      "types": "./dist/transition.d.ts",
+      "default": "./dist/transition.js"
+    },
+    "./video-screen": {
+      "types": "./dist/video-screen.d.ts",
+      "default": "./dist/video-screen.js"
+    },
+    "./world-label": {
+      "types": "./dist/world-label.d.ts",
+      "default": "./dist/world-label.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "watch": "tsc -p tsconfig.build.json --watch",
+    "prepare": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run --project unit",
+    "test:browser": "vitest run --project browser",
+    "test:all": "vitest run"
+  },
+  "peerDependencies": {
+    "bullet-ts": "*",
+    "three": "^0.163.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/three": "^0.163.0",
+    "@vitest/browser": "^3.2.7",
+    "bullet-ts": "github:bhirbec/bullet-ts#v1.2.0",
+    "eslint": "^9.39.5",
+    "jsdom": "^26.1.0",
+    "playwright": "^1.62.1",
+    "three": "^0.163.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.68.0",
+    "vitest": "^3.2.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "entryPoints": ["../src/index.ts"],
+  "tsconfig": "../tsconfig.build.json",
+  "out": "reference",
+  "plugin": ["typedoc-plugin-markdown", "typedoc-vitepress-theme"],
+  "docsRoot": ".",
+  "readme": "none",
+  "excludeInternal": true,
+  "categorizeByGroup": true,
+  "githubPages": false
+}

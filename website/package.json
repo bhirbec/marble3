@@ -1,0 +1,24 @@
+{
+  "name": "sge-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "docs:api": "typedoc",
+    "dev": "vitepress dev",
+    "build": "npm run docs:api && vitepress build",
+    "preview": "vitepress preview"
+  },
+  "dependencies": {
+    "@maomi/sge": "file:..",
+    "bullet-ts": "github:bhirbec/bullet-ts#v1.2.0",
+    "three": "^0.163.0"
+  },
+  "devDependencies": {
+    "typedoc": "^0.28.0",
+    "typedoc-plugin-markdown": "^4.6.0",
+    "typedoc-vitepress-theme": "^1.1.0",
+    "typescript": "^5.9.0",
+    "vitepress": "^1.6.0",
+    "vue": "^3.5.0"
+  }
+}
