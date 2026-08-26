@@ -1,0 +1,54 @@
+#!/bin/bash
+# Build the docs site and publish it to sge.maomi.ai.
+#
+# Reads the bucket + distribution from the sge-website CloudFormation stack's outputs
+# (cdk deploy must have run once). Uploads in three passes so hashes cache forever and
+# HTML revalidates:
+#   1. assets/  -> public, max-age=1y, immutable   (vitepress fingerprints them)
+#   2. the rest -> no-cache                        (html, images, sitemap)
+#   3. index.html forced no-cache                  (sync skips unchanged files, cp doesn't)
+
+set -euo pipefail
+
+STACK_NAME="sge-website"
+DIST_DIR="website/.vitepress/dist"
+cd "$(dirname "$0")/.."
+
+command -v aws >/dev/null || { echo "✘ aws CLI not found"; exit 1; }
+
+echo "Building the package..."
+npm run build
+
+echo "Building the website..."
+(cd website && npm run build)
+
+output() {
+  aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
+    --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text
+}
+
+BUCKET=$(output "bucketname")
+DISTRIBUTION=$(output "distributionid")
+if [ -z "$BUCKET" ] || [ "$BUCKET" = "None" ]; then
+  echo "✘ stack '$STACK_NAME' has no bucket-name output — run 'cdk deploy sge-website' first"
+  exit 1
+fi
+
+echo
+echo "About to publish $DIST_DIR to s3://$BUCKET (distribution $DISTRIBUTION)."
+read -r -p "Continue? (y/n) " answer
+[ "$answer" = "y" ] || { echo "aborted"; exit 1; }
+
+aws s3 sync "$DIST_DIR" "s3://$BUCKET" --delete \
+  --cache-control "public, max-age=31536000, immutable" \
+  --exclude "*" --include "assets/*"
+
+aws s3 sync "$DIST_DIR" "s3://$BUCKET" --delete \
+  --cache-control "no-cache" \
+  --exclude "assets/*"
+
+aws s3 cp "$DIST_DIR/index.html" "s3://$BUCKET/index.html" --cache-control "no-cache"
+
+INVALIDATION=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" \
+  --paths "/*" --query 'Invalidation.Id' --output text)
+echo "✔ deployed — invalidation $INVALIDATION"
