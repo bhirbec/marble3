@@ -2,9 +2,8 @@ import * as THREE from 'three';
 
 import { GraphicEntity } from './entity';
 
-/* An in-world video screen (F3): a solid TV — a thin dark box with an animated "MAOMI TV" feed on
-   its front face. Ported from the #134 prototype: the feed is a CanvasTexture redrawn each frame in
-   JS, so it animates everywhere with no video codec / autoplay / decode dependency (which is why it
+/* An in-world video screen: a solid TV — a thin dark box with an animated canvas feed on its
+   front face. The feed is a CanvasTexture redrawn each frame in JS, so it animates everywhere with no video codec / autoplay / decode dependency (which is why it
    moves where a VideoTexture froze). A GraphicEntity (no physics); fps.update() ticks update().
    Swapping the CanvasTexture for a THREE.VideoTexture(<video>) is a drop-in once there's a real clip. */
 export class VideoScreen extends GraphicEntity {
@@ -21,8 +20,8 @@ export class VideoScreen extends GraphicEntity {
     const h = opts.height ?? 2.6;
     const depth = opts.depth ?? 0.12; // thin TV body
 
-    this.title = opts.title ?? '▶ MAOMI TV';
-    this.subtitle = opts.subtitle ?? 'bonjour · learn French · live'; // '' → title only
+    this.title = opts.title ?? '▶ LIVE';
+    this.subtitle = opts.subtitle ?? ''; // '' → title only
     this.cvs = document.createElement('canvas');
     this.cvs.width = 512;
     this.cvs.height = 300;

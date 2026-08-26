@@ -23,7 +23,7 @@ export class GraphicEntity {
   // their native (Ammo) objects, then call super.dispose().
   //
   // NOTE: materials are intentionally NOT disposed — they're often shared or module-level
-  // singletons (e.g. minecraft's materialManager), so disposing them would break a later
+  // singletons (e.g. a shared material manager), so disposing them would break a later
   // remount. Geometry is per-entity/instance and safe to free.
   dispose() {
     if (this.disposed) return;

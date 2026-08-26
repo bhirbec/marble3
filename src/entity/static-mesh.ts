@@ -5,13 +5,13 @@ import { PhysicEntity } from './physic';
 
 /* A static entity whose collision IS an arbitrary mesh. The visual is that same THREE
    object — or, when a separate `visual` is given, collision and rendering split: pass a
-   simplified collision proxy as `root` (e.g. the ingest pipeline's data/3d proxy.glb) and
+   simplified collision proxy as `root` (e.g. a decimated proxy.glb) and
    the full textured model as `visual`. Both must carry the SAME transform (scale/offset)
    so physics stays aligned with what's rendered. Place with `.position`; scale the
    objects before constructing (the collision is baked). Ray-pickable like any body (so
    it can be made Interactable).
 
-   Instanced geometry is SHARED, not duplicated (P7): a glTF that places one obelisk mesh
+   Instanced geometry is SHARED, not duplicated: a glTF that places one pillar mesh
    4× stores its triangles + BVH once, referenced by 4 btCompoundShape children with rigid
    per-child transforms. `triangles` counts what the world collides with (per instance);
    `storedTriangles` counts what Bullet actually holds in memory. */

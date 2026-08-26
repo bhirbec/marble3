@@ -3,19 +3,19 @@ import * as THREE from 'three';
 export interface DefaultLightsOptions {
   // Half-extent of the (square) directional-shadow frustum, in world units. The 2048^2 shadow
   // map is spread across a (2*extent)^2 footprint centered on the origin, so a smaller extent =
-  // sharper shadows but a smaller covered area. Default 100 (200x200) suits large/roaming worlds
-  // (minecraft, asteroid); fixed small levels (e.g. /proto's 50x50) should pass ~30 for crisp,
+  // sharper shadows but a smaller covered area. Default 100 (200x200) suits large/roaming
+  // worlds; fixed small levels (e.g. a 50x50 arena) should pass ~30 for crisp,
   // un-pixelated shadows.
   shadowExtent?: number;
   // Shadow normal bias (world units). Offsets the receiver sample along its normal to kill
   // shadow acne — but too much detaches the shadow from the contact (peter-panning), leaving a
   // lit band where objects meet the ground. Default 0.02 is safe for uneven/voxel worlds; a
-  // level that's mostly a flat floor with objects sitting on it (e.g. /proto) should pass 0 so
+  // level that's mostly a flat floor with objects sitting on it should pass 0 so
   // contact shadows hug the base.
   shadowNormalBias?: number;
   // World point the shadow frustum is centred on. Directional shadows only cover a fixed
-  // (2*shadowExtent)^2 patch; center it on the play area so an OFFSET world (built around CENTER≠0,
-  // e.g. /egypt) gets covered, crisp shadows instead of edge-of-patch acne. Default: the origin.
+  // (2*shadowExtent)^2 patch; center it on the play area so an OFFSET world (built around a
+  // center ≠ 0) gets covered, crisp shadows instead of edge-of-patch acne. Default: the origin.
   shadowCenter?: THREE.Vector3;
 }
 

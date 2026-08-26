@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
-/* Shared billboard-label primitives — the "ghostly floating outlined text" that several worlds
-   (molecules / space / tasks) hang above their exhibits. This is the transparent-sprite variant;
+/* Shared billboard-label primitives — the "ghostly floating outlined text" a world
+   hangs above its exhibits. This is the transparent-sprite variant;
    for the opaque extruded card, use WorldLabel (which owns the same faceCamera math). Extracting
    these here removes 3 copy-pasted `faceCamera` + `textTexture` helpers. */
 

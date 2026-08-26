@@ -6,9 +6,9 @@ import { GRAVITY, computeClosestCollision } from '../physics';
 // --- Tunables -------------------------------------------------------------------------------------
 
 // A ground surface counts as "walkable" only if its up-normal is at least this (cos 37°). Anything
-// steeper — a wall, the temple's battered stone, a tapered obelisk base — isn't walkable, so the
+// steeper — a wall, a steep rock face, a tapered pillar base — isn't walkable, so the
 // character gets gravity and slides back down instead of walking/climbing up it. Deliberately
-// tighter than a typical 45° so you can't even jump-hop up the shallower obelisk bases.
+// tighter than a typical 45° so you can't even jump-hop up shallower tapered bases.
 const WALKABLE_NORMAL_Y = 0.8;
 // The character is "grounded" when the down-probe finds ground within (feet + this). Doubles as the
 // tolerance that keeps it stuck to the floor across small dips / when stepping down.

@@ -25,8 +25,8 @@ const isMovingBody = (e: unknown): e is PhysicEntity | CharacterEntity => {
 
 interface MaterialMap {
   types: { [key: string]: THREE.Material | THREE.Material[]; };
-  // All args are required — the only caller passes (x, y, z, terrain) and the minecraft
-  // impl reads them. (Impls that ignore them, e.g. asteroid's constant, still satisfy this
+  // All args are required — the terrain passes (x, y, z, terrain) and a block-picking
+  // impl may read them. (Impls that ignore them, e.g. a constant material, still satisfy this
   // since a method with fewer params is assignable to one declaring more.)
   getTypeAt(x: number, y: number, z: number, terrain: BaseVoxelTerrain): string;
 }
@@ -206,7 +206,7 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
 
   generateMeshes() {
     // Dispose the previous meshes' geometry + instance buffers before clearing, so
-    // repeated regens (e.g. the minecraft GUI) don't leak GPU memory. Materials come
+    // repeated regens (e.g. from a dev tweak UI) don't leak GPU memory. Materials come
     // from the shared materialMap and are intentionally NOT disposed.
     for (const child of this.three.children) {
       if (child instanceof THREE.InstancedMesh) {
@@ -378,7 +378,7 @@ export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable
     bodies.forEach(body => world.addRigidBody(body));
   }
 
-  // The dev UI (minecraft) tweaks noise params and calls generate() to rebuild the
+  // A dev UI can tweak noise params and call generate() to rebuild the
   // heightMap/meshes; forget the cached cells so the next frame rematerializes the
   // physics (and, in 'streamed' mode, the mesh) from the new heightMap.
   generate() {

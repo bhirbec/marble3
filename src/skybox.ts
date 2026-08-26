@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 
 /* Skybox rendering. The engine is agnostic of WHICH skyboxes exist — callers pass the
-   directory holding the six cube faces (see games/skyboxes.ts for the catalog). The only
+   directory holding the six cube faces (the host app owns any catalog of them). The only
    contract the engine owns is the face naming/order/format convention: six .webp faces
 
      <dir>/left.webp  right  up  down  front  back
 
-   published by backend/node's upload-skybox (WebP is uniform across every theme — it
+   (WebP is uniform across every theme — it
    handles both photographic skies and noise-like starfields well — so there's no
    per-skybox format to specify). */
 export const createSkybox = (dir: string, size: number = 2000, opacity: number = 1) => {

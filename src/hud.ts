@@ -9,7 +9,7 @@ import { CARD, applyStyles } from './style';
 export const HUD_SLOTS = ['top', 'top-left', 'above-center', 'below-center', 'bottom', 'center', 'rail'] as const;
 export type HudSlot = typeof HUD_SLOTS[number];
 
-const FLASH_ANIMATION = 'maomi-hud-flash';
+const FLASH_ANIMATION = 'sge-hud-flash';
 
 type HudBar = {
   value: number;
@@ -53,7 +53,7 @@ export function createHud() {
     'above-center': slot({ left: '0', right: '0', bottom: 'calc(50% + var(--hud-gap, 24vh))', alignItems: 'center' }),
     'below-center': slot({ left: '0', right: '0', top: 'calc(50% + var(--hud-gap, 24vh))', alignItems: 'center' }),
     bottom: slot({ bottom: '20px', left: '20px', right: '20px', alignItems: 'center' }),
-    // A screen-sized layer for a panel that positions itself along an edge (games/scoreboard).
+    // A screen-sized layer for a panel that positions itself along an edge (e.g. a leaderboard rail).
     // Before `center`, so the dialog scrim painted into that slot dims it too.
     rail: slot({ inset: '0' }),
     center: slot({ inset: '0', alignItems: 'center', justifyContent: 'center' }),

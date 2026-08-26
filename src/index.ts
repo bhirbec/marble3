@@ -19,7 +19,7 @@ const isPhysicsRegistrable = (e: unknown): e is PhysicsRegistrable =>
 
 // Maps a game's container element back to its BaseGame so callers (e.g. the React
 // <Game> wrapper) can stop it on unmount. The element is also tagged data-game-root so
-// disposeGame() can find a container nested inside a wrapper (e.g. /proto).
+// disposeGame() can find a container nested inside a wrapper element.
 const gameByElement = new WeakMap<HTMLElement, BaseGame>();
 
 // Stop + tear down any game whose container is `root` or nested under it.
@@ -163,8 +163,7 @@ export class FPS extends BaseGame {
   // heavier still → frozen). At maxSubSteps=2 physics stays real-time down to ~30fps; past that,
   // simulated time falls behind (slow-motion) but the frame stays responsive and recovers when load
   // drops. Below the overload threshold this never triggers (a 30-60fps frame needs 1-2 substeps), so
-  // normal worlds see no change — it's only the safety net. (Was 10, which is what let it spiral; see
-  // perf-backlog P1.)
+  // normal worlds see no change — it's only the safety net. (Was 10, which is what let it spiral.)
   maxSubSteps: number = 2;
   // Same graceful-degradation principle, different trigger: cap the delta so a stall (tab backgrounded,
   // GC pause, spawn spike) can't hand Bullet a multi-second catch-up interval to fast-forward in one frame.
@@ -236,10 +235,10 @@ export class FPS extends BaseGame {
 
     // The camera must be IN the scene graph or its children never render (three only
     // traverses from the scene root) — that's what draws camera-attached props like the
-    // quickfps gun viewmodel + muzzle flash. As a direct child of the root it has an
+    // gun viewmodel or muzzle flash a game attaches. As a direct child of the root it has an
     // identity parent transform, so PointerLockControls' sole ownership of the world
-    // orientation is preserved (the double-yaw bug that led 0cfec7e to unparent it from
-    // the body can't recur here).
+    // orientation is preserved (the double-yaw bug that once forced unparenting it from
+    // the body cannot recur here).
     this.scene.add(camera);
 
     // Terrain is just an entity now: games add it via fps.add() before start().
@@ -316,7 +315,7 @@ export class FPS extends BaseGame {
   manageCollisions() {
     // Nothing subscribed → skip the whole per-frame manifold scan. Otherwise we'd walk every contact
     // pair (potentially thousands in a dense pile) crossing into WASM for each just to match none — a
-    // pure-waste O(contacts) pass. Worlds that register a callback (e.g. /asteroid) still run it. (P2)
+    // pure-waste O(contacts) pass. Worlds that register a callback still run it.
     if (this.collisionCallbacks.size === 0) return;
 
     const dispatcher = this.world.getDispatcher();

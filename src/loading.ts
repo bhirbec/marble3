@@ -6,10 +6,10 @@ import { applyStyles } from './style';
    assets stream in, so the player never sees the half-built scene (black skybox, popping
    models/guns). Mounted automatically by FPS.start().
 
-   How it measures: every loader in the app is constructed without an explicit manager
+   How it measures: every loader the host app constructs is built without an explicit manager
    (TextureLoader, CubeTextureLoader, GLTFLoader), so all asset traffic reports to
-   THREE.DefaultLoadingManager — one global hook sees skybox faces, world models from the
-   S3 store, gun viewmodels, everything. The world is PAUSED while covered (physics and
+   THREE.DefaultLoadingManager — one global hook sees skybox faces, world models, gun viewmodels,
+   everything. The world is PAUSED while covered (physics and
    game logic frozen — enemies can't attack a player who can't see) but rendering continues
    underneath, so the reveal is a complete scene.
 
