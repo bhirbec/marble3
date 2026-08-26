@@ -12,15 +12,18 @@ const ZERO = new THREE.Vector3();
 const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
 
 // Pick the mobile controller on touchscreens (or when forced via `?touch`, for testing on desktop);
-// otherwise the desktop controller. Desktop keeps WASD + mouse-look untouched.
+// otherwise the desktop controller. Desktop keeps WASD + mouse-look untouched. Guarded so the
+// module can be imported outside a browser (static site generation) — there it is just false.
 export const TOUCH_ENABLED =
-  (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) ||
-  'ontouchstart' in window ||
-  new URLSearchParams(location.search).has('touch');
+  typeof window !== 'undefined' &&
+  ((typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) ||
+    'ontouchstart' in window ||
+    new URLSearchParams(location.search).has('touch'));
 
 export interface PlayerOptions {
   camera: THREE.PerspectiveCamera;
   radius?: number;    // capsule radius (default 0.4)
+  forceTouch?: boolean; // override the TOUCH_ENABLED autodetection (mobile vs desktop controls)
   walkSpeed?: number; // units/second (default 6)
 }
 
@@ -67,7 +70,7 @@ export class Player extends CharacterEntity {
     this.eyeOffset = 2.0 - (CAPSULE_HEIGHT / 2 + radius);
 
     // Player controls: touchscreen → MobileController, otherwise the desktop DesktopController.
-    this.inputController = TOUCH_ENABLED ? new MobileController(this.camera) : new DesktopController(this.camera);
+    this.inputController = (opts.forceTouch ?? TOUCH_ENABLED) ? new MobileController(this.camera) : new DesktopController(this.camera);
 
     // The camera is intentionally NOT parented to the body. PointerLockControls owns the camera's
     // *world* orientation; nesting it under the (yawing) body would compose the body's yaw on top

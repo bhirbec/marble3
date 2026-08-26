@@ -149,7 +149,11 @@ export class Game extends BaseGame {
     };
     window.addEventListener('resize', this.onWindowResize);
 
-    return this.createContainer();
+    // Same container contract as FPS.start(): the HUD ships with the game element, so
+    // callers never have to append hud.root themselves.
+    const el = this.createContainer();
+    el.appendChild(this.hud.root);
+    return el;
   }
 }
 
@@ -372,3 +376,32 @@ export class FPS extends BaseGame {
     return idA < idB ? `${idA}-${idB}` : `${idB}-${idA}`;
   }
 }
+
+// ---------------------------------------------------------------------------------------
+// Root barrel: the whole public surface, so a consumer can import everything from the
+// package root without knowing the file layout. The per-module deep imports
+// ('engine/player', 'engine/entity', …) keep working and stay the primary style here.
+export * from './backdrop';
+export * from './billboard';
+export * from './bubble';
+export * from './collectible';
+export * from './cursor';
+export * from './entity';
+export * from './fullscreen';
+export * from './hud';
+export * from './input-lock';
+export * from './inventory';
+export * from './lights';
+export * from './loading';
+export * from './object';
+export * from './orientation';
+export * from './physics';
+export * from './player';
+export * from './skybox';
+export * from './style';
+export * from './terrain/grid';
+export * from './terrain/voxels';
+export * from './texture';
+export * from './transition';
+export * from './video-screen';
+export * from './world-label';
