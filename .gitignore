@@ -1,0 +1,7 @@
+node_modules/
+dist/
+website/.vitepress/dist/
+website/.vitepress/cache/
+website/reference/
+aws/cdk.out/
+*.tgz
