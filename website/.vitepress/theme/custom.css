@@ -1,0 +1,22 @@
+/* Brand: "Wasm" in WebAssembly purple, "otion" in mint. Each pair keeps ≥ 4.5:1 (purple)
+   and ≥ 3:1 large-text (mint) contrast on its background. */
+:root {
+  --wm-wasm: #654ff0;
+  --wm-otion: #0d8a6f;
+  --vp-c-brand-1: #5b45e0;
+  --vp-c-brand-2: #6b57f2;
+  --vp-c-brand-3: #654ff0;
+  --vp-c-brand-soft: rgba(101, 79, 240, 0.14);
+}
+
+.dark {
+  --wm-wasm: #8b7bff;
+  --wm-otion: #63e0bf;
+  --vp-c-brand-1: #9d90ff;
+  --vp-c-brand-2: #8b7bff;
+  --vp-c-brand-3: #654ff0;
+  --vp-c-brand-soft: rgba(139, 123, 255, 0.16);
+}
+
+.wm-wasm { color: var(--wm-wasm); -webkit-text-fill-color: var(--wm-wasm); }
+.wm-otion { color: var(--wm-otion); -webkit-text-fill-color: var(--wm-otion); }

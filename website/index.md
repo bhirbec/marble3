@@ -2,12 +2,9 @@
 layout: home
 
 hero:
-  name: Wasmotion
-  text: 3D games for the web
-  tagline: A small TypeScript 3D game engine — Three.js rendering, Bullet physics, an FPS player with desktop and touch controls, voxel terrain, and a DOM HUD. No framework, no asset pipeline; a game is a function that returns an element.
-  image:
-    src: /logo.svg
-    alt: Wasmotion
+  name: <span class="wm-wasm">Wasm</span><span class="wm-otion">otion</span>
+  text: Small 3D games for the web
+  tagline: A lightweight 3D game engine for people making small browser games. Write TypeScript on Three.js; Bullet physics runs as WebAssembly. An FPS player with desktop and touch controls, voxel terrain and a DOM HUD come in the box.
   actions:
     - theme: brand
       text: Get started
@@ -24,8 +21,8 @@ features:
     title: A game is () => HTMLElement
     details: new FPS(), add entities, start(player) — you get back a container element. Mount it anywhere; disposeGame(el) tears everything down, physics included.
   - icon: 🧱
-    title: Real physics, one import
-    details: Bullet (via WASM) drives dynamic bodies, character motion, raycasts and collisions. Box, Sphere, convex hulls, static meshes, and a velocity-based character controller.
+    title: Bullet physics in WebAssembly
+    details: Dynamic bodies, a velocity-based character controller, raycasts and collision callbacks, on the Bullet engine compiled to WASM. Box, Sphere, convex hulls and static meshes.
   - icon: 🕹️
     title: Desktop and touch, same game
     details: Pointer-lock WASD on desktop; a stick, swipe-look and jump button on phones. The Player picks the right controller by itself.
@@ -37,5 +34,52 @@ features:
     details: Slot-based screen chrome — score lines, bars, hints, banners, buttons, dialogs — plain DOM, styled inline, disposed with the game.
   - icon: 📦
     title: Small on purpose
-    details: ~4k lines of TypeScript. Three.js and bullet-ts are peer dependencies; the engine ships zero static assets and zero CSS files.
+    details: About 4k lines of TypeScript. Three.js and bullet-ts are peer dependencies; the engine ships zero static assets and zero CSS files.
 ---
+
+## A game in one function
+
+```ts
+import * as THREE from 'three';
+import { FPS } from '@maomi/sge';
+import { Player } from '@maomi/sge/player';
+import { Box } from '@maomi/sge/object';
+import { Grid } from '@maomi/sge/terrain/grid';
+import { defaultLights } from '@maomi/sge/lights';
+
+export const createGame = (): HTMLElement => {
+  const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 4000);
+  const fps = new FPS();
+  fps.scene.add(defaultLights());
+  fps.add(new Grid(100));
+  const crate = new Box();
+  crate.position = new THREE.Vector3(0, 5, -4);
+  fps.add(crate);
+  const player = new Player({ camera });
+  fps.add(player);
+  return fps.start(player);
+};
+```
+
+The package is still published under its first name, `@maomi/sge`; the
+[getting-started guide](/guide/getting-started) covers the install and the two Vite settings
+it needs.
+
+<LiveDemo demo="physics-playground" label="Run the physics playground" />
+
+## Physics: Bullet, compiled to WebAssembly
+
+[Bullet](https://github.com/bulletphysics/bullet3) is the C++ physics engine;
+[ammo.js](https://github.com/kripken/ammo.js) compiles it to WebAssembly with Emscripten.
+Wasmotion gets it through **[bullet-ts](https://github.com/bhirbec/bullet-ts)**, its companion
+project, maintained by the same author: the ammo.js WASM build packaged as one typed ESM namespace
+(`import * as bullet from 'bullet-ts'`) that boots its WASM with a top-level `await`, so it is
+ready before any importer runs.
+
+On top of that, Wasmotion builds and frees the dynamics world, turns entities into rigid bodies,
+and adds the character controller, raycasts and collision callbacks — while `fps.world` stays
+the real `btDiscreteDynamicsWorld` for anything the wrappers don't cover. See
+[Physics](/guide/physics).
+
+bullet-ts is a fork of [giniedp/ammojs-typed](https://github.com/giniedp/ammojs-typed) (MIT);
+Bullet and ammo.js are under the zlib license. Wasmotion itself is MIT.
