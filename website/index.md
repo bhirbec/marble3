@@ -2,12 +2,12 @@
 layout: home
 
 hero:
-  name: SGE
-  text: Simple Game Engine
+  name: Wasmotion
+  text: 3D games for the web
   tagline: A small TypeScript 3D game engine — Three.js rendering, Bullet physics, an FPS player with desktop and touch controls, voxel terrain, and a DOM HUD. No framework, no asset pipeline; a game is a function that returns an element.
   image:
     src: /logo.svg
-    alt: SGE
+    alt: Wasmotion
   actions:
     - theme: brand
       text: Get started

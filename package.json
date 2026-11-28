@@ -1,11 +1,19 @@
 {
   "name": "@maomi/sge",
   "version": "0.1.0",
-  "description": "Simple Game Engine — a small TypeScript 3D game engine: Three.js rendering, Bullet physics (WASM), an FPS player with desktop + touch controls, voxel terrain, and a DOM HUD.",
+  "description": "Wasmotion — a small TypeScript 3D game engine: Three.js rendering, Bullet physics (WASM), an FPS player with desktop + touch controls, voxel terrain, and a DOM HUD.",
   "private": true,
   "type": "module",
   "license": "MIT",
   "author": "Benoit Hirbec",
+  "homepage": "https://github.com/bhirbec/wasmotion#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bhirbec/wasmotion.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bhirbec/wasmotion/issues"
+  },
   "sideEffects": false,
   "engines": {
     "node": ">=20"

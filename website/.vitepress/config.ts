@@ -3,8 +3,8 @@ import { defineConfig } from 'vitepress';
 import typedocSidebar from '../reference/typedoc-sidebar.json';
 
 export default defineConfig({
-  title: 'SGE',
-  description: 'Simple Game Engine — a small TypeScript 3D game engine on Three.js and Bullet physics.',
+  title: 'Wasmotion',
+  description: 'Wasmotion — a small TypeScript 3D game engine on Three.js and Bullet physics.',
   // Pairs with the CloudFront function that rewrites extensionless paths to .html.
   cleanUrls: true,
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }]],
@@ -61,11 +61,11 @@ export default defineConfig({
       '/reference/': typedocSidebar,
     },
     search: { provider: 'local' },
-    socialLinks: [{ icon: 'github', link: 'https://github.com/bhirbec/sge' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/bhirbec/wasmotion' }],
     footer: { message: 'MIT licensed.' },
   },
   vite: {
-    // The two settings every SGE consumer needs (see the getting-started guide), plus the
+    // The two settings every Wasmotion consumer needs (see the getting-started guide), plus the
     // engine itself: as a symlinked file: dep it must stay out of prebundling so its own
     // bullet-ts import resolves as real ESM.
     optimizeDeps: { exclude: ['bullet-ts', '@maomi/sge'] },

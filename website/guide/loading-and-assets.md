@@ -2,7 +2,7 @@
 
 ## The engine ships no assets
 
-There are no textures, models, or fonts inside SGE. The contracts it owns are shapes, not
+There are no textures, models, or fonts inside Wasmotion. The contracts it owns are shapes, not
 files: the six-face [skybox convention](/guide/environment#skybox), and helpers that load
 what *you* point them at — `loadTexture(path)` (sRGB + nearest-filter) and `StaticMesh`
 for model roots you loaded with a `GLTFLoader`.

@@ -1,6 +1,6 @@
 # Getting started
 
-SGE is a TypeScript 3D game engine built on [Three.js](https://threejs.org) for rendering and
+Wasmotion is a TypeScript 3D game engine built on [Three.js](https://threejs.org) for rendering and
 [Bullet physics](https://github.com/bhirbec/bullet-ts) (Ammo WASM) for simulation. It is
 **ESM-only and bundler-only**: it is built to be consumed by Vite (or an equivalent bundler),
 not by `<script>` tags or bare node.
@@ -9,13 +9,14 @@ not by `<script>` tags or bare node.
 
 ::: code-group
 ```sh [npm]
-npm install github:bhirbec/sge three github:bhirbec/bullet-ts#v1.2.0
+npm install github:bhirbec/wasmotion three github:bhirbec/bullet-ts#v1.2.0
 ```
 ```sh [yarn]
-yarn add github:bhirbec/sge three github:bhirbec/bullet-ts#v1.2.0
+yarn add github:bhirbec/wasmotion three github:bhirbec/bullet-ts#v1.2.0
 ```
 :::
 
+The package is still named `@maomi/sge`, so that is what you import.
 `three` and `bullet-ts` are **peer dependencies** — your app installs them next to the engine.
 There must be exactly one copy of each: two `three` instances break `instanceof` checks, and
 `bullet-ts` patches shape prototypes at load time (that patch must see the same instance the
