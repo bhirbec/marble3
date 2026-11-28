@@ -1,6 +1,6 @@
 # Physics
 
-SGE uses [Bullet](https://pybullet.org/wordpress/) compiled to WASM, through the
+Wasmotion uses [Bullet](https://pybullet.org/wordpress/) compiled to WASM, through the
 `bullet-ts` package. The engine hides the ceremony but not the world: `fps.world` is a real
 `btDiscreteDynamicsWorld` you can reach for anything the wrappers don't cover.
 

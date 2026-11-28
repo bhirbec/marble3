@@ -1,4 +1,4 @@
-# SGE — Simple Game Engine
+# Wasmotion
 
 A small TypeScript 3D game engine: [Three.js](https://threejs.org) rendering,
 [Bullet physics](https://github.com/bhirbec/bullet-ts) (Ammo WASM), an FPS player with
@@ -30,9 +30,10 @@ document.body.appendChild(fps.start(player));
 ## Install
 
 ```sh
-npm install github:bhirbec/sge three github:bhirbec/bullet-ts#v1.2.0
+npm install github:bhirbec/wasmotion three github:bhirbec/bullet-ts#v1.2.0
 ```
 
+The package keeps its pre-rename name, `@maomi/sge`, so existing imports are unchanged.
 `three` and `bullet-ts` are peer dependencies — exactly one copy of each may exist
 (`three` for `instanceof`, `bullet-ts` because it patches shape prototypes at load).
 
