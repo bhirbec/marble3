@@ -1,7 +1,7 @@
 # Wasmotion
 
 A small TypeScript 3D game engine: [Three.js](https://threejs.org) rendering,
-[Bullet physics](https://github.com/bhirbec/bullet-ts) (Ammo WASM), an FPS player with
+[Bullet physics](https://github.com/bulletphysics/bullet3) in WebAssembly, an FPS player with
 desktop + touch controls, voxel terrain, and a slot-based DOM HUD. A game is a function
 that returns an `HTMLElement`; `disposeGame(el)` tears everything down, physics included.
 
@@ -9,11 +9,11 @@ that returns an `HTMLElement`; `disposeGame(el)` tears everything down, physics 
 
 ```ts
 import * as THREE from 'three';
-import { FPS, disposeGame } from '@maomi/sge';
-import { Player } from '@maomi/sge/player';
-import { Box } from '@maomi/sge/object';
-import { Grid } from '@maomi/sge/terrain/grid';
-import { defaultLights } from '@maomi/sge/lights';
+import { FPS, disposeGame } from 'wasmotion';
+import { Player } from 'wasmotion/player';
+import { Box } from 'wasmotion/object';
+import { Grid } from 'wasmotion/terrain/grid';
+import { defaultLights } from 'wasmotion/lights';
 
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 4000);
 const fps = new FPS();
@@ -30,19 +30,30 @@ document.body.appendChild(fps.start(player));
 ## Install
 
 ```sh
-npm install github:bhirbec/wasmotion three github:bhirbec/bullet-ts#v1.2.0
+npm install wasmotion        # or: yarn add wasmotion
 ```
 
-The package keeps its pre-rename name, `@maomi/sge`, so existing imports are unchanged.
-`three` and `bullet-ts` are peer dependencies — exactly one copy of each may exist
-(`three` for `instanceof`, `bullet-ts` because it patches shape prototypes at load).
+One package: `three` and `@types/three` (0.163) install with it, and the physics — a copy of
+[bullet-ts](https://github.com/bhirbec/bullet-ts) with its WebAssembly binary — ships inside it
+as `dist/bullet/` (also importable as `wasmotion/bullet`). Importing the engine loads the WASM
+through a top-level `await`; there is no init call and no file to copy.
 
-The package is **ESM-only and bundler-only**. Every consumer's Vite config needs:
+The package is **ESM-only and bundler-only**. Vite 8 needs no configuration; Vite 7 or older
+needs:
 
 ```ts
-optimizeDeps: { exclude: ['bullet-ts'] },  // keep the WASM bootstrap's ESM intact
+optimizeDeps: { exclude: ['wasmotion'] },  // dev: keep the module next to its .wasm
 build: { target: 'es2022' },               // top-level await
 ```
+
+npm and yarn hoist `three`, so your own `import 'three'` resolves; with pnpm, or whenever you
+list `three` yourself, add `three@0.163` so there is one copy.
+
+### Migrating from `@maomi/sge`
+
+Same API, new name: drop `@maomi/sge` and `bullet-ts`, install `wasmotion`, rename imports
+`@maomi/sge[/x]` → `wasmotion[/x]` and `bullet-ts` → `wasmotion/bullet`, and change
+`optimizeDeps.exclude` to `['wasmotion']`.
 
 ## Contracts worth knowing
 
@@ -56,7 +67,7 @@ build: { target: 'es2022' },               // top-level await
 
 | Path | What |
 | --- | --- |
-| `src/` | the engine (published as `dist/` + `src/`) |
+| `src/` | the engine (published as `dist/` + `src/`); `src/bullet/` is the generated bullet-ts copy |
 | `tests/unit/` | vitest + jsdom — HUD, inventory, loading gate, styles |
 | `tests/browser/` | vitest browser mode (chromium) — physics, entities, terrain, lifecycle |
 | `website/` | VitePress docs site with live demos, deployed to GitHub Pages at wasmotion.com |
@@ -87,16 +98,17 @@ cd aws && npm ci && npx cdk deploy sge-website   # once, creates S3+CloudFront+D
 ./scripts/deploy                                 # build package + site, sync, invalidate
 ```
 
-## Publishing to npm (not yet)
+## Publishing to npm
 
-The package is `"private": true` until the first real publish. The steps, in order:
+`npm run build` copies the pinned `bullet-ts` devDependency into `src/bullet/` (gitignored, for
+typecheck and tests) and `dist/bullet/` (published); `THIRD_PARTY_NOTICES.md` carries its
+licenses. To release:
 
-1. Publish `bullet-ts` to npm (a published package must not depend on a git URL).
-2. Point the `bullet-ts` peer/dev dependency at the npm version.
-3. Verify/register the `@maomi` npm org.
-4. Delete `"private": true`, then `npm publish` (`publishConfig.access` is already public).
-
-`npm pack` works today and is exercised as part of release checks.
+1. Bump `version` in `package.json` (semver; 0.x minors may break), commit, merge to `main`.
+2. Check the artifact: `npm pack --dry-run` lists `dist/` (with `dist/bullet/ammo.wasm.wasm`),
+   `src/` (without `src/bullet/`), the README and the licenses — nothing else.
+3. `npm publish` from a clean `main` checkout, logged in as the package owner (`npm login`,
+   with 2FA).
 
 ## License
 

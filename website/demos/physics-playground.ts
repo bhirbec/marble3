@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 
-import { FPS } from '@maomi/sge';
-import { LookAtCursor } from '@maomi/sge/cursor';
-import { Player } from '@maomi/sge/player';
-import { Box, Icosahedron, Sphere, Torus } from '@maomi/sge/object';
-import { Grid } from '@maomi/sge/terrain/grid';
-import { defaultLights } from '@maomi/sge/lights';
+import { FPS } from 'wasmotion';
+import { LookAtCursor } from 'wasmotion/cursor';
+import { Player } from 'wasmotion/player';
+import { Box, Icosahedron, Sphere, Torus } from 'wasmotion/object';
+import { Grid } from 'wasmotion/terrain/grid';
+import { defaultLights } from 'wasmotion/lights';
 
 import * as Fractal from './fractals';
 

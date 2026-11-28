@@ -49,7 +49,7 @@ const run = async () => {
   document.body.appendChild(host);
 
   try {
-    const [{ createGame }, { disposeGame }] = await Promise.all([loader(), import('@maomi/sge')]);
+    const [{ createGame }, { disposeGame }] = await Promise.all([loader(), import('wasmotion')]);
     const el = createGame();
     host.appendChild(el);
     host.appendChild(closeBtn);

@@ -1,6 +1,6 @@
 # Player and controls
 
-`Player` (from `@maomi/sge/player`) is a `CharacterEntity` with a capsule body, a camera,
+`Player` (from `wasmotion/player`) is a `CharacterEntity` with a capsule body, a camera,
 an [Inventory](/guide/hud#inventory), and an input controller it picks by itself.
 
 ```ts
@@ -53,7 +53,7 @@ a game mechanic.
 Modal UI (a dialog, a lesson overlay) should stop the player without tearing anything down:
 
 ```ts
-import { suspendInput, restoreInput } from '@maomi/sge/input-lock';
+import { suspendInput, restoreInput } from 'wasmotion/input-lock';
 
 suspendInput(player, cursor);  // stop look/move, release pointer lock, hide the cursor
 restoreInput(player, cursor);

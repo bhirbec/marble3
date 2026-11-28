@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
-import { Game } from '@maomi/sge';
-import { defaultLights } from '@maomi/sge/lights';
-import { stageBackdrop } from '@maomi/sge/backdrop';
+import { Game } from 'wasmotion';
+import { defaultLights } from 'wasmotion/lights';
+import { stageBackdrop } from 'wasmotion/backdrop';
 
 import * as Fractal from './fractals';
 

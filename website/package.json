@@ -9,8 +9,7 @@
     "preview": "vitepress preview"
   },
   "dependencies": {
-    "@maomi/sge": "file:..",
-    "bullet-ts": "github:bhirbec/bullet-ts#v1.2.0",
+    "wasmotion": "file:..",
     "three": "^0.163.0"
   },
   "devDependencies": {

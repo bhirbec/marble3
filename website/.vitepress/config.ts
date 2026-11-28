@@ -91,10 +91,8 @@ export default defineConfig({
     },
   },
   vite: {
-    // The two settings every Wasmotion consumer needs (see the getting-started guide), plus the
-    // engine itself: as a symlinked file: dep it must stay out of prebundling so its own
-    // bullet-ts import resolves as real ESM.
-    optimizeDeps: { exclude: ['bullet-ts', '@maomi/sge'] },
+    // VitePress runs Vite 5: the two settings the getting-started guide gives for Vite 7 or older.
+    optimizeDeps: { exclude: ['wasmotion'] },
     build: { target: 'es2022' },
     server: { fs: { allow: ['..', '../..'] } },
   },

@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 
-import { FPS } from '@maomi/sge';
-import { Player } from '@maomi/sge/player';
-import { VoxelTerrain } from '@maomi/sge/terrain/voxels';
-import { createSkybox } from '@maomi/sge/skybox';
-import { defaultLights } from '@maomi/sge/lights';
+import { FPS } from 'wasmotion';
+import { Player } from 'wasmotion/player';
+import { VoxelTerrain } from 'wasmotion/terrain/voxels';
+import { createSkybox } from 'wasmotion/skybox';
+import { defaultLights } from 'wasmotion/lights';
 
 /* A procedurally generated voxel island under a night sky: simplex-noise heights, greedy
    block merging, and physics streamed in around the player as they walk. */

@@ -6,7 +6,7 @@ and clicked.
 ## Crates
 
 ```ts
-import { Box } from '@maomi/sge/object';
+import { Box } from 'wasmotion/object';
 
 for (let i = 0; i < 6; i++) {
   const crate = new Box();
@@ -21,8 +21,8 @@ body shoves them around; that's the solver, not code you wrote.
 ## An interactable
 
 ```ts
-import { LookAtCursor, type Interactable } from '@maomi/sge/cursor';
-import type { Player } from '@maomi/sge/player';
+import { LookAtCursor, type Interactable } from 'wasmotion/cursor';
+import type { Player } from 'wasmotion/player';
 
 class Beacon extends Box implements Interactable {
   interactRange = 6;

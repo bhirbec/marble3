@@ -5,3 +5,4 @@ website/.vitepress/cache/
 website/reference/
 aws/cdk.out/
 *.tgz
+src/bullet/
