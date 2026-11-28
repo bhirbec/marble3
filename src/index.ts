@@ -3,7 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import Stats from 'three/addons/libs/stats.module.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 
-import * as bullet from 'bullet-ts';
+import * as bullet from './bullet';
 import { CreatePhysics } from './physics';
 import { createHud, type Hud } from './hud';
 import { mountLoadingScreen } from './loading';

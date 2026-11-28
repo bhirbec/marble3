@@ -34,18 +34,18 @@ features:
     details: Slot-based screen chrome — score lines, bars, hints, banners, buttons, dialogs — plain DOM, styled inline, disposed with the game.
   - icon: 📦
     title: Small on purpose
-    details: About 4k lines of TypeScript. Three.js and bullet-ts are peer dependencies; the engine ships zero static assets and zero CSS files.
+    details: About 4k lines of TypeScript and one npm package — Three.js installs with it and the Bullet WebAssembly ships inside it. No CSS files, no assets to copy.
 ---
 
 ## A game in one function
 
 ```ts
 import * as THREE from 'three';
-import { FPS } from '@maomi/sge';
-import { Player } from '@maomi/sge/player';
-import { Box } from '@maomi/sge/object';
-import { Grid } from '@maomi/sge/terrain/grid';
-import { defaultLights } from '@maomi/sge/lights';
+import { FPS } from 'wasmotion';
+import { Player } from 'wasmotion/player';
+import { Box } from 'wasmotion/object';
+import { Grid } from 'wasmotion/terrain/grid';
+import { defaultLights } from 'wasmotion/lights';
 
 export const createGame = (): HTMLElement => {
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 4000);
@@ -61,9 +61,9 @@ export const createGame = (): HTMLElement => {
 };
 ```
 
-The package is still published under its first name, `@maomi/sge`; the
-[getting-started guide](/guide/getting-started) covers the install and the two Vite settings
-it needs.
+Install it with `npm install wasmotion` (or `yarn add wasmotion`); the
+[getting-started guide](/guide/getting-started) covers the setup, including the two Vite
+settings that projects on Vite 7 or older need.
 
 <LiveDemo demo="physics-playground" label="Run the physics playground" />
 
@@ -73,8 +73,9 @@ it needs.
 [ammo.js](https://github.com/kripken/ammo.js) compiles it to WebAssembly with Emscripten.
 Wasmotion gets it through **[bullet-ts](https://github.com/bhirbec/bullet-ts)**, its companion
 project, maintained by the same author: the ammo.js WASM build packaged as one typed ESM namespace
-(`import * as bullet from 'bullet-ts'`) that boots its WASM with a top-level `await`, so it is
-ready before any importer runs.
+that boots its WASM with a top-level `await`, so it is ready before any importer runs. Wasmotion
+ships a copy of it inside the package, as `wasmotion/bullet` — there is nothing else to install
+or initialise.
 
 On top of that, Wasmotion builds and frees the dynamics world, turns entities into rigid bodies,
 and adds the character controller, raycasts and collision callbacks — while `fps.world` stays

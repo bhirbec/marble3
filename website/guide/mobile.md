@@ -16,10 +16,10 @@ Add `?touch` to any URL to develop the touch UI with a mouse; pass
 ## Landscape
 
 A first-person world held upright is a sliver of view with crowded controls. From
-`@maomi/sge/orientation`:
+`wasmotion/orientation`:
 
 ```ts
-import { mountOrientationPrompt } from '@maomi/sge/orientation';
+import { mountOrientationPrompt } from 'wasmotion/orientation';
 const dispose = mountOrientationPrompt(el);   // overlay: "Rotate your device"
 ```
 
@@ -31,7 +31,7 @@ the prompt simply asks.
 ## Fullscreen
 
 ```ts
-import { mountFullscreenButton } from '@maomi/sge/fullscreen';
+import { mountFullscreenButton } from 'wasmotion/fullscreen';
 const dispose = mountFullscreenButton(el);    // ⛶ button, top-right
 ```
 

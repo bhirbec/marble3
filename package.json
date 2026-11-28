@@ -1,12 +1,22 @@
 {
-  "name": "@maomi/sge",
-  "version": "0.1.0",
-  "description": "Wasmotion — a small TypeScript 3D game engine: Three.js rendering, Bullet physics (WASM), an FPS player with desktop + touch controls, voxel terrain, and a DOM HUD.",
-  "private": true,
+  "name": "wasmotion",
+  "version": "0.2.0",
+  "description": "A small TypeScript 3D game engine for the browser: Three.js rendering, Bullet physics in WebAssembly (bundled), an FPS player with desktop + touch controls, voxel terrain, and a DOM HUD.",
+  "keywords": [
+    "game-engine",
+    "3d",
+    "threejs",
+    "bullet",
+    "physics",
+    "webassembly",
+    "wasm",
+    "fps",
+    "voxel"
+  ],
   "type": "module",
   "license": "MIT",
   "author": "Benoit Hirbec",
-  "homepage": "https://github.com/bhirbec/wasmotion#readme",
+  "homepage": "https://wasmotion.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bhirbec/wasmotion.git"
@@ -14,15 +24,19 @@
   "bugs": {
     "url": "https://github.com/bhirbec/wasmotion/issues"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/bullet/*.js"
+  ],
   "engines": {
     "node": ">=20"
   },
   "files": [
     "dist",
     "src",
+    "!src/bullet",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "types": "./dist/index.d.ts",
   "exports": {
@@ -173,31 +187,34 @@
     "./world-label": {
       "types": "./dist/world-label.d.ts",
       "default": "./dist/world-label.js"
+    },
+    "./bullet": {
+      "types": "./dist/bullet/index.d.ts",
+      "default": "./dist/bullet/index.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "npm run embed:bullet && tsc -p tsconfig.build.json && node scripts/embed-bullet.mjs dist/bullet",
     "watch": "tsc -p tsconfig.build.json --watch",
     "prepare": "npm run build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "npm run embed:bullet && tsc --noEmit",
     "lint": "eslint src tests",
     "test": "vitest run --project unit",
     "test:browser": "vitest run --project browser",
-    "test:all": "vitest run"
+    "test:all": "vitest run",
+    "embed:bullet": "node scripts/embed-bullet.mjs src/bullet"
   },
-  "peerDependencies": {
-    "bullet-ts": "*",
+  "dependencies": {
+    "@types/three": "^0.163.0",
     "three": "^0.163.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
-    "@types/three": "^0.163.0",
     "@vitest/browser": "^3.2.7",
     "bullet-ts": "github:bhirbec/bullet-ts#v1.2.0",
     "eslint": "^9.39.5",
     "jsdom": "^26.1.0",
     "playwright": "^1.62.1",
-    "three": "^0.163.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.68.0",
     "vitest": "^3.2.7"

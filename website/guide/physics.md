@@ -1,8 +1,9 @@
 # Physics
 
-Wasmotion uses [Bullet](https://pybullet.org/wordpress/) compiled to WASM, through the
-`bullet-ts` package. The engine hides the ceremony but not the world: `fps.world` is a real
-`btDiscreteDynamicsWorld` you can reach for anything the wrappers don't cover.
+Wasmotion uses [Bullet](https://pybullet.org/wordpress/) compiled to WASM, through a copy of
+[bullet-ts](https://github.com/bhirbec/bullet-ts) that ships inside the package. The engine hides
+the ceremony but not the world: `fps.world` is a real `btDiscreteDynamicsWorld` you can reach for
+anything the wrappers don't cover.
 
 ## The world
 
@@ -11,6 +12,20 @@ Wasmotion uses [Bullet](https://pybullet.org/wordpress/) compiled to WASM, throu
 the engine creates, it also frees; if you construct raw `bullet.*` objects yourself, freeing
 them is on you (`bullet.destroy`).
 
+The raw Bullet API is the `wasmotion/bullet` subpath — the same instance the engine runs, so its
+objects can go straight into `fps.world`:
+
+```ts
+import * as bullet from 'wasmotion/bullet';
+
+const gravity = new bullet.btVector3(0, -20, 0);
+fps.world.setGravity(gravity);
+bullet.destroy(gravity); // the world copied it
+```
+
+Do not install or import `bullet-ts` next to Wasmotion: it would load a second WASM runtime whose
+objects the engine's world cannot use.
+
 Bodies enter the world through entities: `fps.add(entity)` calls the entity's
 `registerPhysics(world)`. Anything implementing that pair of methods participates —
 including [voxel terrain](/guide/terrain), which registers bodies lazily.
@@ -18,7 +33,7 @@ including [voxel terrain](/guide/terrain), which registers bodies lazily.
 ## Raycasts
 
 ```ts
-import { computeClosestCollision, raycastFromCamera } from '@maomi/sge/physics';
+import { computeClosestCollision, raycastFromCamera } from 'wasmotion/physics';
 
 const hit = computeClosestCollision(fps.world, from, to);
 // → { position, normal, distance, entityId } | null

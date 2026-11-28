@@ -3,7 +3,7 @@
 ## Skybox
 
 ```ts
-import { createSkybox } from '@maomi/sge/skybox';
+import { createSkybox } from 'wasmotion/skybox';
 fps.scene.add(createSkybox('/assets/skybox/night'));
 ```
 
@@ -32,13 +32,13 @@ frustum:
 ## Backdrops
 
 For orbit scenes that don't want a skybox, `stageBackdrop(centre, edge, lattice)` (from
-`@maomi/sge/backdrop`) paints a lit-stage gradient onto `scene.background`: a pool of light
+`wasmotion/backdrop`) paints a lit-stage gradient onto `scene.background`: a pool of light
 in the middle, vignetted corners, a faint lattice for texture. Made for board games viewed
 from above.
 
 ## Scene transitions
 
-`fadeOut()` / `fadeIn()` (from `@maomi/sge/transition`) drive a full-screen black overlay —
+`fadeOut()` / `fadeIn()` (from `wasmotion/transition`) drive a full-screen black overlay —
 a module singleton that survives route changes, so a world swap can fade through black:
 
 ```ts

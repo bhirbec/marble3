@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 
-import * as bullet from 'bullet-ts';
+import * as bullet from '../../src/bullet';
 
 import { Box, Icosahedron, Sphere, convexHullShape } from '../../src/object';
 import type { EntityShape } from '../../src/entity';

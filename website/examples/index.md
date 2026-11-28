@@ -1,6 +1,6 @@
 # Examples
 
-Every example runs **the real engine, in this page** — the site consumes `@maomi/sge` as an
+Every example runs **the real engine, in this page** — the site consumes `wasmotion` as an
 npm package exactly the way your app would. Click ▶ and the demo takes over the screen;
 <kbd>Esc</kbd> or ✕ closes it (in FPS demos, press <kbd>Esc</kbd> once to release the mouse,
 again to close).

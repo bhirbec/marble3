@@ -3,7 +3,7 @@
 Swap the fixed camera for someone who can walk.
 
 ```ts
-import { Player } from '@maomi/sge/player';
+import { Player } from 'wasmotion/player';
 
 export const createGame = (): HTMLElement => {
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 4000);

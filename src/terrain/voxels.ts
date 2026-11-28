@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import * as bullet from 'bullet-ts';
+import * as bullet from '../bullet';
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 
 import type { FPS } from '../index';

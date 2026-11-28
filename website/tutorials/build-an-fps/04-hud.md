@@ -41,7 +41,7 @@ element bookkeeping on your side.
 If you used `player.inventory` in part 3, render it:
 
 ```ts
-import { createInventoryHud } from '@maomi/sge/inventory';
+import { createInventoryHud } from 'wasmotion/inventory';
 
 const el = fps.start(player);
 createInventoryHud(player.inventory, el);

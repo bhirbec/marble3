@@ -35,7 +35,7 @@ map a Bullet hit back to your object.
 
 ### Ready-made primitives
 
-`Box`, `Sphere`, `Icosahedron`, `Torus` (from `@maomi/sge/object`) build the shape and the
+`Box`, `Sphere`, `Icosahedron`, `Torus` (from `wasmotion/object`) build the shape and the
 matching geometry from friendly dimensions. The icosahedron and torus collide via a convex
 hull of their vertices (`convexHullShape`) — exact for convex geometry, a filled-in solid
 for anything with holes.

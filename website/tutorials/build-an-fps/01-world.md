@@ -23,9 +23,9 @@ sizes its canvas to the window.
 ```ts
 // game.ts
 import * as THREE from 'three';
-import { FPS } from '@maomi/sge';
-import { defaultLights } from '@maomi/sge/lights';
-import { Grid } from '@maomi/sge/terrain/grid';
+import { FPS } from 'wasmotion';
+import { defaultLights } from 'wasmotion/lights';
+import { Grid } from 'wasmotion/terrain/grid';
 
 export const createGame = (): HTMLElement => {
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 4000);
@@ -45,7 +45,7 @@ Run `vite` and you have a floor under a default sky-less void, lit and shadowed.
 ## Add a sky
 
 ```ts
-import { createSkybox } from '@maomi/sge/skybox';
+import { createSkybox } from 'wasmotion/skybox';
 
 fps.scene.add(createSkybox('/assets/skybox/night'));
 ```
