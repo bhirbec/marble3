@@ -2,14 +2,37 @@ import { defineConfig } from 'vitepress';
 
 import typedocSidebar from '../reference/typedoc-sidebar.json';
 
+const SITE = 'https://wasmotion.com';
+const description =
+  'Wasmotion is a lightweight 3D game engine for small web games: TypeScript on Three.js, with Bullet physics compiled to WebAssembly.';
+
 export default defineConfig({
   title: 'Wasmotion',
-  description: 'Wasmotion — a small TypeScript 3D game engine on Three.js and Bullet physics.',
-  // Pairs with the CloudFront function that rewrites extensionless paths to .html.
+  description,
+  // GitHub Pages serves /guide/x from guide/x.html; the legacy CloudFront site rewrites it.
   cleanUrls: true,
-  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }]],
+  sitemap: { hostname: SITE, transformItems: (items) => items.filter((i) => !i.url.startsWith('404')) },
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
+    ['meta', { name: 'theme-color', content: '#654ff0' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'Wasmotion' }],
+    ['meta', { property: 'og:description', content: description }],
+    ['meta', { name: 'twitter:card', content: 'summary' }],
+  ],
+  transformHead({ pageData }) {
+    if (pageData.relativePath === '404.md') return [];
+    const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '');
+    const url = `${SITE}/${path}`;
+    return [
+      ['link', { rel: 'canonical', href: url }],
+      ['meta', { property: 'og:url', content: url }],
+      ['meta', { property: 'og:title', content: pageData.title ? `${pageData.title} | Wasmotion` : 'Wasmotion' }],
+    ];
+  },
   themeConfig: {
-    logo: '/logo.svg',
+    logo: { src: '/logo.svg', alt: '' },
+    siteTitle: '<span class="wm-wasm">Wasm</span><span class="wm-otion">otion</span>',
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Tutorial', link: '/tutorials/build-an-fps/01-world' },
@@ -62,7 +85,10 @@ export default defineConfig({
     },
     search: { provider: 'local' },
     socialLinks: [{ icon: 'github', link: 'https://github.com/bhirbec/wasmotion' }],
-    footer: { message: 'MIT licensed.' },
+    footer: {
+      message:
+        'MIT licensed. Physics by <a href="https://github.com/bulletphysics/bullet3">Bullet</a> via <a href="https://github.com/kripken/ammo.js">ammo.js</a> and <a href="https://github.com/bhirbec/bullet-ts">bullet-ts</a>.',
+    },
   },
   vite: {
     // The two settings every Wasmotion consumer needs (see the getting-started guide), plus the

@@ -5,7 +5,7 @@ A small TypeScript 3D game engine: [Three.js](https://threejs.org) rendering,
 desktop + touch controls, voxel terrain, and a slot-based DOM HUD. A game is a function
 that returns an `HTMLElement`; `disposeGame(el)` tears everything down, physics included.
 
-**Docs, tutorials, and live examples: [sge.maomi.ai](https://sge.maomi.ai)**
+**Docs, tutorials, and live examples: [wasmotion.com](https://wasmotion.com)**
 
 ```ts
 import * as THREE from 'three';
@@ -59,8 +59,8 @@ build: { target: 'es2022' },               // top-level await
 | `src/` | the engine (published as `dist/` + `src/`) |
 | `tests/unit/` | vitest + jsdom — HUD, inventory, loading gate, styles |
 | `tests/browser/` | vitest browser mode (chromium) — physics, entities, terrain, lifecycle |
-| `website/` | VitePress docs site with live demos, deployed at sge.maomi.ai |
-| `aws/` | CDK: S3 + CloudFront + Route53 for the site (assumes the maomi.ai zone exists) |
+| `website/` | VitePress docs site with live demos, deployed to GitHub Pages at wasmotion.com |
+| `aws/` | CDK: S3 + CloudFront + Route53 for the legacy copy at sge.maomi.ai |
 
 ## Development
 
@@ -74,6 +74,13 @@ cd website && npm ci && npm run dev   # docs at localhost:5173 (build the packag
 ```
 
 ## Deploying the website
+
+Every push to `main` runs `.github/workflows/pages.yml`, which builds the package and the site
+and publishes `website/.vitepress/dist` to GitHub Pages. The custom domain is the apex
+`wasmotion.com` (GoDaddy DNS: the four GitHub Pages `A`/`AAAA` records on `@`, `www` a CNAME to
+`bhirbec.github.io`); GitHub redirects `www` and `bhirbec.github.io/wasmotion` to it.
+
+The older copy at sge.maomi.ai is still the CDK stack in `aws/`:
 
 ```sh
 cd aws && npm ci && npx cdk deploy sge-website   # once, creates S3+CloudFront+DNS
