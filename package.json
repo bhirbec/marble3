@@ -1,6 +1,6 @@
 {
   "name": "wasmotion",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A small TypeScript 3D game engine for the browser: Three.js rendering, Bullet physics in WebAssembly (bundled), an FPS player with desktop + touch controls, voxel terrain, and a DOM HUD.",
   "keywords": [
     "game-engine",
@@ -211,7 +211,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@vitest/browser": "^3.2.7",
-    "bullet-ts": "github:bhirbec/bullet-ts#v1.2.0",
+    "bullet-ts": "github:bhirbec/bullet-ts#d09a11991351fc505d69f8f0d57d88c86922bc90",
     "eslint": "^9.39.5",
     "jsdom": "^26.1.0",
     "playwright": "^1.62.1",
