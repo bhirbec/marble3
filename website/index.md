@@ -65,7 +65,7 @@ Install it with `npm install wasmotion` (or `yarn add wasmotion`); the
 [getting-started guide](/guide/getting-started) covers the setup, including the two Vite
 settings that projects on Vite 7 or older need.
 
-<LiveDemo demo="physics-playground" label="Run the physics playground" />
+<LiveDemo demo="space-world" label="Walk the Solar System" />
 
 ## Physics: Bullet, compiled to WebAssembly
 

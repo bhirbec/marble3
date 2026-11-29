@@ -17,7 +17,7 @@ const halfBlockSize = blockSize * 0.5;
 // module gives CharacterEntity/PhysicEntity new class identities, which makes
 // `x instanceof CharacterEntity` false for already-constructed entities (and the player
 // silently stops being streamed → falls through the terrain). Same reason
-// isPhysicsRegistrable (engine/index.tsx) is duck-typed.
+// isPhysicsRegistrable (index.ts) is duck-typed.
 const isMovingBody = (e: unknown): e is PhysicEntity | CharacterEntity => {
   const c = e as Partial<PhysicEntity & CharacterEntity> | undefined;
   return !!c?.body && ((c.mass ?? 0) > 0 || !!c.controller);

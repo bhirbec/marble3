@@ -74,6 +74,7 @@ export default defineConfig({
           text: 'Examples',
           items: [
             { text: 'Overview', link: '/examples/' },
+            { text: 'Space world', link: '/examples/space-world' },
             { text: 'Physics playground', link: '/examples/physics-playground' },
             { text: 'Voxel world', link: '/examples/voxel-world' },
             { text: 'Fractal garden', link: '/examples/fractal-garden' },
@@ -95,5 +96,7 @@ export default defineConfig({
     optimizeDeps: { exclude: ['wasmotion'] },
     build: { target: 'es2022' },
     server: { fs: { allow: ['..', '../..'] } },
+    // The linked package (file:..) would otherwise bring its own copy of three.
+    resolve: { dedupe: ['three'] },
   },
 });

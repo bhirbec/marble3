@@ -74,7 +74,7 @@ export const computeClosestCollision = (world: bullet.btDiscreteDynamicsWorld, s
     const hitNormalWorld = rayCallback.get_m_hitNormalWorld();
 
     // Resolve the hit collision object back to its engine entity id — same pattern
-    // the engine's collision loop uses (manageCollisions in engine/index.tsx).
+    // the engine's collision loop uses (FPS.manageCollisions in index.ts).
     const hitObject = rayCallback.get_m_collisionObject();
     const entityId: string | undefined = (hitObject.getCollisionShape() as EntityShape).getEntityId();
 
