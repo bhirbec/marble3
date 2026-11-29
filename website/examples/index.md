@@ -7,6 +7,7 @@ again to close).
 
 | Example | What it shows |
 | --- | --- |
+| [Space world](/examples/space-world) | `GraphicEntity` orbits, billboard labels, weightless rigid bodies |
 | [Physics playground](/examples/physics-playground) | `FPS`, `Player`, every primitive body, look-at cursor |
 | [Voxel world](/examples/voxel-world) | `VoxelTerrain`, skybox, streamed physics |
 | [Fractal garden](/examples/fractal-garden) | `Game` (orbit scene), `stageBackdrop`, `onFrame` |

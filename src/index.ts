@@ -181,7 +181,7 @@ export class FPS extends BaseGame {
   private disposePhysics: () => void;
   // The loading screen (it gates world entry on asset readiness — unrelated to WorldGate
   // portals): hooked to the loading manager HERE, in the constructor — before any
-  // world code can request an asset (see engine/loading.ts on why timing matters). Its
+  // world code can request an asset (see loading.ts on why timing matters). Its
   // overlay element is attached to the container in start().
   private loadingScreen: { overlay: HTMLElement; dismiss: () => void };
 
@@ -380,7 +380,7 @@ export class FPS extends BaseGame {
 // ---------------------------------------------------------------------------------------
 // Root barrel: the whole public surface, so a consumer can import everything from the
 // package root without knowing the file layout. The per-module deep imports
-// ('engine/player', 'engine/entity', …) keep working and stay the primary style here.
+// ('wasmotion/player', 'wasmotion/entity', …) keep working and stay the primary style here.
 export * from './backdrop';
 export * from './billboard';
 export * from './bubble';

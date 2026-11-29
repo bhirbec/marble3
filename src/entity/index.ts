@@ -1,5 +1,4 @@
-// Barrel for the entity module so `engine/entity` keeps resolving here after the split into
-// graphic.tsx / physic.tsx / character.tsx (+ character-controller.tsx).
+// Barrel for `wasmotion/entity`: graphic.ts, physic.ts, character.ts and character-controller.ts.
 export { GraphicEntity } from './graphic';
 export { PhysicEntity } from './physic';
 export { CharacterEntity } from './character';

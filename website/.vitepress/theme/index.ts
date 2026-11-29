@@ -8,7 +8,7 @@ import './custom.css';
 
 export default {
   extends: DefaultTheme,
-  Layout: () => h(DefaultTheme.Layout, null, { 'home-hero-image': () => h(HeroScene) }),
+  Layout: () => h(DefaultTheme.Layout, null, { 'home-hero-before': () => h(HeroScene) }),
   enhanceApp({ app }) {
     app.component('LiveDemo', LiveDemo);
   },

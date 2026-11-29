@@ -20,3 +20,10 @@
 
 .wm-wasm { color: var(--wm-wasm); -webkit-text-fill-color: var(--wm-wasm); }
 .wm-otion { color: var(--wm-otion); -webkit-text-fill-color: var(--wm-otion); }
+
+/* The hero's live world (HeroScene.vue) sits behind the hero text. */
+.VPHome { position: relative; }
+.VPHome .VPHero { position: relative; z-index: 1; }
+@media (min-width: 960px) {
+  .VPHome .VPHero .main { max-width: 560px; }
+}

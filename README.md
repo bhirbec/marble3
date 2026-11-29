@@ -81,7 +81,7 @@ npm test                     # unit project
 npm run test:browser         # browser project (npx playwright install chromium once)
 npm run typecheck && npm run lint
 
-cd website && npm ci && npm run dev   # docs at localhost:5173 (build the package first)
+cd website && npm ci && npm run docs:api && npm run dev   # docs at localhost:5173 (build the package first)
 ```
 
 ## Deploying the website
