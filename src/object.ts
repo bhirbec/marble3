@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import * as bullet from './bullet';
 
 import { PhysicEntity, PhysicEntityOptions } from './entity';
+import { forgetSphere, rememberSphere } from './entity/smooth-edges';
 
 // Box/Sphere just turn friendly dimensions into a shape + geometry; everything else
 // (mass, material, shadows — see PhysicEntityOptions) is inherited and forwarded to
@@ -33,6 +34,12 @@ export class Sphere extends PhysicEntity {
       shape: new bullet.btSphereShape(radius),
       geometry: new THREE.SphereGeometry(radius),
     });
+    rememberSphere(this.body, radius); // a smoothed mesh puts its contact point under the centre
+  }
+
+  dispose() {
+    if (!this.disposed) forgetSphere(this.body);
+    super.dispose();
   }
 }
 

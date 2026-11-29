@@ -2,6 +2,13 @@ import * as THREE from 'three';
 import * as bullet from '../bullet';
 
 import { PhysicEntity } from './physic';
+import { EdgeSmoother, smoothEdges, stopSmoothing } from './smooth-edges';
+
+export interface StaticMeshOptions {
+  /* Corrects contacts on the edges and vertices where faces meet within this many degrees (true: 45),
+     so a ball crosses them as it would a smooth surface; see smooth-edges.ts. Off by default. */
+  smoothEdges?: boolean | number;
+}
 
 /* A static entity whose collision IS an arbitrary mesh. The visual is that same THREE
    object — or, when a separate `visual` is given, collision and rendering split: pass a
@@ -19,14 +26,26 @@ export class StaticMesh extends PhysicEntity {
   readonly triangles: number;
   readonly storedTriangles: number;
   private owned: { shapes: bullet.btCollisionShape[]; meshes: bullet.btTriangleMesh[] };
+  private smoother?: EdgeSmoother;
 
-  constructor(root: THREE.Object3D, visual?: THREE.Object3D) {
+  constructor(root: THREE.Object3D, visual?: THREE.Object3D, { smoothEdges: smooth = false }: StaticMeshOptions = {}) {
     const built = buildCompoundMeshShape(root);
     super({ mass: 0, shape: built.shape }); // static; no generated geometry — we supply the mesh as our visual
     this.owned = built.owned;
     this.triangles = built.triangles;
     this.storedTriangles = built.storedTriangles;
+    if (smooth !== false) this.smoother = new EdgeSmoother(worldTriangles(root), smooth === true ? 45 : smooth);
     this.three.add(visual ?? root);
+  }
+
+  registerPhysics(world: bullet.btDiscreteDynamicsWorld) {
+    super.registerPhysics(world);
+    if (this.smoother) smoothEdges(world, this.body, this.smoother);
+  }
+
+  unregisterPhysics(world: bullet.btDiscreteDynamicsWorld) {
+    if (this.smoother) stopSmoothing(this.body);
+    super.unregisterPhysics(world);
   }
 
   dispose() {
@@ -162,6 +181,25 @@ function buildCompoundMeshShape(root: THREE.Object3D): {
   bullet.destroy(nb);
   bullet.destroy(nc);
   return { shape: compound, owned, triangles, storedTriangles };
+}
+
+/* Every triangle of the hierarchy as the collision bakes it, in world space: the body's own frame
+   at construction, which is identity. */
+function worldTriangles(root: THREE.Object3D): number[] {
+  const out: number[] = [];
+  const v = new THREE.Vector3();
+  root.traverse((obj) => {
+    const m = obj as THREE.Mesh;
+    if (!m.isMesh || !m.geometry?.attributes?.position) return;
+    const pos = m.geometry.attributes.position;
+    const index = m.geometry.index;
+    const count = index ? index.count : pos.count;
+    for (let i = 0; i < count; i++) {
+      v.fromBufferAttribute(pos, index ? index.getX(i) : i).applyMatrix4(m.matrixWorld);
+      out.push(v.x, v.y, v.z);
+    }
+  });
+  return out;
 }
 
 // TRS-decomposition fidelity check: tolerant enough for float noise, strict enough to

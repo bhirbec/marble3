@@ -53,6 +53,18 @@ new StaticMesh(proxyRoot, visualRoot)  // decimated collider + full visual
 Instanced geometry is shared, not duplicated: a glTF that places one pillar four times
 stores its triangles (and BVH) once, referenced by four compound-shape children.
 
+Rolling or bouncing balls on a triangulated surface such as terrain want `smoothEdges`:
+
+```ts
+new StaticMesh(terrain, undefined, { smoothEdges: true })  // or a fold angle in degrees; true is 45
+```
+
+Bullet collides a body over one triangle with its neighbours' shared edges too, at a tilted
+normal, so a ball crossing a flat mesh is kicked sideways or hops. With `smoothEdges`, a contact on
+an edge or vertex where the faces meet within the angle is moved onto the face under the body's
+centre (normal, and for a `Sphere` both contact points). Edges the mesh ends at and sharper folds
+keep Bullet's contact. It uses the WASM instance's one contact-added callback.
+
 ## CharacterEntity
 
 A dynamic body set up the way Bullet's manual recommends for characters: angular factor 0
