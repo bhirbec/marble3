@@ -436,8 +436,8 @@
   }
 }
 
-/* A full-screen example stage owns the page: nothing behind it scrolls. */
-html.wm-stage-open, html.wm-stage-open body { overflow: hidden; }
+/* A play page is the game: nothing behind it scrolls. */
+html.wm-playing, html.wm-playing body { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   :root[data-art='arcade'] .VPButton:active { transform: none; }
@@ -447,4 +447,11 @@ html.wm-stage-open, html.wm-stage-open body { overflow: hidden; }
 @media (min-width: 1280px) {
   .wm-gallery-page .VPDoc .container,
   .wm-gallery-page .VPDoc .content-container { max-width: 1080px !important; }
+}
+
+/* Sidebar pages sit indented under their section, on a rule. */
+.VPSidebarItem.level-0 > .items {
+  margin-left: 2px;
+  padding-left: 14px;
+  border-left: 1px solid var(--vp-c-divider);
 }

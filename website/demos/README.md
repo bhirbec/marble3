@@ -20,12 +20,13 @@ demos/
 | `play()` | adds the player and returns what removes it; absent for orbit scenes |
 | `dispose()` | frees what `disposeGame` does not (materials a terrain shares, a sky that is not an entity) |
 
-The site's stage (`.vitepress/theme/gallery/stage.ts`) does the rest: it sizes the renderer to
-its box, pauses the world off screen, calls `play` only in full screen — the player's keys,
-pointer lock and touch stick listen on the whole document — and on leaving calls `disposeGame`,
-then `dispose`. Examples are started with `fps.start({ camera })` for that reason: the player
-arrives later.
+The site's stage (`.vitepress/theme/gallery/stage.ts`) does the rest. On an example page it sizes
+the renderer to the preview box, tours, takes no input and pauses off screen. On the play page
+(`play/<id>`, the whole window) it calls `play` straight away — the player's keys, pointer lock and
+touch stick listen on the whole document, which only that page can give them. Leaving either calls
+`disposeGame`, then `dispose`. Examples are started with `fps.start({ camera })` for that reason:
+the player arrives later.
 
 To add one: a directory with an `index.ts` exporting `mount`, an entry in
-`.vitepress/theme/gallery/catalog.ts`, and a page in `examples/` with
-`<ClientOnly><ExampleStage id="<id>" /></ClientOnly>`.
+`.vitepress/theme/gallery/entries.ts` (its play page follows from it), and a page in `examples/`
+with `<ClientOnly><ExampleStage id="<id>" /></ClientOnly>`.

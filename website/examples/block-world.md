@@ -1,7 +1,7 @@
 # Block world
 
 An island of moss-topped columns over plum soil, with slate, amber and glowing crystal veins
-wherever a cliff cuts into the rock. Press **Explore** and walk it: click (or <kbd>Q</kbd>) digs the
+wherever a cliff cuts into the rock. Press **Play** and walk it: click (or <kbd>Q</kbd>) digs the
 column under the dot down a block, right click (or <kbd>E</kbd>) builds it up, and
 **New island** rolls another seed. On a phone, **Dig** and **Build** sit at the top.
 
@@ -11,11 +11,9 @@ face is painted pixel by pixel at start-up, so there is nothing to download.
 
 <ClientOnly><ExampleStage id="block-world" /></ClientOnly>
 
-## The whole game
+## Source
 
-<<< @/demos/block-world/index.ts
-
-<<< @/demos/block-world/tiles.ts
+The example is one folder, [`website/demos/block-world/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/block-world): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/index.ts) (the game), [`tiles.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/tiles.ts) (the painted block faces).
 
 Things to notice:
 
