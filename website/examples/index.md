@@ -23,7 +23,7 @@ distances follow the square root of the real ones — so every planet is a walk 
 **Play**, walk out to one, aim and click for its facts. Maomi's links into its other worlds and
 its menus are left out.
 
-**Source:** [`website/demos/solar-system/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/solar-system): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/index.ts) (the world), [`bodies.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/bodies.ts) (the planets, spacecraft and their facts), [`planet.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/planet.ts) (a planet), [`prop.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/prop.ts) (a spacecraft model), [`info-card.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/info-card.ts) (the facts card), [`credits.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/credits.ts) (whose assets these are); textures, sky and models in [`assets/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/solar-system/assets). Ported from [bhirbec/maomi](https://github.com/bhirbec/maomi) `app/src/games/space` at `00482fb`.
+**Source:** [`website/demos/solar-system/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/solar-system): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/index.ts) (the world), [`bodies.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/bodies.ts) (the planets, spacecraft and their facts), [`planet.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/planet.ts) (a planet), [`prop.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/prop.ts) (a spacecraft model), [`info-card.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/info-card.ts) (the facts card), [`credits.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/credits.ts) (whose assets these are); textures, sky and models in [`assets/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/solar-system/assets). Ported from [Maomi](https://maomi.ai)'s `app/src/games/space` (its private repository, at `00482fb`).
 
 <ExampleCredits id="solar-system" />
 
@@ -46,7 +46,7 @@ touched asked a quiz question from its content service. Here the panel and the q
 the field holds diamonds: press **Play**, walk over one or aim at it and click to pick it up. As in
 Maomi, every fifth find doubles your speed, and when the field is empty another shower falls.
 
-**Source:** [`website/demos/asteroid-world/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/asteroid-world): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/index.ts) (the world), [`diamond.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/diamond.ts) (a diamond), [`materials.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/materials.ts) (the rubble), [`credits.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/credits.ts) (whose sky it is); the sky in [`assets/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/asteroid-world/assets). Ported from [bhirbec/maomi](https://github.com/bhirbec/maomi) `app/src/games/asteroid` at `00482fb`; the diamond is the cut of Maomi's Gems 2048 gems.
+**Source:** [`website/demos/asteroid-world/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/asteroid-world): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/index.ts) (the world), [`diamond.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/diamond.ts) (a diamond), [`materials.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/materials.ts) (the rubble), [`credits.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/credits.ts) (whose sky it is); the sky in [`assets/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/asteroid-world/assets). Ported from [Maomi](https://maomi.ai)'s `app/src/games/asteroid` (its private repository, at `00482fb`); the diamond is the cut of Maomi's Gems 2048 gems.
 
 <ExampleCredits id="asteroid-world" />
 
@@ -63,28 +63,25 @@ Things to notice:
 
 <ExampleStage id="block-world" />
 
-An island of moss-topped columns over plum soil, with slate, amber and glowing crystal veins
-wherever a cliff cuts into the rock. Press **Play** and walk it: click (or <kbd>Q</kbd>) digs the
-column under the dot down a block, right click (or <kbd>E</kbd>) builds it up, and
-**New island** rolls another seed. On a phone, **Dig** and **Build** sit at the top.
+Maomi's block world, its first voxel prototype: a 100-block field of steep simplex terrain under
+a pale blue sky, every column topped with grass over dirt, with stone, coal and iron showing
+wherever a cliff cuts through a vein. Press **Play** to walk it, and reshape it from the
+**Terrain** panel: width, seed, the terrain noise, and each ore's scarcity and scale. Maomi's
+⌂ gate and world menu are left out, and its terrain starts lower: its own settings ask for about
+270,000 visible blocks, more than VoxelTerrain can draw.
 
-It is a backport of Maomi's voxel sandbox: the same `VoxelTerrain` and the same ore rule — 3D
-simplex noise per resource, the first one above its threshold wins. Its look is its own: every
-face is painted pixel by pixel at start-up, so there is nothing to download.
-
-**Source:** [`website/demos/block-world/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/block-world): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/index.ts) (the game), [`tiles.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/tiles.ts) (the painted block faces).
+**Source:** [`website/demos/block-world/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/block-world): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/index.ts) (the world), [`materials.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/materials.ts) (the blocks and ore veins), [`panel.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/panel.ts) (the terrain panel), [`credits.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/credits.ts) (whose textures they are); the six block tiles in [`assets/blocks/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/block-world/assets/blocks). Ported from [Maomi](https://maomi.ai)'s `app/src/games/minecraft` (its private repository, at `00482fb`).
 
 <ExampleCredits id="block-world" />
 
 Things to notice:
 
-- The `MaterialMap` gets every block's `(x, y, z)` and the terrain: the top block of a column is
-  moss, the ones a cliff exposes are whatever the ore noise says.
-- A material can be an array of six, one per face — moss on top, soil underneath, a mossy edge
+- The `MaterialMap` is called for every block's `(x, y, z)`: the top block of a column is grass,
+  the rest take the first ore whose 3D simplex noise rises above its scarcity, else dirt.
+- A material can be an array of six, one per face — grass on top, dirt underneath, a grassy edge
   on the sides.
-- Editing is the height map plus two public calls: `generateMeshes()` redraws the blocks, and
-  `unregisterPhysics(world)` drops the streamed collision bodies so the next frame streams new
-  ones around everything that moves.
+- The panel edits `terrain.noiseParams` and the ore table in place, then calls `generate()`; the
+  terrain streams fresh collision bodies around everything that moves on the next frame.
 
 ## Board scene {#board-scene}
 
