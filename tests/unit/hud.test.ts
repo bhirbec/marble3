@@ -64,6 +64,21 @@ describe('bar', () => {
     hud.bar('hp', { value: -5, max: 100, color: 'red' });
     expect(fill.style.width).toBe('0%');
   });
+
+  it('shows an empty bar when max is zero', () => {
+    hud.bar('hp', { value: 5, max: 0, color: 'red' });
+    const fill = hud.root.querySelector('div[style*="width"] > div') as HTMLElement;
+    expect(fill.style.width).toBe('0%');
+  });
+});
+
+describe('pointer events', () => {
+  it('lets clicks through to the world everywhere but on its buttons', () => {
+    hud.text('score', 'Score: 1');
+    hud.button('go', 'Go', () => {});
+    expect(hud.root.style.pointerEvents).toBe('none');
+    expect(hud.root.querySelector('button')!.style.pointerEvents).toBe('auto');
+  });
 });
 
 describe('hint', () => {
@@ -95,6 +110,21 @@ describe('banner and dialog', () => {
     expect(onClose).toHaveBeenCalledOnce();
     hud.dialog(null);
     expect(hud.root.querySelector('h2')).toBeNull();
+  });
+
+  it('a click on the dimmed world fires onClose of the dialog showing; one inside the card does not', () => {
+    const replaced = vi.fn();
+    const onClose = vi.fn();
+    hud.dialog({ title: 'First', lines: [], onClose: replaced });
+    hud.dialog({ title: 'Rules', lines: [], onClose });
+    expect(hud.root.querySelectorAll('h2').length).toBe(1);
+
+    const card = hud.root.querySelector('h2')!.parentElement!;
+    card.click();
+    expect(onClose).not.toHaveBeenCalled();
+    card.parentElement!.click();
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(replaced).not.toHaveBeenCalled();
   });
 });
 

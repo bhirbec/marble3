@@ -19,6 +19,18 @@ describe('suspendInput / restoreInput', () => {
     expect((cursor as unknown as { setActive: ReturnType<typeof vi.fn> }).setActive).toHaveBeenLastCalledWith(true);
   });
 
+  it('releases the pointer lock the page holds', () => {
+    const exitPointerLock = vi.fn();
+    Object.defineProperties(document, {
+      pointerLockElement: { value: document.body, configurable: true },
+      exitPointerLock: { value: exitPointerLock, configurable: true },
+    });
+    suspendInput(fakePlayer());
+    expect(exitPointerLock).toHaveBeenCalledOnce();
+    Reflect.deleteProperty(document, 'pointerLockElement');
+    Reflect.deleteProperty(document, 'exitPointerLock');
+  });
+
   it('works without a cursor', () => {
     const player = fakePlayer();
     suspendInput(player);

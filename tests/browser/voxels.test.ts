@@ -51,7 +51,7 @@ describe('VoxelTerrain meshes', () => {
     t.dispose();
   });
 
-  it('greedy merging emits far fewer instances than one per block column', () => {
+  it('draws only the blocks with a face showing, fewer than every block of every column', () => {
     const t = new VoxelTerrain(16, undefined, NOISE, 'full');
     t.generate();
     const instances = t.three.children
@@ -59,7 +59,7 @@ describe('VoxelTerrain meshes', () => {
       .reduce((n, m) => n + m.count, 0);
     const totalBlocks = t.heightMap.flat().reduce((n, h) => n + Math.max(1, h), 0);
     expect(instances).toBeGreaterThan(0);
-    expect(instances).toBeLessThan(totalBlocks); // merged runs beat one instance per block
+    expect(instances).toBeLessThan(totalBlocks); // buried blocks are skipped
     t.dispose();
   });
 });

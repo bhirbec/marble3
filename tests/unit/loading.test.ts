@@ -58,6 +58,53 @@ describe('mountLoadingScreen', () => {
     screen.dismiss();
   });
 
+  it('stays up when another load starts inside the settle window', () => {
+    const fps = world();
+    mountLoadingScreen(fps);
+    const manager = THREE.DefaultLoadingManager;
+
+    manager.onStart?.('model.gltf', 0, 1);
+    manager.onLoad?.();
+    vi.advanceTimersByTime(200);
+    manager.onStart?.('model.bin', 1, 2); // a gltf asks for its buffers once its JSON has parsed
+    vi.advanceTimersByTime(1000);
+    expect(fps.resume).not.toHaveBeenCalled();
+
+    manager.onLoad?.();
+    vi.advanceTimersByTime(400);
+    expect(fps.resume).toHaveBeenCalledOnce();
+  });
+
+  it('gives up after 30 seconds, so an asset that never arrives cannot block entry', () => {
+    const fps = world();
+    mountLoadingScreen(fps);
+    THREE.DefaultLoadingManager.onStart?.('stuck.glb', 0, 1);
+    vi.advanceTimersByTime(29_000);
+    expect(fps.resume).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1_000);
+    expect(fps.resume).toHaveBeenCalledOnce();
+  });
+
+  it('keeps calling the handler it replaced, and takes its overlay away once dismissed', () => {
+    const manager = THREE.DefaultLoadingManager;
+    const before = manager.onProgress;
+    const own = vi.fn();
+    manager.onProgress = own;
+    const fps = world();
+    const screen = mountLoadingScreen(fps);
+    document.body.appendChild(screen.overlay);
+
+    manager.onProgress('a.webp', 1, 2);
+    expect(own).toHaveBeenCalledWith('a.webp', 1, 2);
+    screen.dismiss();
+    screen.dismiss();
+    expect(fps.resume).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(300);
+    expect(document.body.contains(screen.overlay)).toBe(false);
+    expect(manager.onProgress).toBe(own);
+    manager.onProgress = before;
+  });
+
   it('restores the manager callbacks it replaced', () => {
     const manager = THREE.DefaultLoadingManager;
     const before = { onStart: manager.onStart, onLoad: manager.onLoad };
