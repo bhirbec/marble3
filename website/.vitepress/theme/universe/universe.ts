@@ -164,7 +164,7 @@ export function mountUniverse(host: HTMLElement, { still }: { still: boolean }):
     const angle = 0.7 + Math.sin(seconds * 0.05) * 0.35;
     near.set(Math.cos(angle) * 17, 7 + Math.sin(seconds * 0.1), Math.sin(angle) * 17);
     const orbit = 0.9 + seconds * 0.015;
-    far.set(SYSTEM_AT.x + Math.cos(orbit) * 150, SYSTEM_AT.y + 95, SYSTEM_AT.z + Math.sin(orbit) * 150);
+    far.set(SYSTEM_AT.x + Math.cos(orbit) * 120, SYSTEM_AT.y + 62, SYSTEM_AT.z + Math.sin(orbit) * 120);
     const t = THREE.MathUtils.smootherstep(travel, 0, 1);
     camera.position.lerpVectors(near, far, t);
     look.set(0, 1.2, 0).lerp(lookFar, t);

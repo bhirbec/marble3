@@ -51,8 +51,8 @@ export const mount: MountExample = () => {
     camera,
     tour(seconds) {
       const a = 1.2 + seconds * 0.08;
-      camera.position.set(Math.cos(a) * 14, 4, -5 + Math.sin(a) * 14);
-      camera.lookAt(0, 1.5, -5);
+      camera.position.set(Math.cos(a) * 20, 12, -6 + Math.sin(a) * 20);
+      camera.lookAt(0, 1, -6);
     },
     play: playerAtCamera(fps, camera),
   };

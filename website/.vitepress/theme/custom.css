@@ -17,7 +17,7 @@
 /* ---- Prism: the original violet and mint, solid shaded cubes, glass panels. ---- */
 :root[data-art='prism'] {
   --wm-wasm: #5b45e0;
-  --wm-otion: #0d8a6f;
+  --wm-otion: #0b7c64;
   --vp-c-brand-1: #5b45e0;
   --vp-c-brand-2: #6b57f2;
   --vp-c-brand-3: #654ff0;
@@ -45,7 +45,7 @@
   --vp-c-brand-soft: rgba(139, 123, 255, 0.16);
   --wm-card-border: rgba(157, 144, 255, 0.22);
   --wm-card-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.7);
-  --wm-panel: rgba(27, 27, 31, 0.72);
+  --wm-panel: rgba(27, 27, 31, 0.6);
   --wm-logo-line: #0a3e33;
   --wm-icon-line: #1a1250;
   --wm-scene-bg: #07070f; --wm-scene-star: #ffffff; --wm-scene-ring: #ffd24a;
@@ -105,7 +105,7 @@
   --vp-c-brand-soft: rgba(140, 200, 255, 0.14);
   --wm-grid: rgba(173, 214, 255, 0.08);
   --wm-card-border: #3d6ea8;
-  --wm-panel: rgba(10, 34, 64, 0.84);
+  --wm-panel: rgba(10, 34, 64, 0.74);
   --wm-logo-t: rgba(255, 255, 255, 0.08); --wm-logo-l: rgba(255, 255, 255, 0.02); --wm-logo-r: rgba(255, 255, 255, 0.14);
   --wm-logo-at: rgba(140, 200, 255, 0.3); --wm-logo-al: rgba(140, 200, 255, 0.2); --wm-logo-ar: rgba(140, 200, 255, 0.38);
   --wm-logo-line: #e8f1ff;
@@ -197,6 +197,8 @@
   --vp-c-brand-3: #b0431f;
   --vp-c-brand-soft: rgba(176, 67, 31, 0.1);
   --vp-font-family-base: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
+  --vp-button-alt-bg: #e9dfcb;
+  --vp-button-alt-hover-bg: #e1d4ba;
   --wm-font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --wm-display-weight: 600;
   --wm-display-tracking: 0;
@@ -233,6 +235,8 @@
   --vp-c-brand-soft: rgba(240, 140, 100, 0.14);
   --wm-card-border: #4a4034;
   --wm-card-shadow: 0 14px 24px -18px rgba(0, 0, 0, 0.8);
+  --vp-button-alt-bg: #2f2821;
+  --vp-button-alt-hover-bg: #3a3229;
   --wm-panel: rgba(34, 29, 24, 0.9);
   --wm-icon-well: #2f2821;
   --wm-logo-t: #efe6d6; --wm-logo-l: #c9b28b; --wm-logo-r: #8f7a58;
@@ -253,7 +257,7 @@
   --vp-c-text-1: #1c1236;
   --vp-c-text-2: #4d4270;
   --wm-wasm: #6c2bd9;
-  --wm-otion: #0f7f96;
+  --wm-otion: #0c7186;
   --vp-c-brand-1: #6c2bd9;
   --vp-c-brand-2: #7f3ff0;
   --vp-c-brand-3: #6c2bd9;
@@ -376,7 +380,6 @@
   background-clip: text;
 }
 :root[data-art='nebula'] .VPHero .name .wm-wasm, :root[data-art='nebula'] .VPHero .name .wm-otion { -webkit-text-fill-color: transparent; }
-:root[data-art='nebula'] .VPHero .name { font-weight: 300; }
 :root[data-art='nebula'] .VPButton.brand {
   background: linear-gradient(100deg, var(--vp-c-brand-3), #0891b2) !important;
   box-shadow: 0 8px 24px -8px var(--wm-glow);
@@ -402,6 +405,13 @@
 }
 @media (max-width: 639px) {
   .VPHome > .vp-doc.container { margin: 0 12px; padding: 20px 16px 4px; }
+}
+/* VitePress bleeds code blocks past the column on phones; inside a panel they stay in it. */
+.VPHome > .vp-doc.container { overflow: hidden; }
+.VPHome > .vp-doc div[class*='language-'] { margin-left: 0; margin-right: 0; border-radius: var(--wm-radius-sm); }
+:root[data-art='nebula'] .VPHero .name { font-weight: 500; }
+@media (max-width: 639px) {
+  :root[data-art='arcade'] .VPHero .name { text-shadow: 2px 2px 0 var(--wm-hard); }
 }
 .VPHome ~ .VPFooter, .Layout:has(.VPHome) .VPFooter {
   background: color-mix(in srgb, var(--vp-c-bg) 90%, transparent);
@@ -431,4 +441,10 @@ html.wm-stage-open, html.wm-stage-open body { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   :root[data-art='arcade'] .VPButton:active { transform: none; }
+}
+
+/* The gallery page takes the width the outline would have used. */
+@media (min-width: 1280px) {
+  .wm-gallery-page .VPDoc .container,
+  .wm-gallery-page .VPDoc .content-container { max-width: 1080px !important; }
 }

@@ -84,7 +84,7 @@ onUnmounted(() => {
 @media (max-width: 959px) {
   .wm-universe-scrim {
     background:
-      linear-gradient(to bottom, var(--vp-c-bg) 0, color-mix(in srgb, var(--vp-c-bg) var(--wm-scrim), transparent) 90px, color-mix(in srgb, var(--vp-c-bg) 40%, transparent) 70%);
+      linear-gradient(to bottom, var(--vp-c-bg) 0, color-mix(in srgb, var(--vp-c-bg) var(--wm-scrim), transparent) 90px 400px, color-mix(in srgb, var(--vp-c-bg) 40%, transparent) 75%);
   }
 }
 

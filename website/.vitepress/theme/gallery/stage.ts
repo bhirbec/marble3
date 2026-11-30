@@ -56,6 +56,8 @@ export async function mountStage(host: HTMLElement, mount: MountExample, still: 
   let full = false;
   let active = false;
   let stopPlay: (() => void) | undefined;
+  // Once someone has played, the camera stays where they left it.
+  let played = false;
   let clock = 0;
   let last = performance.now();
   let stillLeft = STILL_SECONDS;
@@ -70,7 +72,7 @@ export async function mountStage(host: HTMLElement, mount: MountExample, still: 
     if (!active && stillLeft <= 0) return;
     if (!active) stillLeft -= dt;
     else clock += dt;
-    if (!stopPlay) world.tour?.(still && !active ? 0 : clock);
+    if (!played) world.tour?.(still && !active ? 0 : clock);
     draw(scene, view);
   };
 
@@ -83,6 +85,8 @@ export async function mountStage(host: HTMLElement, mount: MountExample, still: 
     }
     renderer.setSize(w, h);
     game.labelRenderer.setSize(w, h);
+    // Resizing clears the canvas; a paused stage draws once more so it is not left blank.
+    stillLeft = Math.max(stillLeft, 0.05);
   };
   const resizeHook = game.onResizeHook;
   game.onResizeHook = (w, h) => { resizeHook?.(w, h); fit(); };
@@ -119,6 +123,7 @@ export async function mountStage(host: HTMLElement, mount: MountExample, still: 
       document.documentElement.requestFullscreen().catch(() => {});
     }
     if (world.play) {
+      played = true;
       stopPlay = world.play();
       lock();
     }
@@ -143,7 +148,13 @@ export async function mountStage(host: HTMLElement, mount: MountExample, still: 
     emit();
   };
 
-  const onFullscreen = () => { if (!document.fullscreenElement) leave(); };
+  // The grant can land after the reader already left full mode: give it back. Either way the window
+  // just changed size, and the engine has resized the renderer to it.
+  const onFullscreen = () => {
+    if (!document.fullscreenElement) leave();
+    else if (!full) document.exitFullscreen().catch(() => {});
+    requestAnimationFrame(fit);
+  };
   // Without the Fullscreen API (iPhone) full mode is only the fixed box, so Escape is ours.
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && full && !document.fullscreenElement && !document.pointerLockElement) leave();
@@ -165,6 +176,9 @@ export async function mountStage(host: HTMLElement, mount: MountExample, still: 
   fit();
   ready = true;
   emit();
+  // For the site's browser checks, as __universe is for the homepage.
+  const hook = window as unknown as { __stages?: ExampleWorld[] };
+  (hook.__stages ??= []).push(world);
 
   return {
     world,
@@ -178,6 +192,7 @@ export async function mountStage(host: HTMLElement, mount: MountExample, still: 
     dispose() {
       leave();
       leaveBudget();
+      hook.__stages?.splice(hook.__stages.indexOf(world), 1);
       seen.disconnect();
       resize.disconnect();
       document.removeEventListener('fullscreenchange', onFullscreen);

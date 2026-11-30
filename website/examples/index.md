@@ -1,3 +1,8 @@
+---
+aside: false
+pageClass: wm-gallery-page
+---
+
 # Example gallery
 
 Every scene here is **the real engine, running in this page**: the site consumes `wasmotion` as

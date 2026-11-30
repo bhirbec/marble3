@@ -86,7 +86,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <figure ref="root" class="wm-stage" :class="{ card, full }" :data-status="status" role="group" :aria-label="`${entry?.title ?? id} — live example`">
+  <figure ref="root" class="wm-stage" :class="{ card, full }" :data-status="status" :data-running="running" role="group" :aria-label="`${entry?.title ?? id} — live example`">
     <div ref="screen" class="wm-stage-screen" />
 
     <div v-if="status !== 'ready'" class="wm-stage-status" role="status">
@@ -113,16 +113,19 @@ onUnmounted(() => {
 <style scoped>
 .wm-stage {
   position: relative;
+  width: 100%;
   margin: 20px 0;
   aspect-ratio: 16 / 9;
-  min-height: 260px;
   overflow: hidden;
   border: var(--wm-border-width) solid var(--wm-card-border);
   border-radius: var(--wm-radius);
   background: #05060c;
   box-shadow: var(--wm-card-shadow);
 }
-.wm-stage.card { margin: 0; min-height: 0; aspect-ratio: 4 / 3; }
+.wm-stage.card { margin: 0; aspect-ratio: 4 / 3; }
+@media (max-width: 639px) {
+  .wm-stage:not(.card) { aspect-ratio: 4 / 3; }
+}
 .wm-stage.full {
   position: fixed;
   inset: 0;
@@ -154,18 +157,28 @@ onUnmounted(() => {
   animation: wm-spin 0.9s linear infinite;
 }
 @keyframes wm-spin { to { transform: rotate(360deg); } }
+/* The controls note shows on entering full screen, then gets out of the way. */
+@keyframes wm-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 .wm-stage-bar {
   position: absolute;
+  top: 10px;
   right: 10px;
-  bottom: 10px;
   z-index: 250; /* over the engine's HUD (220) */
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.full .wm-stage-bar { right: 14px; bottom: 14px; left: 14px; justify-content: flex-end; }
+.full .wm-stage-bar { top: 14px; right: 14px; }
+/* The engine's HUD keeps the top-left, top-centre and bottom; the controls take the top-right. */
 .wm-stage-help {
-  margin: 0 auto 0 0;
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  max-width: calc(100vw - 28px);
+  margin: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  animation: wm-fade 7s forwards;
   padding: 7px 12px;
   border-radius: 8px;
   background: rgba(10, 12, 22, 0.78);
@@ -193,5 +206,6 @@ onUnmounted(() => {
 .wm-stage-btn svg { width: 16px; height: 16px; }
 @media (prefers-reduced-motion: reduce) {
   .wm-stage-spinner { animation: none; }
+  .wm-stage-help { animation-duration: 0.01s; animation-delay: 7s; }
 }
 </style>

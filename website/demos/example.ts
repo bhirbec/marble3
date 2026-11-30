@@ -43,6 +43,7 @@ export const playerAtCamera =
   (): (() => void) => {
     const player = new Player({ camera, ...options });
     player.position = camera.position.clone().setY(camera.position.y - EYE_ABOVE_CENTRE);
+    player.three.visible = false; // its red wireframe capsule is a debug body, seen when you look down
     fps.add(player);
     const release = withPlayer?.(player);
     return () => {

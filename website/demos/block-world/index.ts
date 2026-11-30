@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 
 import { FPS } from 'wasmotion';
-import { TOUCH_ENABLED } from 'wasmotion/player';
+import { TOUCH_ENABLED, type Player } from 'wasmotion/player';
 import { defaultLights } from 'wasmotion/lights';
 import { VoxelTerrain } from 'wasmotion/terrain/voxels';
 
@@ -13,7 +13,7 @@ import { blockMaterials } from './tiles';
    slate, amber and glowing crystal veins wherever a cliff cuts into the noise. Walk it, dig a
    column down (click, or Q) or build one up (right click, or E), and roll a new island. */
 
-const SIZE = 96;
+const SIZE = 80;
 const REACH = 8;
 const MAX_HEIGHT = 40;
 
@@ -66,7 +66,7 @@ export const mount: MountExample = () => {
         return vein?.id ?? 'soil';
       },
     },
-    { seed: 122, scale: 28, magnitude: 16, offset: 10 },
+    { seed: 122, scale: 26, magnitude: 11, offset: 8 },
   );
   terrain.generate();
   fps.add(terrain);
@@ -96,16 +96,23 @@ export const mount: MountExample = () => {
     reshape();
   };
 
+  const ground = (x: number, z: number) => terrain.heightMap[Math.floor(x)]?.[Math.floor(z)] ?? 0;
+
   let seed = 122;
+  let walker: Player | undefined;
   const island = () => {
     seed = (seed * 48271) % 2147483647;
     terrain.simplex = new SimplexNoise(rng(seed));
     dug.clear();
     terrain.generate();
     terrain.unregisterPhysics(fps.world);
+    // The new heights may bury whoever is walking: set them back on top.
+    if (walker) {
+      const { x, z } = walker.position;
+      walker.position = new THREE.Vector3(x, ground(x, z) + 2, z);
+    }
   };
 
-  const ground = (x: number, z: number) => terrain.heightMap[Math.floor(x)]?.[Math.floor(z)] ?? 0;
   const element = fps.start({ camera });
   fps.hud.button('island', 'New island', island, 'top-left');
 
@@ -115,11 +122,12 @@ export const mount: MountExample = () => {
     camera,
     tour(seconds) {
       const a = 0.8 + seconds * 0.04;
-      const [x, z] = [SIZE / 2 + Math.cos(a) * 30, SIZE / 2 + Math.sin(a) * 30];
-      camera.position.set(x, Math.max(ground(x, z), 14) + 9, z);
-      camera.lookAt(SIZE / 2, 10, SIZE / 2);
+      const [x, z] = [SIZE / 2 + Math.cos(a) * 26, SIZE / 2 + Math.sin(a) * 26];
+      camera.position.set(x, Math.max(ground(x, z), 10) + 8, z);
+      camera.lookAt(SIZE / 2, 7, SIZE / 2);
     },
     play: playerAtCamera(fps, camera, {}, (player) => {
+      walker = player;
       const onDown = (e: MouseEvent) => {
         if (!document.pointerLockElement) return;
         edit(e.button === 2 ? 1 : -1, player.position);
@@ -141,6 +149,7 @@ export const mount: MountExample = () => {
       Object.assign(dot.style, { width: '6px', height: '6px', borderRadius: '50%', background: '#fff', boxShadow: '0 0 0 2px rgba(0,0,0,0.45)' });
       fps.hud.mount('center', dot);
       return () => {
+        walker = undefined;
         document.removeEventListener('mousedown', onDown);
         document.removeEventListener('keydown', onKey);
         element.removeEventListener('contextmenu', noMenu);
