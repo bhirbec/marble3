@@ -1,9 +1,8 @@
-# 1. An arena
+# 1. Build the arena
 
-Four parts from an empty Vite app to the [Quick FPS](/examples/#quick-fps) example: an arena
-under a low sun, a player, enemies that chase you, and a gun to stop them. Every step below is a
-complete, runnable state of the game. The tutorial assumes you followed
-[Getting started](/guide/getting-started): package installed, the two Vite settings in place.
+The game starts as a place: a floor, a grid of pillars and an evening sky, looked at from above.
+This chapter assumes you followed [Getting started](/guide/getting-started): package installed,
+the two Vite settings in place.
 
 ## The shell
 
@@ -21,8 +20,8 @@ its canvas to the window.
 
 ## The arena
 
-A floor and a grid of pillars, all static boxes (`mass: 0`), and a sky that three.js draws with a
-shader, so there is no image to load:
+A floor and a grid of pillars, and a sky that three.js draws with a shader, so there is no image to
+load:
 
 ```ts
 // src/arena.ts
@@ -59,6 +58,15 @@ export const buildArena = (fps: FPS) => {
 };
 ```
 
+`Box` is a mesh and a Bullet body of the same size. A `mass` of 0 makes the body static: nothing
+moves it, and everything that has a body collides with it. That is all the collision the arena
+needs: the player of chapter 2 and the enemies of chapter 3 stand on the floor and walk around
+the pillars without another line.
+
+The full example draws the same boxes with a tiled shader material
+([`terrain.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/terrain.ts))
+and sinks a few more under the floor; the plain grey here keeps the chapter short.
+
 ## A first look
 
 ```ts
@@ -81,9 +89,13 @@ export const createGame = (): HTMLElement => {
 
   camera.position.set(0, 30, 60);
   camera.lookAt(0, 0, 0);
-  return fps.start({ camera }); // a fixed camera for now: no player yet
+  return fps.start({ camera });
 };
 ```
 
-Run `vite`: the arena sits under an evening sky, lit and shadowed. `start({ camera })` runs the
-same world loop without a player; [part 2](/tutorials/build-an-fps/02-player) puts you in it.
+`start({ camera })` runs the world loop without a player, drawing through a camera you place
+yourself.
+
+**What you should see:** run `vite` and open the page. The arena sits under a pale evening
+sky, seen from above one edge: a grey floor and rows of pillars, lit and shadowed. Nothing moves
+yet. [Chapter 2](/tutorials/build-an-fps/02-player) puts you in it.

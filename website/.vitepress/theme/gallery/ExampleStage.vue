@@ -2,7 +2,7 @@
 /* One example's live preview, with its Play and Credits buttons on the scene. The scene boots when it nears
    the viewport (the engine is only ever imported here, on the client), tours on its own while on
    screen and within the budget, and takes no input; Play, or a click anywhere on the scene, opens
-   its play page. Reduced motion shows a still frame; no WebGL shows a note instead. */
+   its play page; an example a tutorial builds has a Tutorial button beside Play. Reduced motion shows a still frame; no WebGL shows a note instead. */
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { withBase } from 'vitepress';
 
@@ -11,9 +11,11 @@ import CreditsButton from './CreditsButton.vue';
 import { EXAMPLES } from './entries';
 import type { Stage } from './stage';
 
-const props = defineProps<{ id: string }>();
+// `noTutorial` on the tutorial's own page, where the button would lead back to itself.
+const props = defineProps<{ id: string; noTutorial?: boolean }>();
 const entry = computed(() => EXAMPLES.find((e) => e.id === props.id));
 const playUrl = computed(() => withBase(`/play/${props.id}`));
+const tutorialUrl = computed(() => (!props.noTutorial && entry.value?.tutorial ? withBase(entry.value.tutorial) : undefined));
 
 const root = ref<HTMLElement>();
 const screen = ref<HTMLElement>();
@@ -74,10 +76,16 @@ onUnmounted(() => {
       <template v-else-if="status === 'error'">This example failed to start.</template>
       <template v-else><span class="wm-stage-spinner" aria-hidden="true" />Building the world…</template>
     </div>
-    <a class="wm-play" :href="playUrl" :aria-label="`Play ${entry?.title ?? id}`">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-      Play
-    </a>
+    <div class="wm-stage-actions">
+      <a class="wm-play" :href="playUrl" :aria-label="`Play ${entry?.title ?? id}`">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+        Play
+      </a>
+      <a v-if="tutorialUrl" class="wm-play wm-tutorial" :href="tutorialUrl" :aria-label="`Tutorial: build ${entry?.title ?? id}`">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zm16 0h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+        Tutorial
+      </a>
+    </div>
     <CreditsButton :id="id" />
   </div>
 </template>
@@ -100,10 +108,14 @@ onUnmounted(() => {
 /* The scene is only a picture of the game here: clicks go to the link over it. */
 .wm-stage-screen { position: absolute; inset: 0; pointer-events: none; }
 .wm-stage-cover { position: absolute; inset: 0; cursor: pointer; }
-.wm-play {
+.wm-stage-actions {
   position: absolute;
   left: 14px;
   bottom: 14px;
+  display: flex;
+  gap: 10px;
+}
+.wm-play {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -119,6 +131,8 @@ onUnmounted(() => {
 .wm-play:hover { background: var(--vp-button-brand-hover-bg); transform: translateY(-1px); }
 .wm-play:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px var(--vp-c-brand-1); }
 .wm-play svg { width: 16px; height: 16px; }
+.wm-tutorial { background: rgba(10, 12, 22, 0.78); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff !important; }
+.wm-tutorial:hover { background: rgba(10, 12, 22, 0.92); }
 .wm-stage-status {
   position: absolute;
   inset: 0;

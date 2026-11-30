@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress';
 
 import typedocSidebar from '../reference/typedoc-sidebar.json';
+import { MOVED } from '../tutorials/build-an-fps/[moved].paths';
 import { RENAMED } from './theme/gallery/entries';
 
 const SITE = 'https://wasmotion.com';
@@ -15,11 +16,11 @@ export default defineConfig({
   description,
   // GitHub Pages serves /guide/x from guide/x.html.
   cleanUrls: true,
-  // Old one-page-per-example URLs and renamed play pages only redirect now.
+  // Old one-page-per-example URLs, renamed play pages and renamed chapters only redirect now.
   sitemap: {
     hostname: SITE,
     transformItems: (items) =>
-      items.filter((i) => !i.url.startsWith('404') && !/^examples\/.+/.test(i.url) && !Object.keys(RENAMED).some((id) => i.url === `play/${id}`)),
+      items.filter((i) => !i.url.startsWith('404') && !/^examples\/.+/.test(i.url) && !Object.keys(RENAMED).some((id) => i.url === `play/${id}`) && !Object.keys(MOVED).some((id) => i.url === `tutorials/build-an-fps/${id}`)),
   },
   head: [
     ['script', {}, artScript],
@@ -56,7 +57,7 @@ export default defineConfig({
     siteTitle: '<span class="wm-wasm">Wasm</span><span class="wm-otion">otion</span>',
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
-      { text: 'Tutorial', link: '/tutorials/build-an-fps/01-world' },
+      { text: 'Tutorial', link: '/tutorials/build-an-fps/', activeMatch: '^/tutorials/' },
       { text: 'Examples', link: '/examples/' },
       { text: 'API', link: '/reference/' },
     ],
@@ -83,10 +84,14 @@ export default defineConfig({
         {
           text: 'Build an FPS',
           items: [
-            { text: '1. An arena', link: '/tutorials/build-an-fps/01-world' },
-            { text: '2. A player', link: '/tutorials/build-an-fps/02-player' },
-            { text: '3. Enemies', link: '/tutorials/build-an-fps/03-physics' },
-            { text: '4. Shooting and waves', link: '/tutorials/build-an-fps/04-hud' },
+            { text: 'Introduction: Play Quick FPS', link: '/tutorials/build-an-fps/' },
+            { text: '1. Build the arena', link: '/tutorials/build-an-fps/01-world' },
+            { text: '2. Add the player', link: '/tutorials/build-an-fps/02-player' },
+            { text: '3. Spawn an enemy', link: '/tutorials/build-an-fps/03-enemy' },
+            { text: '4. Shoot and detect hits', link: '/tutorials/build-an-fps/04-shooting' },
+            { text: '5. Show enemy health', link: '/tutorials/build-an-fps/05-enemy-health' },
+            { text: '6. Spawn waves', link: '/tutorials/build-an-fps/06-waves' },
+            { text: '7. Finish the game loop', link: '/tutorials/build-an-fps/07-game-loop' },
           ],
         },
       ],
