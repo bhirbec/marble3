@@ -13,7 +13,7 @@ const description =
 export default defineConfig({
   title: 'Wasmotion',
   description,
-  // GitHub Pages serves /guide/x from guide/x.html; the legacy CloudFront site rewrites it.
+  // GitHub Pages serves /guide/x from guide/x.html.
   cleanUrls: true,
   // Old one-page-per-example URLs and renamed play pages only redirect now.
   sitemap: {
@@ -83,10 +83,10 @@ export default defineConfig({
         {
           text: 'Build an FPS',
           items: [
-            { text: '1. A world', link: '/tutorials/build-an-fps/01-world' },
+            { text: '1. An arena', link: '/tutorials/build-an-fps/01-world' },
             { text: '2. A player', link: '/tutorials/build-an-fps/02-player' },
-            { text: '3. Things to touch', link: '/tutorials/build-an-fps/03-physics' },
-            { text: '4. Score and HUD', link: '/tutorials/build-an-fps/04-hud' },
+            { text: '3. Enemies', link: '/tutorials/build-an-fps/03-physics' },
+            { text: '4. Shooting and waves', link: '/tutorials/build-an-fps/04-hud' },
           ],
         },
       ],
@@ -98,6 +98,7 @@ export default defineConfig({
             { text: 'Voxel world', link: '/examples/#voxel-world' },
             { text: 'Solar system', link: '/examples/#solar-system' },
             { text: 'Asteroid world', link: '/examples/#asteroid-world' },
+            { text: 'Quick FPS', link: '/examples/#quick-fps' },
             { text: 'Board scene', link: '/examples/#board-scene' },
           ],
         },

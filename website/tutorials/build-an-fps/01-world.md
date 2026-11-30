@@ -1,58 +1,89 @@
-# 1. A world
+# 1. An arena
 
-Four steps from an empty Vite app to a lit 3D world you can look at. The tutorial assumes
-you followed [Getting started](/guide/getting-started) — package installed, the two Vite
-settings in place.
+Four parts from an empty Vite app to the [Quick FPS](/examples/#quick-fps) example: an arena
+under a low sun, a player, enemies that chase you, and a gun to stop them. Every step below is a
+complete, runnable state of the game. The tutorial assumes you followed
+[Getting started](/guide/getting-started): package installed, the two Vite settings in place.
 
 ## The shell
 
 A game is a function returning an element, so the shell is three lines:
 
 ```ts
-// main.ts
+// src/main.ts
 import { createGame } from './game';
 
 document.body.appendChild(createGame());
 ```
 
-Give the page a full-viewport body (`html, body { height: 100%; margin: 0 }`) — the engine
-sizes its canvas to the window.
+Give the page a full-viewport body (`html, body { height: 100%; margin: 0 }`): the engine sizes
+its canvas to the window.
 
-## An empty world
+## The arena
+
+A floor and a grid of pillars, all static boxes (`mass: 0`), and a sky that three.js draws with a
+shader, so there is no image to load:
 
 ```ts
-// game.ts
+// src/arena.ts
+import * as THREE from 'three';
+import { Sky } from 'three/addons/objects/Sky.js';
+import type { FPS } from 'wasmotion';
+import { Box } from 'wasmotion/object';
+
+export const sunset = () => {
+  const sky = new Sky();
+  sky.scale.setScalar(2000);
+  const u = sky.material.uniforms;
+  u.turbidity.value = 8;
+  u.rayleigh.value = 2.5;
+  u.sunPosition.value.setFromSphericalCoords(1, THREE.MathUtils.degToRad(87), THREE.MathUtils.degToRad(200));
+  return sky;
+};
+
+export const buildArena = (fps: FPS) => {
+  const material = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.6 });
+
+  const floor = new Box({ width: 100, height: 20, depth: 100, mass: 0, material });
+  floor.position = new THREE.Vector3(0, -12, 0); // its top is at y = -2
+  fps.add(floor);
+
+  for (let i = -3; i <= 3; i++) {
+    for (let j = -3; j <= 3; j++) {
+      if (i === 0 && j === 0) continue; // keep the middle clear: that's where you start
+      const pillar = new Box({ width: 8, height: 10, depth: 8, mass: 0, material });
+      pillar.position = new THREE.Vector3(i * 20, 1, j * 20);
+      fps.add(pillar);
+    }
+  }
+};
+```
+
+## A first look
+
+```ts
+// src/game.ts
 import * as THREE from 'three';
 import { FPS } from 'wasmotion';
 import { defaultLights } from 'wasmotion/lights';
-import { Grid } from 'wasmotion/terrain/grid';
+
+import { buildArena, sunset } from './arena';
 
 export const createGame = (): HTMLElement => {
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 4000);
   const fps = new FPS();
 
   fps.scene.add(defaultLights());
-  fps.add(new Grid(100));
+  fps.scene.add(sunset());
+  fps.renderer.toneMapping = THREE.ACESFilmicToneMapping; // the sky is in physical units
+  fps.renderer.toneMappingExposure = 0.6;
+  buildArena(fps);
 
-  return fps.start({ camera });   // fixed camera for now — no player yet
+  camera.position.set(0, 30, 60);
+  camera.lookAt(0, 0, 0);
+  return fps.start({ camera }); // a fixed camera for now: no player yet
 };
 ```
 
-Run `vite` and you have a floor under a default sky-less void, lit and shadowed. The
-`start({ camera })` form runs the same world loop without a player — we'll replace it in
-[part 2](/tutorials/build-an-fps/02-player).
-
-## Add a sky
-
-```ts
-import { createSkybox } from 'wasmotion/skybox';
-
-fps.scene.add(createSkybox('/assets/skybox/night'));
-```
-
-Point it at any directory holding the six faces (`left/right/up/down/front/back.webp`) —
-grab this site's night sky from the repo, or generate your own.
-
-The first thing you'll notice on a reload: a brief dark cover while the six faces stream in.
-That's the [loading gate](/guide/loading-and-assets) — it armed itself when you constructed
-the `FPS`, counted the skybox loads, and revealed a complete scene.
+Run `vite`: the arena sits under an evening sky, lit and shadowed. `start({ camera })` runs the
+same world loop without a player; [part 2](/tutorials/build-an-fps/02-player) puts you in it.

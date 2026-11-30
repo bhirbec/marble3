@@ -65,7 +65,6 @@ list `three` yourself, add `three@0.163` so there is one copy.
 | `tests/unit/` | vitest + jsdom — HUD, inventory, loading gate, styles |
 | `tests/browser/` | vitest browser mode (chromium) — physics, entities, terrain, lifecycle |
 | `website/` | VitePress docs site with live demos, deployed to GitHub Pages at wasmotion.com |
-| `aws/` | CDK: S3 + CloudFront + Route53 for the legacy copy at sge.maomi.ai |
 
 ## Development
 
@@ -84,13 +83,6 @@ Every push to `main` runs `.github/workflows/pages.yml`, which builds the packag
 and publishes `website/.vitepress/dist` to GitHub Pages. The custom domain is the apex
 `wasmotion.com` (GoDaddy DNS: the four GitHub Pages `A`/`AAAA` records on `@`, `www` a CNAME to
 `bhirbec.github.io`); GitHub redirects `www` and `bhirbec.github.io/wasmotion` to it.
-
-The older copy at sge.maomi.ai is still the CDK stack in `aws/`:
-
-```sh
-cd aws && npm ci && npx cdk deploy sge-website   # once, creates S3+CloudFront+DNS
-./scripts/deploy                                 # build package + site, sync, invalidate
-```
 
 ## Publishing to npm
 

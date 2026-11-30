@@ -11,5 +11,5 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
-  { ignores: ['dist/', 'src/bullet/', 'website/', 'aws/', 'node_modules/'] },
+  { ignores: ['dist/', 'src/bullet/', 'website/', 'node_modules/'] },
 );

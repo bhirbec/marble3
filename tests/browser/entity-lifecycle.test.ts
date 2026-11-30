@@ -5,7 +5,7 @@ import { FPS, disposeGame } from '../../src/index';
 import { Box } from '../../src/object';
 import { GraphicEntity } from '../../src/entity';
 
-/* Port of maomi's e2e engine-lifecycle spec: rigid-body and entity accounting across
+/* Rigid-body and entity accounting across
    add / remove / disposeGame, counted by wrapping the world's add/removeRigidBody
    (bullet-ts exposes no body count). */
 
