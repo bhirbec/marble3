@@ -9,7 +9,7 @@ import { BillboardLabel, outlinedTextTexture } from 'wasmotion/billboard';
 
 import type { Spacecraft } from './bodies';
 
-/* A clickable spacecraft model, ported from Maomi's space/prop.ts and 3d-model-store.ts: the full
+/* A clickable spacecraft model: the full
    model renders while its simplified proxy is the collision shape, a name floats above it, it
    glows when aimed at, and it may circle a moving body. The models are in ./assets/models. */
 

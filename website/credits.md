@@ -20,9 +20,9 @@ their licences ask for.
 
 ## In the examples
 
-Each example lists its own credits under its section on the [examples page](/examples/) and on
-its play page; the works are kept in the example's own `assets/` folder and recorded in its
-`credits.ts`.
+Each example's **Credits** button, at the bottom right of its preview and of its play page, lists
+its own; the works are kept in the example's own `assets/` folder and recorded in its `credits.ts`.
+The Milky Way's credit also stays on screen beside the sky, as ESO asks.
 
 - **Planet textures** in the [Solar system](/examples/#solar-system) example and behind the
   homepage: Sun, Mercury, Venus, Earth, Moon, Mars, Jupiter, Saturn and its ring, Uranus and
@@ -38,12 +38,8 @@ its play page; the works are kept in the example's own `assets/` folder and reco
   and **“Voyager 1”** by [Sidharth1](https://sketchfab.com/3d-models/voyager-1-f626e0b2d37b46dab4c9433306720c4b),
   in the Solar system example, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   Changed: textures resized to 512 px and converted to WebP; a simplified collision proxy derived.
-- **Scenes adapted from [Maomi](https://maomi.ai)** — the Solar system, Asteroid
-  world and Block world examples — the educational game Wasmotion was first written for, by the
-  same author: their layout, sizes, distances and facts, and the diamond cut of its Gems 2048.
-- **Block textures** in the [Block world](/examples/#block-world) example: Maomi's own, drawn by
-  its `gen-block-textures` script; first-party, released here with Wasmotion under MIT. Its
-  terrain panel is [lil-gui](https://lil-gui.georgealways.com) by George Michael Brower (MIT),
+- **Block textures** in the [Voxel world](/examples/#voxel-world) example: drawn by the Wasmotion
+  author with a script, released with Wasmotion under MIT. Its terrain panel is [lil-gui](https://lil-gui.georgealways.com) by George Michael Brower (MIT),
   shipped with three.js.
 - **Everything else is drawn by code at start-up**: the diamonds and the homepage's starfields. The night skybox in the guide and the tutorial was generated for this site.
 

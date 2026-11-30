@@ -16,6 +16,8 @@ export const CREDITS: Credit[] = [
     source: 'https://www.eso.org/public/images/eso0932a/',
     ...CC_BY,
     changes: 'cut into six cube faces at 1024 px, WebP',
+    // ESO's terms: the credit "should not be hidden or disassociated from the image".
+    onScreen: true,
   },
   {
     work: '“Satellite” model',

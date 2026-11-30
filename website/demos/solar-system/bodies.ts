@@ -1,5 +1,4 @@
-/* The world's content, from Maomi's walkable Solar System (app/src/games/space/content.yaml at
-   bhirbec/maomi 00482fb): the Sun, the planets, the Moon, two spacecraft and the world's settings.
+/* The world's content: the Sun, the planets, the Moon, two spacecraft and the world's settings.
    Not to scale: distances follow the square root of the real ones. Every texture and model sits in
    ./assets; credits.ts says whose they are. */
 

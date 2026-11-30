@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress';
 
 import typedocSidebar from '../reference/typedoc-sidebar.json';
+import { RENAMED } from './theme/gallery/entries';
 
 const SITE = 'https://wasmotion.com';
 // Sets <html data-art> before first paint (theme/art/directions.ts owns the list and the key).
@@ -14,8 +15,12 @@ export default defineConfig({
   description,
   // GitHub Pages serves /guide/x from guide/x.html; the legacy CloudFront site rewrites it.
   cleanUrls: true,
-  // Old one-page-per-example URLs only redirect now (examples/[id].md).
-  sitemap: { hostname: SITE, transformItems: (items) => items.filter((i) => !i.url.startsWith('404') && !/^examples\/.+/.test(i.url)) },
+  // Old one-page-per-example URLs and renamed play pages only redirect now.
+  sitemap: {
+    hostname: SITE,
+    transformItems: (items) =>
+      items.filter((i) => !i.url.startsWith('404') && !/^examples\/.+/.test(i.url) && !Object.keys(RENAMED).some((id) => i.url === `play/${id}`)),
+  },
   head: [
     ['script', {}, artScript],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
@@ -90,9 +95,9 @@ export default defineConfig({
           text: 'Examples',
           link: '/examples/',
           items: [
+            { text: 'Voxel world', link: '/examples/#voxel-world' },
             { text: 'Solar system', link: '/examples/#solar-system' },
             { text: 'Asteroid world', link: '/examples/#asteroid-world' },
-            { text: 'Block world', link: '/examples/#block-world' },
             { text: 'Board scene', link: '/examples/#board-scene' },
           ],
         },
