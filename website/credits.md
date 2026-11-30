@@ -41,7 +41,17 @@ The Milky Way's credit also stays on screen beside the sky, as ESO asks.
 - **Block textures** in the [Voxel world](/examples/#voxel-world) example: drawn by the Wasmotion
   author with a script, released with Wasmotion under MIT. Its terrain panel is [lil-gui](https://lil-gui.georgealways.com) by George Michael Brower (MIT),
   shipped with three.js.
-- **Everything else is drawn by code at start-up**: the diamonds and the homepage's starfields. The night skybox in the guide and the tutorial was generated for this site.
+- **“Cyberpunk Gun / Carbon 2185”** by [urbanmasque](https://sketchfab.com/3d-models/cyberpunk-gun-carbon-2185-899b0efda82b4ed88ee86ec3df780894),
+  **“Rockets Gun”** by [Likeness3d](https://sketchfab.com/3d-models/rockets-gun-fc788bd6da37478ba84a1209bb15cf0a)
+  and **“Sci-fi Gun”** by [Harry_L](https://sketchfab.com/3d-models/sci-fi-gun-53b158b0d5a54b4491b09d1fb3058e29),
+  in the [Quick FPS](/examples/#quick-fps) example and the tutorial, licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: packed as one GLB each,
+  textures resized to 1024 px WebP, geometry Draco-compressed; the Rockets Gun's materials
+  converted to metal/roughness. They are decoded by Google's
+  [Draco](https://github.com/google/draco) decoder, shipped with three.js,
+  [Apache 2.0](https://github.com/google/draco/blob/main/LICENSE). Its floor tile is the
+  Wasmotion author's, under MIT.
+- **Everything else is drawn by code at start-up**: the diamonds, the Quick FPS sunset (three.js's sky shader) and the homepage's starfields. The night skybox in the guide was generated for this site.
 
 ## On the site
 
