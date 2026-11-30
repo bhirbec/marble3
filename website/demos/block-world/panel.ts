@@ -5,25 +5,27 @@ import type { VoxelTerrain } from 'wasmotion/terrain/voxels';
 import type { Resource } from './materials';
 
 /* Maomi's terrain panel (app/src/games/minecraft/ui.tsx): width, seed, the terrain noise and each
-   resource's scarcity and scale, regenerating the world when a value is set. Width and magnitude
-   top out below Maomi's 500 and 200, past which the blocks outgrow what VoxelTerrain can draw (see
-   index.ts), and the seed now reseeds the noise, which in Maomi it did not. Returns what removes it. */
+   resource's scarcity and scale, regenerating the world when a value is set. Width tops out at 200
+   here (Maomi's 500 is millions of blocks), and the seed now reseeds the noise, which in Maomi it
+   did not. Returns what removes it. */
 export function terrainPanel(terrain: VoxelTerrain, resources: Record<string, Resource>, container: HTMLElement, regenerated: () => void) {
   const gui = new GUI({ title: 'Terrain' });
-  // lil-gui floats top-right; the play page's own bar sits there.
-  gui.domElement.style.top = '56px';
+  // lil-gui floats top-right, where the play page's bar and its controls note sit.
+  gui.domElement.style.top = '112px';
+  // Open on a phone, it covers the jump button.
+  if (matchMedia('(pointer: coarse)').matches) gui.close();
   container.appendChild(gui.domElement);
 
   const reseed = () => {
     let s = terrain.noiseParams.seed + 1;
     terrain.simplex = new SimplexNoise({ random: () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646 });
   };
-  gui.add(terrain, 'width', 10, 150, 10).name('Width');
+  gui.add(terrain, 'width', 10, 200, 10).name('Width');
   gui.add(terrain.noiseParams, 'seed', 0, 1000, 1).name('Seed').onChange(reseed);
 
   const shape = gui.addFolder('Terrain');
   shape.add(terrain.noiseParams, 'scale', 1, 100, 1).name('Scale');
-  shape.add(terrain.noiseParams, 'magnitude', 0, 60, 1).name('Magnitude');
+  shape.add(terrain.noiseParams, 'magnitude', 0, 200, 1).name('Magnitude');
   shape.add(terrain.noiseParams, 'offset', 0, 100, 1).name('Offset');
 
   for (const [id, resource] of Object.entries(resources)) {
