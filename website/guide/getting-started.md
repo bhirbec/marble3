@@ -122,15 +122,3 @@ both of these work:
 import { FPS, Player, Box } from 'wasmotion';
 import { Player } from 'wasmotion/player';   // narrower, tree-shake-friendlier
 ```
-
-## Migrating from `@maomi/sge`
-
-Wasmotion was first distributed as `@maomi/sge`, a git dependency next to `three` and
-`bullet-ts`. The API is unchanged; the package name and the setup are not:
-
-1. Replace the dependencies with one: remove `@maomi/sge` and `bullet-ts`, then
-   `npm install wasmotion` (keep `three` only if your code imports it, at 0.163).
-2. Rename imports: `@maomi/sge` → `wasmotion`, `@maomi/sge/<module>` → `wasmotion/<module>`,
-   and `bullet-ts` → `wasmotion/bullet`.
-3. In `vite.config.ts`, drop `bullet-ts` from `optimizeDeps.exclude`, and follow
-   [Bundler setup](#bundler-setup) for `wasmotion`.
