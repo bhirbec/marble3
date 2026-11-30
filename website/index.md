@@ -67,10 +67,10 @@ settings that projects on Vite 7 or older need.
 
 ## Live, in this page
 
-The [Asteroid world](/examples/asteroid-world) example, running on the engine right here. Press
+The [Asteroid world](/examples/#asteroid-world) example, running on the engine right here. Press
 **Play** for the full game, or see [all the examples](/examples/).
 
-<ClientOnly><ExampleStage id="asteroid-world" /></ClientOnly>
+<ExampleStage id="asteroid-world" />
 
 ## Physics: Bullet, compiled to WebAssembly
 

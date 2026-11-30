@@ -107,7 +107,7 @@ el.remove();
 
 The container fills its nearest positioned ancestor (`position:absolute; inset:0`), and the
 renderer sizes itself to the window — give the game the viewport, the way the
-[examples](/examples/) run in a fullscreen overlay.
+[examples](/examples/)' play pages do.
 
 Click the canvas to grab the mouse (pointer lock), walk with <kbd>WASD</kbd>, jump with
 <kbd>Space</kbd>. On a touchscreen the player mounts a stick and jump button instead — see

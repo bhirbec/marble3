@@ -73,7 +73,7 @@ onUnmounted(() => {
       <template v-else>Building the world…</template>
     </div>
     <header class="wm-play-bar">
-      <a class="wm-play-btn" :href="withBase(`/examples/${id}`)">
+      <a class="wm-play-btn" :href="withBase(`/examples/#${id}`)">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         Back
       </a>

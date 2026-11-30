@@ -14,7 +14,8 @@ export default defineConfig({
   description,
   // GitHub Pages serves /guide/x from guide/x.html; the legacy CloudFront site rewrites it.
   cleanUrls: true,
-  sitemap: { hostname: SITE, transformItems: (items) => items.filter((i) => !i.url.startsWith('404')) },
+  // Old one-page-per-example URLs only redirect now (examples/[id].md).
+  sitemap: { hostname: SITE, transformItems: (items) => items.filter((i) => !i.url.startsWith('404') && !/^examples\/.+/.test(i.url)) },
   head: [
     ['script', {}, artScript],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
@@ -30,6 +31,14 @@ export default defineConfig({
   },
   transformHead({ pageData }) {
     if (pageData.relativePath === '404.md') return [];
+    const moved = pageData.params?.movedTo;
+    if (moved) {
+      return [
+        ['meta', { 'http-equiv': 'refresh', content: `0; url=${moved}` }],
+        ['meta', { name: 'robots', content: 'noindex' }],
+        ['link', { rel: 'canonical', href: `${SITE}${moved}` }],
+      ];
+    }
     const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '');
     const url = `${SITE}/${path}`;
     return [
@@ -81,10 +90,10 @@ export default defineConfig({
           text: 'Examples',
           link: '/examples/',
           items: [
-            { text: 'Solar system', link: '/examples/solar-system' },
-            { text: 'Asteroid world', link: '/examples/asteroid-world' },
-            { text: 'Block world', link: '/examples/block-world' },
-            { text: 'Board scene', link: '/examples/board-scene' },
+            { text: 'Solar system', link: '/examples/#solar-system' },
+            { text: 'Asteroid world', link: '/examples/#asteroid-world' },
+            { text: 'Block world', link: '/examples/#block-world' },
+            { text: 'Board scene', link: '/examples/#board-scene' },
           ],
         },
       ],

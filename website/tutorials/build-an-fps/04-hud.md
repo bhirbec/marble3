@@ -52,7 +52,7 @@ A row of chips appears bottom-left whenever the inventory is non-empty.
 
 ## Where to go next
 
-- The [examples](/examples/) are complete single-file games — the
-  [board scene](/examples/board-scene) shows the `Game` class this tutorial didn't use.
+- The [examples](/examples/) are complete games, one folder each — the
+  [board scene](/examples/#board-scene) shows the `Game` class this tutorial didn't use.
 - [Mobile](/guide/mobile) adds the rotate prompt and fullscreen button for phones.
 - The [API reference](/reference/) covers everything the guide didn't.
