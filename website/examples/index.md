@@ -84,8 +84,9 @@ Things to notice:
 An arena of tiled pillars under a low sun, where waves of enemies come for you: red walkers that
 bite, flyers that hover overhead and drop a cage on you, now and then a pink brute, and a green
 boss on wave 5. Press **Play**, click (or hold) to shoot and **F** to switch between a pistol, a
-rocket launcher and a laser. Clear a wave and you heal; a bigger one follows. The
-[tutorial](/tutorials/build-an-fps/01-world) builds this game step by step.
+rocket launcher and a laser. Clear a wave and you heal; a bigger one follows. **Tutorial**, on
+the preview, opens [Build an FPS](/tutorials/build-an-fps/), which builds a smaller version of
+this game in seven chapters.
 
 **Source:** [`website/demos/quick-fps/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/quick-fps): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/index.ts) (the world), [`terrain.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/terrain.ts) (the arena), [`combat.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/combat.ts) (shooting and waves), [`enemy.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/enemy.ts) and [`flying-enemy.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/flying-enemy.ts) (the enemies), [`weapon.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/weapon.ts) (the guns), [`hud.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/hud.ts) (the screen), [`credits.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/credits.ts) (whose guns they are); the models in [`assets/guns/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/quick-fps/assets/guns).
 

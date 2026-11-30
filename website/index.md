@@ -14,7 +14,7 @@ hero:
       link: /examples/
     - theme: alt
       text: Build an FPS →
-      link: /tutorials/build-an-fps/01-world
+      link: /tutorials/build-an-fps/
 
 cards:
   - icon: game
