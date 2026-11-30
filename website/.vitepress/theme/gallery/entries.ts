@@ -14,6 +14,6 @@ const ORBIT = { desktop: 'Drag to orbit · scroll to zoom', touch: 'Drag to orbi
 export const EXAMPLES: Entry[] = [
   { id: 'solar-system', title: 'Solar system', controls: { desktop: `${WALK.desktop} · aim at a planet and click`, touch: `${WALK.touch} · tap a planet` } },
   { id: 'asteroid-world', title: 'Asteroid world', controls: { desktop: `${WALK.desktop} · walk over a diamond, or aim and click`, touch: `${WALK.touch} · walk over a diamond` } },
-  { id: 'block-world', title: 'Block world', controls: { desktop: `${WALK.desktop} · reshape it from the Terrain panel`, touch: `${WALK.touch} · reshape it from the Terrain panel` } },
+  { id: 'block-world', title: 'Block world', controls: { desktop: `${WALK.desktop} · jump from block to block · R to start again`, touch: `${WALK.touch} · jump from block to block` } },
   { id: 'board-scene', title: 'Board scene', controls: { desktop: `${ORBIT.desktop} · press +1`, touch: `${ORBIT.touch} · tap +1` } },
 ];

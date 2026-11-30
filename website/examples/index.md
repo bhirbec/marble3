@@ -63,12 +63,11 @@ Things to notice:
 
 <ExampleStage id="block-world" />
 
-Maomi's block world, its first voxel prototype: a 100-block field of steep simplex terrain under
-a pale blue sky, every column topped with grass over dirt, with stone, coal and iron showing
-wherever a cliff cuts through a vein. Press **Play** to walk it, and reshape it from the
-**Terrain** panel: width, seed, the terrain noise, and each ore's scarcity and scale. Maomi's
-⌂ gate and world menu are left out, and its terrain starts lower: its own settings ask for about
-270,000 visible blocks, more than VoxelTerrain can draw.
+Maomi's block world, its first voxel prototype: grass blocks hanging at every height up to 210
+under a pale blue sky, over a floor of grass. Press **Play** to start on the largest ledge of
+floating blocks one jump apart and hop across; fall off and **R** brings you back. The **Terrain**
+panel reshapes it: width, seed, the terrain noise, and each ore's scarcity and scale. Maomi's ⌂
+gate and world menu are left out.
 
 **Source:** [`website/demos/block-world/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/block-world): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/index.ts) (the world), [`materials.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/materials.ts) (the blocks and ore veins), [`panel.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/panel.ts) (the terrain panel), [`credits.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/credits.ts) (whose textures they are); the six block tiles in [`assets/blocks/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/block-world/assets/blocks). Ported from [Maomi](https://maomi.ai)'s `app/src/games/minecraft` (its private repository, at `00482fb`).
 
@@ -76,12 +75,14 @@ wherever a cliff cuts through a vein. Press **Play** to walk it, and reshape it 
 
 Things to notice:
 
-- The `MaterialMap` is called for every block's `(x, y, z)`: the top block of a column is grass,
-  the rest take the first ore whose 3D simplex noise rises above its scarcity, else dirt.
-- A material can be an array of six, one per face — grass on top, dirt underneath, a grassy edge
-  on the sides.
-- The panel edits `terrain.noiseParams` and the ore table in place, then calls `generate()`; the
-  terrain streams fresh collision bodies around everything that moves on the next frame.
+- Maomi's noise swings 198 blocks every 10, which asks for about 270,000 blocks. VoxelTerrain gives
+  each block type 20,000, so in Maomi the dirt, stone and ore fail to draw and only the grass tops
+  float; the example hides the overflowing types itself to get the same world without a failing draw.
+- Collision is each column's top block alone, so every floating block is a platform. A jump rises
+  1.8 blocks: a ledge one block up, two cells over, is in reach.
+- The `MaterialMap` is called for every block's `(x, y, z)`: grass on top, then the first ore whose
+  3D simplex noise rises above its scarcity, else dirt. Lower the magnitude in the panel and the
+  columns fit again, ores and all.
 
 ## Board scene {#board-scene}
 
