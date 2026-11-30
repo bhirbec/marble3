@@ -51,3 +51,16 @@ export const playerAtCamera =
       fps.remove(player);
     };
   };
+
+/** A third-party work an example ships (its credits.ts), credited as the licence asks. */
+export type Credit = {
+  /** What it is in the example. */
+  work: string;
+  /** The credit line, worded as the licensor asks. */
+  credit: string;
+  source: string;
+  license: string;
+  licenseUrl: string;
+  /** What was changed, when the licence asks to say so. */
+  changes?: string;
+};

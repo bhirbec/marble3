@@ -6,7 +6,7 @@ import { GraphicEntity, type PhysicEntity } from 'wasmotion/entity';
 import { Box, Icosahedron, Sphere } from 'wasmotion/object';
 import { defaultLights } from 'wasmotion/lights';
 
-import { SolarSystem, starfield } from '../../../demos/solar-system/system';
+import { SolarSystem, starfield } from './orrery';
 import { enlist } from '../gallery/budget';
 
 /* The homepage backdrop, one Wasmotion world behind the whole page: boxes, balls and icosahedra

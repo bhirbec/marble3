@@ -20,16 +20,29 @@ their licences ask for.
 
 ## In the examples
 
+Each example lists its own credits under its section on the [examples page](/examples/) and on
+its play page; the works are kept in the example's own `assets/` folder and recorded in its
+`credits.ts`.
+
 - **Planet textures** in the [Solar system](/examples/#solar-system) example and behind the
   homepage: Sun, Mercury, Venus, Earth, Moon, Mars, Jupiter, Saturn and its ring, Uranus and
   Neptune, by [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: resized to 1024 × 512 and
   converted to WebP.
-- **Scenes adapted from [Maomi](https://maomi.ai)** — the Solar system, Block world and Asteroid
-  world examples — the educational game Wasmotion was first written for, by the same author. Their planet sizes, distances and facts come from Maomi's
-  content.
-- **Everything else is drawn by code at start-up**: the block textures, the nebula and the
-  starfields. The night skybox in the guide and the tutorial was generated for this site.
+- **Milky Way sky** in the [Solar system](/examples/#solar-system) and
+  [Asteroid world](/examples/#asteroid-world) examples: “The Milky Way panorama”,
+  [ESO/S. Brunier](https://www.eso.org/public/images/eso0932a/), licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: cut into six cube faces
+  and converted to 1024 px WebP.
+- **“Satellite”** by [Euan Mitchell](https://sketchfab.com/3d-models/satellite-90c8fafa35c84e3b90601dd3ac8d202f)
+  and **“Voyager 1”** by [Sidharth1](https://sketchfab.com/3d-models/voyager-1-f626e0b2d37b46dab4c9433306720c4b),
+  in the Solar system example, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  Changed: textures resized to 512 px and converted to WebP; a simplified collision proxy derived.
+- **Scenes adapted from [Maomi](https://github.com/bhirbec/maomi)** — the Solar system, Asteroid
+  world and Block world examples — the educational game Wasmotion was first written for, by the
+  same author: their layout, sizes, distances and facts, and the diamond cut of its Gems 2048.
+- **Everything else is drawn by code at start-up**: the diamonds, the block textures and the
+  homepage's starfields. The night skybox in the guide and the tutorial was generated for this site.
 
 ## On the site
 

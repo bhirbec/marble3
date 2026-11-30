@@ -16,47 +16,48 @@ explains it. At its core every one is still the engine's whole integration story
 
 <ExampleStage id="solar-system" />
 
-The Sun, the eight planets and the Moon with their real surface maps, circling on their orbits.
-The preview tours the system; press **Play** to orbit and zoom it yourself, and click or tap a
-planet for its facts.
+Maomi's walkable Solar System, the educational game this engine was first written for: the Sun
+and the eight planets orbiting on yellow rings under the Milky Way, the Moon circling Earth, a
+satellite circling with it, and Voyager 1 far out past the planets. Nothing is to scale —
+distances follow the square root of the real ones — so every planet is a walk away. Press
+**Play**, walk out to one, aim and click for its facts. Maomi's links into its other worlds and
+its menus are left out.
 
-The scene is backported from the walkable Solar System in [Maomi](https://maomi.ai), the
-educational game this engine was first written for: its sizes, its square-root distances and its
-facts. The planet textures are [Solar System Scope](https://www.solarsystemscope.com/textures/)'s,
-under CC BY 4.0 (see [credits](/credits)). The same orrery turns behind the homepage.
+**Source:** [`website/demos/solar-system/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/solar-system): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/index.ts) (the world), [`bodies.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/bodies.ts) (the planets, spacecraft and their facts), [`planet.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/planet.ts) (a planet), [`prop.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/prop.ts) (a spacecraft model), [`info-card.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/info-card.ts) (the facts card), [`credits.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/credits.ts) (whose assets these are); textures, sky and models in [`assets/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/solar-system/assets). Ported from [bhirbec/maomi](https://github.com/bhirbec/maomi) `app/src/games/space` at `00482fb`.
 
-**Source:** [`website/demos/solar-system/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/solar-system): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/index.ts) (the game), [`system.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/system.ts) (the orrery, also behind the homepage), [`bodies.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/bodies.ts) (sizes, distances and facts).
+<ExampleCredits id="solar-system" />
 
 Things to notice:
 
-- A `Game` is the engine without physics: `onFrame` advances the orbits, `orbit` is three's
-  `OrbitControls` on the canvas, and `hud.dialog` shows a planet's facts over a dimmed world.
-- Picking is an ordinary `THREE.Raycaster` from the click through `game.camera`; a press that
-  moved more than a few pixels was a drag, not a click.
-- `bodies.ts` is content, kept apart from the code that draws it.
+- Each planet is a static `PhysicEntity` with a sphere shape — solid, and pickable by the
+  `LookAtCursor` ray — that moves itself along its orbit and refreshes its broadphase box with
+  `world.updateSingleAabb` so the ray still finds it.
+- The spacecraft are `StaticMesh` bodies: the full glTF model is drawn while a decimated proxy is
+  the collision shape, both scaled by the same transform.
+- The floor is a bare `btStaticPlaneShape` with nothing drawn, so the sky shows under your feet.
 
 ## Asteroid world {#asteroid-world}
 
 <ExampleStage id="asteroid-world" />
 
-A cratered field of grey voxels under a slowly turning nebula, where neon wireframe orbs hop in
-the low gravity. Press **Play**, walk into an orb to collect it, and every fifth one doubles
-your speed. Catch them all and a new wave falls.
+Maomi's Asteroid world: a field of grey voxel rubble under the Milky Way, the sky slowly wheeling
+overhead. In Maomi you picked a grade and a topic in a panel at the top left, and every orb you
+touched asked a quiz question from its content service. Here the panel and the quiz are gone and
+the field holds diamonds: press **Play**, walk over one or aim at it and click to pick it up. As in
+Maomi, every fifth find doubles your speed, and when the field is empty another shower falls.
 
-This is Maomi's Asteroid world, backported. In Maomi each orb asked a quiz question from its
-content service; here the orbs are the game. Its sky was a Milky Way skybox with no licence on
-record, so this one is painted at start-up instead.
+**Source:** [`website/demos/asteroid-world/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/asteroid-world): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/index.ts) (the world), [`diamond.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/diamond.ts) (a diamond), [`materials.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/materials.ts) (the rubble), [`credits.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/credits.ts) (whose sky it is); the sky in [`assets/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/asteroid-world/assets). Ported from [bhirbec/maomi](https://github.com/bhirbec/maomi) `app/src/games/asteroid` at `00482fb`; the diamond is the cut of Maomi's Gems 2048 gems.
 
-**Source:** [`website/demos/asteroid-world/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/asteroid-world): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/index.ts) (the game), [`sky.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/sky.ts) (the painted sky).
+<ExampleCredits id="asteroid-world" />
 
 Things to notice:
 
-- Each orb gets its own gravity with `body.setGravity()` after `fps.add()` (adding a body gives
-  it the world's), and an occasional `applyCentralImpulse` keeps them hopping.
-- `registerCollisionCallback(orb, player, …)` fires on contact. The orb is only marked there and
-  removed in the next `update`, outside Bullet's contact loop.
-- The terrain streams collision bodies around every moving body, the orbs included, so they
+- A diamond is a `Collectible`: a dynamic body whose convex-hull shape comes from the gem's own
+  geometry, so it falls and tumbles onto the rock like anything else, and is picked up by walking
+  over it or clicking it.
+- The terrain streams collision bodies around every moving body, the diamonds included, so they
   land on it like the player does.
+- The sky is the scene's cube-texture background, turned with `scene.backgroundRotation`.
 
 ## Block world {#block-world}
 
@@ -72,6 +73,8 @@ simplex noise per resource, the first one above its threshold wins. Its look is 
 face is painted pixel by pixel at start-up, so there is nothing to download.
 
 **Source:** [`website/demos/block-world/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/block-world): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/index.ts) (the game), [`tiles.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/block-world/tiles.ts) (the painted block faces).
+
+<ExampleCredits id="block-world" />
 
 Things to notice:
 
@@ -92,6 +95,8 @@ a score line up top, a blinking hint, a button below the board, and a dialog whe
 **Play** to score.
 
 **Source:** [`website/demos/board-scene/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/board-scene): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/board-scene/index.ts) (the whole game).
+
+<ExampleCredits id="board-scene" />
 
 Things to notice:
 

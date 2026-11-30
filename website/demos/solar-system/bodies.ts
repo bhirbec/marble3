@@ -1,6 +1,7 @@
-/* The Sun, the planets and the Moon, from Maomi's walkable Solar System (its space/content.yaml).
-   Not to scale: distances follow the square root of the real ones. Textures are Solar System Scope's
-   (CC BY 4.0), resized to 1024×512 WebP for this site; see /credits. */
+/* The world's content, from Maomi's walkable Solar System (app/src/games/space/content.yaml at
+   bhirbec/maomi 00482fb): the Sun, the planets, the Moon, two spacecraft and the world's settings.
+   Not to scale: distances follow the square root of the real ones. Every texture and model sits in
+   ./assets; credits.ts says whose they are. */
 
 export type Body = {
   name: string;
@@ -19,7 +20,8 @@ export type Body = {
   facts: string[];
 };
 
-const tex = (name: string) => `/assets/planets/${name}.webp`;
+const planets = import.meta.glob<string>('./assets/planets/*.webp', { eager: true, query: '?url', import: 'default' });
+const tex = (name: string) => planets[`./assets/planets/${name}.webp`];
 
 // A moon must come after the body it orbits.
 export const BODIES: Body[] = [
@@ -64,7 +66,7 @@ export const BODIES: Body[] = [
     ],
   },
   {
-    name: 'Moon', kind: 'Moon', texture: tex('moon'), radius: 0.4, distance: 4, spin: 0.04, color: '#cfcfd6', orbits: 'Earth',
+    name: 'Moon', kind: 'Moon', texture: tex('moon'), radius: 0.4, distance: 7, spin: 0.04, color: '#cfcfd6', orbits: 'Earth',
     blurb: "Earth's only natural satellite, and the only other world humans have ever walked on.",
     facts: [
       'The same side always faces Earth — its spin and orbit are locked together.',
@@ -125,3 +127,50 @@ export const BODIES: Body[] = [
     ],
   },
 ];
+
+export type Spacecraft = {
+  /** Which model in ./assets/models. */
+  model: 'satellite' | 'voyager';
+  name: string;
+  kind: string;
+  /** Widest span, world units. */
+  wide: number;
+  interactRange: number;
+  /** Circles this body, or stands at `at`. */
+  orbits?: string;
+  orbit?: { radius: number; speed: number; y: number };
+  at?: [number, number, number];
+  blurb: string;
+  facts: string[];
+};
+
+export const SPACECRAFT: Spacecraft[] = [
+  {
+    model: 'satellite', name: 'Satellite', kind: 'Spacecraft', wide: 0.35, interactRange: 60,
+    orbits: 'Earth', orbit: { radius: 2.6, speed: 0.5, y: 0.4 },
+    blurb: 'A machine we launch into orbit to do a job — relay phone calls and TV, forecast the weather, or watch the planet below. Watch it circle the Earth.',
+    facts: [
+      'Thousands of working satellites are circling Earth right now.',
+      'GPS satellites let your phone know exactly where you are.',
+      'They fall around the Earth forever — moving sideways fast enough to keep missing it.',
+      'The higher the orbit, the slower it circles.',
+    ],
+  },
+  {
+    model: 'voyager', name: 'Voyager 1', kind: 'Space probe', wide: 6, interactRange: 200, at: [-20, 8, -120],
+    blurb: 'The most distant human-made object of all — a probe launched in 1977 that has now travelled beyond the planets into interstellar space.',
+    facts: [
+      'It is over 24 billion km from Earth and still going.',
+      'Its radio signal, at the speed of light, now takes almost a day to reach us.',
+      'It carries a Golden Record — sounds and pictures of Earth for any who might find it.',
+      'Its power was a warm lump of plutonium; after ~47 years it is finally fading.',
+    ],
+  },
+];
+
+export const WORLD = {
+  spawn: [0, 5, 28] as [number, number, number],
+  walkSpeed: 11,
+  far: 6000,
+  sunLight: { color: 0xfff2d0, intensity: 1.6 },
+};
