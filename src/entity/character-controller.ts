@@ -25,30 +25,30 @@ const MAX_FALL_SPEED = 55;
 const MAX_STEP = 0.05;
 
 export interface CharacterControllerOptions {
-  walkSpeed?: number; // horizontal speed, units/sec (default 6)
-  jumpSpeed?: number; // initial jump velocity, units/sec (default 6)
+  /** Units per second. Default 6. */
+  walkSpeed?: number;
+  /** Take-off speed of a jump, in units per second. Default 6. */
+  jumpSpeed?: number;
 }
 
-/* Character controller for a dynamic rigid body (Bullet User Manual §8: a capsule/sphere with
-   angular factor 0 so it can't tip over). The solver still does the collision, wall-sliding and
-   pushing of other bodies — but we drive the body every frame by setting its FULL velocity, and we
-   never trust the solver's own vertical velocity. Each update():
-
-     - a short raycast straight down finds the ground below us: how far, and how steep (its normal);
-     - horizontal input is projected onto walkable ground, so we walk parallel to slopes;
-     - vertical velocity is entirely ours — hug the floor when grounded, integrate gravity when
-       airborne, take off on jump.
-
-   Owning the vertical axis is what stops climbing. The solver will happily shove a frictionless
-   capsule up a steep or leaning face; because we overwrite vertical velocity from the ground probe
-   rather than reading it back from the solver, that shove is simply discarded. Ground steeper than
-   the slope limit isn't "walkable", so there we fall through to the gravity branch and slide down.
-
-   (Bullet's world gravity is left enabled on the body; since we re-assert our own velocity every
-   frame it only nudges the within-step trajectory, and `verticalSpeed` stays the source of truth.) */
+/* Why the vertical velocity is ours and never read back from the solver: the solver will happily
+   shove a frictionless capsule up a steep or leaning face, and overwriting the vertical velocity
+   from the ground probe every frame discards that shove. Bullet's gravity stays enabled on the
+   body, but only nudges the trajectory within a step; `verticalSpeed` is the source of truth. */
+/**
+ * Moves a character's body by setting its velocity every frame: along the walk direction on
+ * ground it can stand on, following slopes, and under gravity otherwise. Ground steeper than
+ * about 37° is not walkable: the character slides down it and cannot jump from it.
+ *
+ * The body must not rotate (`CharacterEntity` sets its angular factor to 0): the feet are taken
+ * to be straight below its centre.
+ */
 export class CharacterController {
+  /** Whether the last `update()` found walkable ground underfoot. */
   grounded = false;
+  /** Units per second. */
   walkSpeed: number;
+  /** Take-off speed of a jump, in units per second. */
   jumpSpeed: number;
 
   // Horizontal movement direction (unit-ish; magnitude is a 0..1 throttle), set each frame.
@@ -75,26 +75,29 @@ export class CharacterController {
     bullet.destroy(this.scratchVel);
   }
 
-  // Horizontal movement direction for this frame (y ignored). Pass a unit vector (or a shorter one
-  // for a partial-speed throttle).
+  /**
+   * Sets the direction to walk in until told otherwise; `y` is ignored. A unit vector walks at
+   * `walkSpeed`, a shorter one proportionally slower.
+   */
   setWalkDirection(dir: THREE.Vector3) {
     this.walkDir.set(dir.x, 0, dir.z);
   }
 
-  // Request a jump; honoured on the next update() only if grounded on walkable ground.
+  /** Jumps on the next `update()` if grounded then; otherwise the request is dropped, not queued. */
   jump() {
     this.jumpRequested = true;
   }
 
-  // Clear the accumulated fall speed (e.g. after a respawn teleport, so the body doesn't keep the
-  // terminal velocity it built up while falling). The body's own linear velocity is zeroed
-  // separately by the CharacterEntity position setter.
+  /** Forgets the fall speed built up so far. Call it when teleporting a character that was falling. */
   reset() {
     this.verticalSpeed = 0;
   }
 
-  // Drive the body for this frame. Call after stepSimulation. `world` powers the ground probe and
-  // `dt` (seconds) integrates gravity; without a world we fall back to a plain horizontal drive.
+  /**
+   * Sets the body's velocity for this frame; `CharacterEntity.update()` calls it after each
+   * physics step. Without a `world` there is no ground to find, and only the horizontal velocity
+   * is driven.
+   */
   update(world?: bullet.btDiscreteDynamicsWorld, dt: number = 1 / 60) {
     const hx = this.walkDir.x * this.walkSpeed;
     const hz = this.walkDir.z * this.walkSpeed;

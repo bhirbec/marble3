@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 
 export interface WorldLabelOptions {
-  // Turn to face the camera every frame (screen-aligned, like a health bar) instead of staying fixed
-  // to the world. The owner must call faceCamera() from its own update() for this to take effect.
+  /**
+   * Makes the card turn to the camera, like a health bar, instead of staying fixed in the world.
+   * It only turns when `faceCamera()` is called, every frame.
+   */
   billboard?: boolean;
-  // Colour of the card's front (and back) face — the text background. Defaults to a mid grey.
+  /** Colour of the card's face, behind the text. Default a mid grey. */
   face?: number;
-  // Colour of the extruded side walls surrounding the face. Defaults to a dark slate.
+  /** Colour of the card's edge. Default a dark slate. */
   side?: number;
 }
 
@@ -30,18 +32,21 @@ function roundedRectShape(w: number, h: number, r: number): THREE.Shape {
   return s;
 }
 
-/* A text label that lives IN the 3D scene as a slightly extruded card — a flat rounded panel with a
-   bit of thickness and dark sides, so it reads as a physical card rather than a sticker. Occluded by
-   walls. The rounded silhouette is real geometry (crisp, MSAA-smoothed), and the text/content is drawn
-   on a canvas that sits just proud of the card's front face (the card body is its background). By
-   default it's a fixed sign — it foreshortens with perspective and reads from either side. Pass
-   `{ billboard: true }` and call faceCamera(camera) each frame to make it track the camera (e.g. an
-   enemy health bar). Draw whatever you want on `ctx` (a px[0]×px[1] canvas, transparent background),
-   then call flush(). Add `mesh` under the owner's group and position it. */
+/**
+ * A label in the scene shaped as a thin rounded card, which walls hide like any other object.
+ * Draw on `ctx`, a transparent canvas of `px` pixels laid over a card of `size` world units, then
+ * call `flush()`. Add `mesh` under your entity and position it.
+ *
+ * By default it is a fixed sign, readable from both sides. With `billboard: true` and a call to
+ * `faceCamera(camera)` every frame, it stays turned to the viewer.
+ */
 export class WorldLabel {
   readonly mesh: THREE.Group;
+  /** Draw the label's content here, then call `flush()`. */
   readonly ctx: CanvasRenderingContext2D;
+  /** Canvas width, in pixels. */
   readonly w: number;
+  /** Canvas height, in pixels. */
   readonly h: number;
   private billboard: boolean;
   private tex: THREE.CanvasTexture;
@@ -101,9 +106,7 @@ export class WorldLabel {
     }
   }
 
-  /* Billboard mode only: orient the panel to face the camera this frame (screen-aligned). The owner
-     calls this from its update(); a no-op for a fixed sign. Compensates for the owner's own rotation
-     so the panel stays flat-on regardless of how its parent is turned. */
+  /** Turns a `billboard` label flat-on to the camera, however its parent is rotated. Does nothing to a fixed sign. */
   faceCamera(camera: THREE.Camera) {
     if (!this.billboard) return;
     camera.getWorldQuaternion(_camQuat);
@@ -116,13 +119,13 @@ export class WorldLabel {
     }
   }
 
-  // Rounded-rect helper for backgrounds/bars.
+  /** Begins a rounded-rectangle path on `ctx`, to fill or stroke. */
   roundRect(x: number, y: number, w: number, h: number, r: number) {
     this.ctx.beginPath();
     this.ctx.roundRect(x, y, w, h, r);
   }
 
-  // Push canvas edits to the GPU.
+  /** Shows what has been drawn on `ctx` since the last call. */
   flush() { this.tex.needsUpdate = true; }
 
   dispose() {

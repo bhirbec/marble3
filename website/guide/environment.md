@@ -19,8 +19,8 @@ or transitions).
 
 ## Lights
 
-`defaultLights(options)` returns a group with the standard rig: hemisphere + ambient fill
-and one shadow-casting directional light. The options that matter are all about the shadow
+`defaultLights(options)` returns a group with the standard rig: an ambient fill and one
+shadow-casting directional light. The options that matter are all about the shadow
 frustum:
 
 | Option | What it does |

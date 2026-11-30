@@ -2,23 +2,7 @@ import * as THREE from 'three';
 
 import { applyStyles } from './style';
 
-/* The loading screen: an opaque overlay with a progress bar that covers a world while its
-   assets stream in, so the player never sees the half-built scene (black skybox, popping
-   models/guns). Mounted automatically by FPS.start().
-
-   How it measures: every loader the host app constructs is built without an explicit manager
-   (TextureLoader, CubeTextureLoader, GLTFLoader), so all asset traffic reports to
-   THREE.DefaultLoadingManager — one global hook sees skybox faces, world models, gun viewmodels,
-   everything. The world is PAUSED while covered (physics and
-   game logic frozen — enemies can't attack a player who can't see) but rendering continues
-   underneath, so the reveal is a complete scene.
-
-   Dismissal, whichever comes first:
-   - the manager's queue drains and stays drained for SETTLE_MS (loads chain: a gltf's
-     buffers/textures start only after its JSON parses, so a single onLoad isn't "done")
-   - no asset traffic at all within the first SETTLE_MS (asset-less or fully cached world)
-   - TIMEOUT_MS elapses — a slow or failed asset must never hard-block entry; remaining
-     assets keep streaming in after the reveal.
+/* Notes on the loading screen (mountLoadingScreen, below).
 
    The manager's callbacks are global singletons: the previous handlers are saved on mount
    and restored on dismissal/dispose, so screens never stack across world navigations.
@@ -48,6 +32,18 @@ const TIMEOUT_MS = 30_000;
 // load reads as a brief dark transition instead of a flashing progress bar.
 const SHOW_UI_MS = 700;
 
+/**
+ * Covers a world with an opaque loading screen and keeps it paused until its assets are in, so
+ * the player never sees a half-built scene. `FPS` calls this from its constructor.
+ *
+ * It listens to `THREE.DefaultLoadingManager`, so it sees only loaders built without a manager
+ * of their own, and must be mounted before the first asset is requested. It goes away once
+ * nothing has been loading for 350 ms (150 ms if nothing was ever requested), or after 30 s
+ * whatever is still pending; a failed asset counts as loaded.
+ *
+ * @param fps Paused now and resumed when the screen goes away.
+ * @returns `overlay`, to append to the game's container, and `dismiss()` to end it at once.
+ */
 export function mountLoadingScreen(
   fps: { pause(): void; resume(): void },
 ): { overlay: HTMLElement; dismiss: () => void } {
@@ -92,7 +88,7 @@ export function mountLoadingScreen(
     width: '0%',
     height: '100%',
     borderRadius: '3px',
-    background: '#63e0bf', // the brand teal (index.css link color)
+    background: '#63e0bf', // the brand teal
     transition: 'width 200ms ease',
   });
   barTrack.appendChild(barFill);

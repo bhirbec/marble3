@@ -2,10 +2,11 @@ import * as THREE from 'three';
 
 import { GraphicEntity } from './entity';
 
-/* An in-world video screen: a solid TV — a thin dark box with an animated canvas feed on its
-   front face. The feed is a CanvasTexture redrawn each frame in JS, so it animates everywhere with no video codec / autoplay / decode dependency (which is why it
-   moves where a VideoTexture froze). A GraphicEntity (no physics); fps.update() ticks update().
-   Swapping the CanvasTexture for a THREE.VideoTexture(<video>) is a drop-in once there's a real clip. */
+/**
+ * A screen in the world: a thin dark box whose front shows an animated placeholder feed with a
+ * title and an optional subtitle. The feed is a canvas redrawn about 30 times a second, so it
+ * moves without any video codec or autoplay permission. It has no physics.
+ */
 export class VideoScreen extends GraphicEntity {
   private tex: THREE.CanvasTexture;
   private cvs: HTMLCanvasElement;
@@ -14,6 +15,7 @@ export class VideoScreen extends GraphicEntity {
   private title: string;
   private subtitle: string;
 
+  /** `width` × `height` × `depth` default to 4.4 × 2.6 × 0.12 world units, `title` to "▶ LIVE". */
   constructor(opts: { width?: number; height?: number; depth?: number; title?: string; subtitle?: string } = {}) {
     super();
     const w = opts.width ?? 4.4;

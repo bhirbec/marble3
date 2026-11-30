@@ -1,14 +1,13 @@
 import * as THREE from 'three';
 
-/* Skybox rendering. The engine is agnostic of WHICH skyboxes exist — callers pass the
-   directory holding the six cube faces (the host app owns any catalog of them). The only
-   contract the engine owns is the face naming/order/format convention: six .webp faces
-
-     <dir>/left.webp  right  up  down  front  back
-
-   (WebP is uniform across every theme — it
-   handles both photographic skies and noise-like starfields well — so there's no
-   per-skybox format to specify). */
+/**
+ * Builds a skybox, a cube to add to the scene, from the six WebP images in `dir`: `left.webp`,
+ * `right.webp`, `up.webp`, `down.webp`, `front.webp` and `back.webp`.
+ *
+ * @param dir URL of the directory, without a trailing slash.
+ * @param size Edge of the cube, in world units: larger than the world, and within the camera's far plane.
+ * @param opacity Below 1, the scene's background shows through.
+ */
 export const createSkybox = (dir: string, size: number = 2000, opacity: number = 1) => {
   // Face order matters to CubeTextureLoader — this matches the order the engine has
   // always used.

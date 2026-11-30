@@ -15,7 +15,8 @@ Options: `radius` (capsule radius, default 0.4), `walkSpeed` (default 6 units/s)
 
 ## Desktop
 
-`DesktopController`: click the canvas to grab the mouse (`PointerLockControls`), then
+`DesktopController`: the first movement key grabs the mouse (`PointerLockControls`; with a
+[look-at cursor](/guide/interaction) in the world, a click on the canvas grabs it too), then
 <kbd>WASD</kbd> to walk, mouse to look, <kbd>Space</kbd> to jump. Releasing pointer lock
 (<kbd>Esc</kbd>) stops movement — a game that wants a "click to play" prompt can watch
 `player.inputController.isLocked()`.
@@ -44,8 +45,8 @@ center) and reads the camera's yaw back when deciding what "forward" means.
 
 ## Respawn
 
-Fall off the world and the player teleports back to its spawn point (the position it had
-when added) once it drops below a threshold — a guard rail for level-building mistakes, not
+Fall off the world and the player teleports back to its spawn point (the first ground it
+stood on) once it drops 30 units below it — a guard rail for level-building mistakes, not
 a game mechanic.
 
 ## Suspending input

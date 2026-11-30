@@ -2,9 +2,10 @@ import * as THREE from 'three';
 
 import { applyStyles } from './style';
 
-/* The player's item inventory. A tiny id → count map that emits a 'change' event so a HUD
-   (or anything else) can re-render. Lives on the Player (the interact/collision pickup paths
-   already carry the player). */
+/**
+ * How many of each item a player holds, by item id. Dispatches a `change` event whenever a count
+ * changes. Every `Player` has one, as `player.inventory`.
+ */
 export class Inventory extends THREE.EventDispatcher<{ change: object }> {
   private items = new Map<string, number>();
 
@@ -13,7 +14,7 @@ export class Inventory extends THREE.EventDispatcher<{ change: object }> {
     this.dispatchEvent({ type: 'change' });
   }
 
-  // Remove up to `n`; returns false (no change) if there aren't enough.
+  /** Takes `n` of an item away, or none at all, returning false, when fewer are held. */
   remove(id: string, n = 1): boolean {
     const c = this.items.get(id) ?? 0;
     if (c < n) return false;
@@ -25,14 +26,16 @@ export class Inventory extends THREE.EventDispatcher<{ change: object }> {
 
   has(id: string): boolean { return (this.items.get(id) ?? 0) > 0; }
   count(id: string): number { return this.items.get(id) ?? 0; }
+  /** The items held, in the order they were first added. */
   list(): { id: string; count: number }[] {
     return [...this.items.entries()].map(([id, count]) => ({ id, count }));
   }
 }
 
-/* A minimal inventory HUD: a row of item chips, bottom-left, that re-renders on the
-   inventory's 'change' event. Appended to `parent` (the game container) so it's removed
-   when the game is unmounted. Returns dispose() to detach the listener + DOM explicitly. */
+/**
+ * Shows an inventory as a row of chips at the bottom left of `parent`, redrawn on every `change`
+ * and hidden while empty. `dispose()` on the result removes it.
+ */
 export function createInventoryHud(inventory: Inventory, parent: HTMLElement): { dispose: () => void } {
   const el = document.createElement('div');
   el.setAttribute('data-testid', 'inventory');

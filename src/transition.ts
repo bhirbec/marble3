@@ -1,6 +1,5 @@
-// A reusable fade-to-black screen transition. A single full-screen black <div> on document.body
-// (a module singleton, so it survives React route changes) driven by a CSS opacity transition,
-// layered above the game canvas. Call fadeOut/fadeIn around a scene change to fade between worlds.
+// A fade-to-black screen transition: one full-screen black <div> on document.body (a module
+// singleton, so it outlives any one game and any route change), driven by a CSS opacity transition.
 
 import { applyStyles } from './style';
 
@@ -28,7 +27,7 @@ function getOverlay(): HTMLDivElement {
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-/* Fade the screen to black. Blocks clicks while opaque. */
+/** Fades the whole page to black over 350 ms. Clicks are blocked until `fadeIn()`. */
 export async function fadeOut(): Promise<void> {
   const el = getOverlay();
   el.style.pointerEvents = 'auto';
@@ -36,7 +35,7 @@ export async function fadeOut(): Promise<void> {
   await wait(FADE_MS);
 }
 
-/* Fade the screen back in from black. */
+/** Fades the page back in from black. */
 export async function fadeIn(): Promise<void> {
   const el = getOverlay();
   el.style.opacity = '0';
@@ -44,7 +43,7 @@ export async function fadeIn(): Promise<void> {
   el.style.pointerEvents = 'none';
 }
 
-/* Fade out, run `swap` while black, then fade back in. For in-place swaps. */
+/** Fades to black, awaits `swap`, then fades back in: for changing world out of sight. */
 export async function withTransition(swap: () => void | Promise<void>): Promise<void> {
   await fadeOut();
   await swap();
@@ -52,7 +51,7 @@ export async function withTransition(swap: () => void | Promise<void>): Promise<
   await fadeIn();
 }
 
-/* Current overlay opacity (0..1) — used by tests to observe the fade. */
+/** The opacity the overlay is at or fading to: 1 once `fadeOut()` is called, 0 otherwise. */
 export function transitionOpacity(): number {
   return overlay ? Number(overlay.style.opacity || '0') : 0;
 }

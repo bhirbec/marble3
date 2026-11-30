@@ -16,9 +16,13 @@ import { applyStyles } from './style';
    So the prompt below is the floor that works everywhere, and on the browsers that can lock it
    also offers to do it — one tap, since the lock needs both fullscreen and a user gesture. */
 
-// The "rotate your device" overlay, shown on touchscreens held in portrait and hidden the moment
-// the phone turns. Covers the world and swallows input, since the world beneath is not playable.
-// Desktop never sees it. Returns a dispose fn.
+/**
+ * On a touchscreen, covers the page with a "rotate your device" prompt for as long as the device
+ * is held upright, with a button that rotates it for the player where the browser can. Does
+ * nothing on desktop (`TOUCH_ENABLED` false).
+ *
+ * @returns A function that removes the prompt.
+ */
 export function mountOrientationPrompt(container: HTMLElement): () => void {
   if (!TOUCH_ENABLED) {
     return () => {};
@@ -143,9 +147,10 @@ export function mountOrientationPrompt(container: HTMLElement): () => void {
   };
 }
 
-/* Ask the browser to hold landscape. Best-effort by nature: it only sticks on Chromium/Android
-   and only while fullscreen. Failure is a normal outcome, not an error — the prompt is what
-   covers the devices that say no. */
+/**
+ * Asks the browser to hold landscape. Only Chromium on Android grants it, and only in
+ * fullscreen; anywhere else this resolves without effect, never rejects.
+ */
 export async function lockLandscape(): Promise<void> {
   // Cast because `lock` isn't in TypeScript's DOM lib — it isn't a standardised API, which is
   // the same reason this is best-effort at runtime. Optional-called, so a browser without it

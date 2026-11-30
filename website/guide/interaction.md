@@ -43,10 +43,10 @@ For hitscan games, two lighter cursors:
 Both build on the same `raycastFromCamera` path as the look-at cursor — one raycasting
 implementation across the engine.
 
-## Characters are not ray-pickable
+## Characters are ray-pickable too
 
-Physics raycasts hit rigid bodies only — a character's ghost is invisible to them. To pick
-characters (NPCs, bots), use a `THREE.Raycaster` against their meshes instead.
+A character is a rigid body like any other, so the same ray finds it: an NPC that implements
+`Interactable` is focused and clicked like a door.
 
 ## Speech bubbles
 

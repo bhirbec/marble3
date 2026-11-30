@@ -20,12 +20,13 @@ fps.add(terrain);
 `generate()` fills `heightMap[x][z]` from seeded simplex noise — deterministic per seed —
 then (in `'full'` mode) builds the meshes.
 
-## Greedy meshing
+## Meshes
 
-Rendering is `InstancedMesh` boxes, but not one per block: adjacent same-height runs merge
-into single stretched instances. A 128×128 map renders in a handful of instanced draws.
-Regenerating (`generate()` again after tweaking `noiseParams`) disposes the old geometry
-first — a live tweak UI doesn't leak GPU memory.
+Rendering is one `InstancedMesh` per block type, with an instance for every block that has a
+face showing; blocks buried under their neighbours are skipped. A 128×128 map renders in a
+handful of instanced draws. Each type holds at most 2 × width² instances, so terrain tall enough
+to need more is drawn incomplete. Regenerating (`generate()` again after tweaking `noiseParams`)
+disposes the old geometry first — a live tweak UI doesn't leak GPU memory.
 
 ## Materials
 
@@ -45,8 +46,9 @@ Materials are shared across instances (and deliberately never disposed by the te
 
 ## Streamed physics
 
-Wherever a dynamic entity moves, the terrain materializes static bodies for the blocks in a
-radius around it, and drops the ones nothing is near. The player walks on solid ground
+Wherever a dynamic entity moves, the terrain materializes static bodies for the columns in a
+radius around it, and drops the ones nothing is near. Neighbouring columns of one height merge
+into a single box, and only the top block of a column collides. The player walks on solid ground
 everywhere, but the world only ever holds a working set of bodies.
 
 Render mode `'streamed'` draws **only** those materialized bodies instead of the full mesh —

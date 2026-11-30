@@ -6,27 +6,32 @@ import { convexHullShape } from './object';
 import type { FPS } from './index';
 import type { Player } from './player';
 
+/**
+ * How a `Collectible` is picked up: `'walk'` by coming within reach of it, `'look'` by aiming a
+ * `LookAtCursor` at it from up to 4 units and clicking, `'both'` by either.
+ */
 export type PickupMode = 'walk' | 'look' | 'both';
 
 export interface CollectibleOptions extends Omit<PhysicEntityOptions, 'shape' | 'mass'> {
-  item: string;        // inventory item id granted on pickup
-  pickup?: PickupMode; // how it's picked up (default 'both')
-  radius?: number;     // collision + default visual size (default 0.5)
+  /** The item's id, to hand to the inventory on pickup. */
+  item: string;
+  /** Default `'both'`. */
+  pickup?: PickupMode;
+  /** Radius of the default icosahedron; the walk pickup reaches 1.2 units beyond it. Default 0.5. */
+  radius?: number;
 }
 
-/* A pick-up-able world object. It's a DYNAMIC body so gravity settles it on the ground (spawn
-   it a little in the air and let the engine drop it onto the floor/terrain). Two pickup modes:
-
-   - 'walk': a per-frame x/z proximity check. The proximity radius (radius + 1.2) is larger
-     than the body's physical contact distance, so walk/both items are collected before the
-     player ever bumps them.
-   - 'look': set interactRange so the LookAtCursor's physics raycast focuses it; aim + click
-     dispatches 'cursorSelect'. (A look-only item is physically solid, like any rigid body.)
-
-   Wire with enablePickup(fps, player, onCollect) after fps.add(this). */
+/**
+ * An item lying in the world for the player to pick up. It is a dynamic body that collides as
+ * the convex hull of its geometry: spawn it above the ground and it drops and settles.
+ *
+ * Call `enablePickup()` once it is added. On pickup it calls back and removes itself from the
+ * world; it does not touch the inventory, so add the item there in the callback.
+ */
 export class Collectible extends PhysicEntity {
   readonly item: string;
-  interactRange?: number; // set for look/both — marks it focusable/clickable by the look-at cursor
+  /** Set for `'look'` and `'both'`: what makes the item focusable by a `LookAtCursor`. */
+  interactRange?: number;
   private mode: PickupMode;
   private pickupRadius: number;
   private collected = false;
@@ -65,7 +70,7 @@ export class Collectible extends PhysicEntity {
     if (pickup !== 'walk') this.interactRange = 4; // enable the look-at path
   }
 
-  // Wire pickup. Call after fps.add(this) with the player.
+  /** Starts watching for a pickup by `player`. `onCollect` runs once, just before the item leaves the world. */
   enablePickup(fps: FPS, player: Player, onCollect: (c: Collectible, player: Player) => void) {
     this.fps = fps;
     this.player = player;
