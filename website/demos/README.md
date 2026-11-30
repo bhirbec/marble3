@@ -1,14 +1,16 @@
 # Examples
 
-One directory per example, each self-contained: its scene, its content, its textures and its own
-teardown. Nothing here imports from another example's directory; the only shared file is
+One directory per example, each self-contained: its scene, its content, its assets, their credits
+and its own teardown. Nothing here imports from another example's directory; the only shared file is
 `example.ts`, the contract.
 
 ```
 demos/
   example.ts          the contract (and playerAtCamera, the usual `play`)
   <id>/index.ts       exports `mount`
-  <id>/*.ts           whatever that example needs: data, textures, a sky
+  <id>/*.ts           whatever that example needs: content, entities, painted textures
+  <id>/assets/        the files it loads (imported, so Vite bundles them; nothing is fetched elsewhere)
+  <id>/credits.ts     whose those files are and under what licence, shown with the example
 ```
 
 `mount({ still })` builds the world and returns an `ExampleWorld`:

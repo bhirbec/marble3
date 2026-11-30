@@ -1,19 +1,15 @@
 import * as THREE from 'three';
 
-import { BillboardLabel, outlinedTextTexture } from 'wasmotion/billboard';
+import { BODIES, type Body } from '../../../demos/solar-system/bodies';
 
-import { BODIES, type Body } from './bodies';
-
-/* The orrery itself, plain Three.js so any world can hold it: textured spheres that spin and orbit
-   the Sun (a moon circles its planet), Saturn's ring, a glow around the Sun and the orbit paths.
-   The homepage backdrop reuses it without labels. */
+/* The homepage's orrery, drawn from the Solar system example's content and textures: spheres that
+   spin and orbit the Sun (a moon circles its planet), Saturn's ring, a glow round the Sun and the
+   orbit paths. Visual only, unlike the example's walkable planets. */
 
 // Angular speed = ORBIT_K / distance^1.5, Kepler-ish: the inner planets sweep visibly faster.
 const ORBIT_K = 2;
 
 export type SolarSystemOptions = {
-  /** A camera to turn the planets' name labels towards; no labels without one. */
-  labelsFor?: THREE.Camera;
   orbitColor?: THREE.ColorRepresentation;
 };
 
@@ -23,11 +19,10 @@ export class SolarSystem {
   readonly group = new THREE.Group();
   readonly planets: Planet[] = [];
   readonly orbits: THREE.LineLoop[] = [];
-  private labels: BillboardLabel[] = [];
   private angles = new Map<Planet, number>();
   private disposables: { dispose(): void }[] = [];
 
-  constructor(private options: SolarSystemOptions = {}) {
+  constructor(options: SolarSystemOptions = {}) {
     const loader = new THREE.TextureLoader();
     const texture = (url: string) => {
       const t = loader.load(url);
@@ -49,7 +44,6 @@ export class SolarSystem {
       pivot.add(mesh);
       if (body.ring) pivot.add(this.ring(body.ring, texture(body.ring.texture)));
       if (body.star) pivot.add(this.glow(body.radius));
-      if (options.labelsFor) this.label(body, pivot);
 
       const planet = { body, pivot, mesh };
       this.planets.push(planet);
@@ -74,18 +68,10 @@ export class SolarSystem {
       pivot.position.set(centre.x + Math.cos(angle) * body.distance, 0, centre.z + Math.sin(angle) * body.distance);
       mesh.rotation.y += body.spin * delta;
     }
-    if (this.options.labelsFor) for (const label of this.labels) label.faceCamera(this.options.labelsFor);
-  }
-
-  /** The planet a ray hits first, if any. */
-  pick(ray: THREE.Raycaster): Planet | undefined {
-    const [hit] = ray.intersectObjects(this.planets.map((p) => p.mesh), false);
-    return hit && this.planets.find((p) => p.mesh === hit.object);
   }
 
   dispose() {
     for (const d of this.disposables) d.dispose();
-    for (const l of this.labels) l.dispose();
     this.group.removeFromParent();
   }
 
@@ -123,13 +109,7 @@ export class SolarSystem {
     return sprite;
   }
 
-  private label(body: Body, pivot: THREE.Object3D) {
-    const scale = Math.max(1, body.radius / 2.5);
-    const label = new BillboardLabel(outlinedTextTexture(body.name), [2.6 * scale, 0.65 * scale]);
-    label.mesh.position.y = body.radius + 1.1 * scale;
-    pivot.add(label.mesh);
-    this.labels.push(label);
-  }
+
 }
 
 const ORIGIN = new THREE.Vector3();
