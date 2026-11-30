@@ -1,5 +1,9 @@
 # Wasmotion
 
+[![CI](https://github.com/bhirbec/wasmotion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bhirbec/wasmotion/actions/workflows/ci.yml?query=branch%3Amain)
+[![npm](https://img.shields.io/npm/v/wasmotion)](https://www.npmjs.com/package/wasmotion)
+[![license](https://img.shields.io/github/license/bhirbec/wasmotion)](https://github.com/bhirbec/wasmotion/blob/main/LICENSE)
+
 A small TypeScript 3D game engine: [Three.js](https://threejs.org) rendering,
 [Bullet physics](https://github.com/bulletphysics/bullet3) in WebAssembly, an FPS player with
 desktop + touch controls, voxel terrain, and a slot-based DOM HUD. A game is a function
@@ -62,19 +66,30 @@ list `three` yourself, add `three@0.163` so there is one copy.
 | Path | What |
 | --- | --- |
 | `src/` | the engine (published as `dist/` + `src/`); `src/bullet/` is the generated bullet-ts copy |
-| `tests/unit/` | vitest + jsdom — HUD, inventory, loading gate, styles |
-| `tests/browser/` | vitest browser mode (chromium) — physics, entities, terrain, lifecycle |
+| `tests/unit/` | vitest, node + jsdom — what needs no WebGL: physics, entities, player and controls, cursors, terrain streaming, HUD |
+| `tests/browser/` | vitest browser mode (chromium) — the `FPS`/`Game` loop and lifecycle, canvas labels, more physics and terrain |
 | `website/` | VitePress docs site with live demos, deployed to GitHub Pages at wasmotion.com |
 
-## Development
+## Contributing
+
+Changes reach `main` through pull requests, and the `check` job of
+[CI](.github/workflows/ci.yml) has to pass first. It runs these on Node 22; run them before
+opening one:
 
 ```sh
-npm ci && npm run build      # tsc → dist/
-npm test                     # unit project
-npm run test:browser         # browser project (npx playwright install chromium once)
+npm ci                              # install; its prepare script builds dist/
 npm run typecheck && npm run lint
+npm test                            # unit tests
 
-cd website && npm ci && npm run docs:api && npm run dev   # docs at localhost:5173 (build the package first)
+cd website
+npm ci && npm run typecheck && npm run build   # the docs: API reference (typedoc), then the site
+```
+
+Outside CI:
+
+```sh
+npm run test:browser         # the tests that need WebGL (npx playwright install chromium once)
+cd website && npm run dev    # docs at localhost:5173, once the build above has run
 ```
 
 ## Deploying the website
