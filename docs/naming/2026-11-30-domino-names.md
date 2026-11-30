@@ -1,6 +1,6 @@
 # Domino-based names for Wasmotion
 
-Ticket #1333 · lookups run 2026-11-30 between 22:55 and 23:20 UTC · read-only: nothing was bought,
+Ticket #1333 · lookups run 2026-11-30 between 22:55 and 23:11 UTC · read-only: nothing was bought,
 registered, published or renamed.
 
 Wasmotion is a small TypeScript 3D game engine (Three.js rendering, Bullet physics in WebAssembly).
