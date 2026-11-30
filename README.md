@@ -49,12 +49,6 @@ build: { target: 'es2022' },               // top-level await
 npm and yarn hoist `three`, so your own `import 'three'` resolves; with pnpm, or whenever you
 list `three` yourself, add `three@0.163` so there is one copy.
 
-### Migrating from `@maomi/sge`
-
-Same API, new name: drop `@maomi/sge` and `bullet-ts`, install `wasmotion`, rename imports
-`@maomi/sge[/x]` → `wasmotion[/x]` and `bullet-ts` → `wasmotion/bullet`, and change
-`optimizeDeps.exclude` to `['wasmotion']`.
-
 ## Contracts worth knowing
 
 - A skybox is a directory of six WebP faces: `left right up down front back`.
