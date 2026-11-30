@@ -4,11 +4,11 @@ A 96×96 simplex-noise island under a generated night sky. The terrain renders a
 greedy-merged instanced boxes; its physics **streams** — static bodies materialize around
 the player as they walk and evaporate behind them.
 
-<ClientOnly><LiveDemo demo="voxel-world" /></ClientOnly>
+<ClientOnly><ExampleStage id="voxel-world" /></ClientOnly>
 
 ## The whole game
 
-<<< @/demos/voxel-world.ts
+<<< @/demos/voxel-world/index.ts
 
 Things to notice:
 

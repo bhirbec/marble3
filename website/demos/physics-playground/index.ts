@@ -1,25 +1,20 @@
 import * as THREE from 'three';
 
 import { FPS } from 'wasmotion';
-import { LookAtCursor } from 'wasmotion/cursor';
-import { Player } from 'wasmotion/player';
 import { Box, Icosahedron, Sphere, Torus } from 'wasmotion/object';
 import { Grid } from 'wasmotion/terrain/grid';
 import { defaultLights } from 'wasmotion/lights';
 
+import { playerAtCamera, type MountExample } from '../example';
 import * as Fractal from './fractals';
 
-/* The kitchen-sink FPS demo: every primitive body falling onto a grid floor, a player to
-   walk among them (click to grab the mouse, WASD + space), and a look-at cursor. */
-export const createGame = (): HTMLElement => {
-  const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 4000);
+/* The kitchen-sink FPS demo: every primitive body falling onto a grid floor, and a player to walk
+   among them (click to grab the mouse, WASD + space). */
+export const mount: MountExample = () => {
+  const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 4000);
   const fps = new FPS();
 
   fps.scene.add(defaultLights());
-
-  const player = new Player({ camera });
-  player.position = new THREE.Vector3(0, 1, 0);
-  fps.add(player);
 
   const sphere = new Sphere();
   sphere.position = new THREE.Vector3(3, 5, 0.1);
@@ -49,7 +44,16 @@ export const createGame = (): HTMLElement => {
 
   fps.add(new Grid(200));
 
-  const el = fps.start(player);
-  fps.add(new LookAtCursor(player));
-  return el;
+  const element = fps.start({ camera });
+  return {
+    game: fps,
+    element,
+    camera,
+    tour(seconds) {
+      const a = 1.2 + seconds * 0.08;
+      camera.position.set(Math.cos(a) * 20, 12, -6 + Math.sin(a) * 20);
+      camera.lookAt(0, 1, -6);
+    },
+    play: playerAtCamera(fps, camera),
+  };
 };

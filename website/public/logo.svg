@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#654ff0"/>
-      <stop offset="1" stop-color="#3fc9a5"/>
-    </linearGradient>
-  </defs>
-  <path d="M32 4 58 18v28L32 60 6 46V18Z" fill="none" stroke="url(#g)" stroke-width="4.5" stroke-linejoin="round"/>
-  <path d="M32 4v28M32 32 6 18M32 32l26-14M32 60V32" stroke="url(#g)" stroke-width="3" opacity="0.55"/>
-  <circle cx="32" cy="32" r="5" fill="url(#g)"/>
-</svg>
+<svg viewBox="-18.3 -22.7 39.4 43.7" xmlns="http://www.w3.org/2000/svg"><g stroke="#0b5a49" stroke-linejoin="round" stroke-width="0.6"><path fill="#2fbf98" d="M-8.66 5.00L0.00 10.00L0.00 0.00L-8.66 -5.00Z"/><path fill="#13876c" d="M8.66 5.00L8.66 -5.00L0.00 0.00L0.00 10.00Z"/><path fill="#9ff0d8" d="M0.00 -10.00L8.66 -5.00L0.00 0.00L-8.66 -5.00Z"/><path fill="#2fbf98" d="M0.00 10.00L8.66 15.00L8.66 5.00L0.00 0.00Z"/><path fill="#13876c" d="M17.32 10.00L17.32 0.00L8.66 5.00L8.66 15.00Z"/><path fill="#9ff0d8" d="M8.66 -5.00L17.32 0.00L8.66 5.00L0.00 0.00Z"/><path fill="#2fbf98" d="M-17.32 10.00L-8.66 15.00L-8.66 5.00L-17.32 0.00Z"/><path fill="#13876c" d="M0.00 10.00L0.00 0.00L-8.66 5.00L-8.66 15.00Z"/><path fill="#9ff0d8" d="M-8.66 -5.00L0.00 0.00L-8.66 5.00L-17.32 0.00Z"/><path fill="#2fbf98" d="M-8.66 -5.00L0.00 0.00L0.00 -10.00L-8.66 -15.00Z"/><path fill="#13876c" d="M8.66 -5.00L8.66 -15.00L0.00 -10.00L0.00 0.00Z"/><path fill="#9ff0d8" d="M0.00 -20.00L8.66 -15.00L0.00 -10.00L-8.66 -15.00Z"/><path fill="#2fbf98" d="M-8.66 15.00L0.00 20.00L0.00 10.00L-8.66 5.00Z"/><path fill="#13876c" d="M8.66 15.00L8.66 5.00L0.00 10.00L0.00 20.00Z"/><path fill="#9ff0d8" d="M0.00 0.00L8.66 5.00L0.00 10.00L-8.66 5.00Z"/><path fill="#2fbf98" d="M0.00 0.00L8.66 5.00L8.66 -5.00L0.00 -10.00Z"/><path fill="#13876c" d="M17.32 0.00L17.32 -10.00L8.66 -5.00L8.66 5.00Z"/><path fill="#9ff0d8" d="M8.66 -15.00L17.32 -10.00L8.66 -5.00L0.00 -10.00Z"/><path fill="#2fbf98" d="M-17.32 0.00L-8.66 5.00L-8.66 -5.00L-17.32 -10.00Z"/><path fill="#13876c" d="M0.00 0.00L0.00 -10.00L-8.66 -5.00L-8.66 5.00Z"/><path fill="#9ff0d8" d="M-8.66 -15.00L0.00 -10.00L-8.66 -5.00L-17.32 -10.00Z"/><path fill="#7a66ff" d="M9.35 -12.40L14.72 -9.30L14.72 -15.50L9.35 -18.60Z"/><path fill="#5038d6" d="M20.09 -12.40L20.09 -18.60L14.72 -15.50L14.72 -9.30Z"/><path fill="#b7abff" d="M14.72 -21.70L20.09 -18.60L14.72 -15.50L9.35 -18.60Z"/></g></svg>

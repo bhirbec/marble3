@@ -1,29 +1,450 @@
-/* Brand: "Wasm" in WebAssembly purple, "otion" in mint. Each pair keeps ≥ 4.5:1 (purple)
-   and ≥ 3:1 large-text (mint) contrast on its background. */
+/* Five art directions (html[data-art], theme/art/directions.ts), each in light and dark (VitePress's
+   .dark). A direction is a set of tokens below plus a few treatments further down; every component
+   reads only the tokens. Text pairs keep ≥ 4.5:1 on their surface, brand text ≥ 4.5:1 on --vp-c-bg. */
+
 :root {
-  --wm-wasm: #654ff0;
-  --wm-otion: #0d8a6f;
+  --wm-font-display: var(--vp-font-family-base);
+  --wm-display-weight: 700;
+  --wm-display-tracking: -0.01em;
+  --wm-display-case: none;
+  --wm-radius: 14px;
+  --wm-radius-sm: 8px;
+  --wm-border-width: 1px;
+  --wm-panel-blur: 14px;
+  --wm-scrim: 86%;
+}
+
+/* ---- Prism: the original violet and mint, solid shaded cubes, glass panels. ---- */
+:root[data-art='prism'] {
+  --wm-wasm: #5b45e0;
+  --wm-otion: #0b7c64;
   --vp-c-brand-1: #5b45e0;
   --vp-c-brand-2: #6b57f2;
   --vp-c-brand-3: #654ff0;
   --vp-c-brand-soft: rgba(101, 79, 240, 0.14);
+  --wm-card-border: rgba(101, 79, 240, 0.18);
+  --wm-card-shadow: 0 12px 32px -18px rgba(40, 30, 120, 0.35);
+  --wm-panel: rgba(255, 255, 255, 0.78);
+  --wm-icon-well: linear-gradient(145deg, rgba(101, 79, 240, 0.1), rgba(13, 138, 111, 0.12));
+  --wm-logo-t: #9ff0d8; --wm-logo-l: #2fbf98; --wm-logo-r: #13876c;
+  --wm-logo-at: #b7abff; --wm-logo-al: #7a66ff; --wm-logo-ar: #5038d6;
+  --wm-logo-line: #0b5a49;
+  --wm-icon-t: #b7abff; --wm-icon-l: #7a66ff; --wm-icon-r: #5038d6;
+  --wm-icon-at: #9ff0d8; --wm-icon-al: #2fbf98; --wm-icon-ar: #13876c;
+  --wm-icon-line: #2c1f8a;
+  --wm-scene-bg: #f4f3fb; --wm-scene-star: #8d84c8; --wm-scene-ring: #b59a2c;
+  --wm-scene-slab: #b9b2e6; --wm-scene-grid: #ffffff;
+  --wm-cube-1: #654ff0; --wm-cube-2: #8b7bff; --wm-cube-3: #0d8a6f; --wm-cube-4: #63e0bf; --wm-cube-5: #f2f1fb;
 }
-
-.dark {
-  --wm-wasm: #8b7bff;
+:root[data-art='prism'].dark {
+  --wm-wasm: #9d90ff;
   --wm-otion: #63e0bf;
-  --vp-c-brand-1: #9d90ff;
+  --vp-c-brand-1: #a99dff;
   --vp-c-brand-2: #8b7bff;
   --vp-c-brand-3: #654ff0;
   --vp-c-brand-soft: rgba(139, 123, 255, 0.16);
+  --wm-card-border: rgba(157, 144, 255, 0.22);
+  --wm-card-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.7);
+  --wm-panel: rgba(27, 27, 31, 0.6);
+  --wm-logo-line: #0a3e33;
+  --wm-icon-line: #1a1250;
+  --wm-scene-bg: #07070f; --wm-scene-star: #ffffff; --wm-scene-ring: #ffd24a;
+  --wm-scene-slab: #5d55a0; --wm-scene-grid: #c9c3ff;
 }
 
+/* ---- Blueprint: a drafting sheet. Monospace headings, hairlines, square corners, a grid. ---- */
+:root[data-art='blueprint'] {
+  --vp-c-bg: #f5f9ff;
+  --vp-c-bg-alt: #e9f1fc;
+  --vp-c-bg-soft: #e3edfa;
+  --vp-c-bg-elv: #ffffff;
+  --vp-c-divider: #bcd2ee;
+  --vp-c-text-1: #0f2747;
+  --vp-c-text-2: #3e5676;
+  --wm-wasm: #0b5cad;
+  --wm-otion: #0f2747;
+  --vp-c-brand-1: #0b5cad;
+  --vp-c-brand-2: #1570c9;
+  --vp-c-brand-3: #0b5cad;
+  --vp-c-brand-soft: rgba(11, 92, 173, 0.12);
+  --wm-font-display: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --wm-display-weight: 600;
+  --wm-display-tracking: 0.02em;
+  --wm-display-case: uppercase;
+  --wm-radius: 2px;
+  --wm-radius-sm: 2px;
+  --wm-grid: rgba(11, 92, 173, 0.08);
+  --wm-card-border: #8fb3de;
+  --wm-card-shadow: none;
+  --wm-panel: rgba(245, 249, 255, 0.86);
+  --wm-panel-blur: 4px;
+  --wm-icon-well: transparent;
+  --wm-logo-t: rgba(11, 92, 173, 0.1); --wm-logo-l: rgba(11, 92, 173, 0.04); --wm-logo-r: rgba(11, 92, 173, 0.16);
+  --wm-logo-at: rgba(11, 92, 173, 0.28); --wm-logo-al: rgba(11, 92, 173, 0.2); --wm-logo-ar: rgba(11, 92, 173, 0.36);
+  --wm-logo-line: #0b5cad;
+  --wm-icon-t: rgba(11, 92, 173, 0.08); --wm-icon-l: transparent; --wm-icon-r: rgba(11, 92, 173, 0.14);
+  --wm-icon-at: rgba(11, 92, 173, 0.3); --wm-icon-al: rgba(11, 92, 173, 0.2); --wm-icon-ar: rgba(11, 92, 173, 0.4);
+  --wm-icon-line: #0b5cad;
+  --wm-scene-bg: #eef4fd; --wm-scene-star: #6f93c4; --wm-scene-ring: #0b5cad;
+  --wm-scene-slab: #c7dbf3; --wm-scene-grid: #0b5cad;
+  --wm-cube-1: #ffffff; --wm-cube-2: #d4e5fa; --wm-cube-3: #0b5cad; --wm-cube-4: #7fb0e6; --wm-cube-5: #e8f1fd;
+}
+:root[data-art='blueprint'].dark {
+  --vp-c-bg: #0a2240;
+  --vp-c-bg-alt: #0c2a4e;
+  --vp-c-bg-soft: #10325b;
+  --vp-c-bg-elv: #0f2e55;
+  --vp-c-divider: #2a5488;
+  --vp-c-text-1: #e8f1ff;
+  --vp-c-text-2: #a9c3e6;
+  --wm-wasm: #8cc8ff;
+  --wm-otion: #ffffff;
+  --vp-c-brand-1: #8cc8ff;
+  --vp-c-brand-2: #6db6ff;
+  --vp-c-brand-3: #1f6fc0;
+  --vp-c-brand-soft: rgba(140, 200, 255, 0.14);
+  --wm-grid: rgba(173, 214, 255, 0.08);
+  --wm-card-border: #3d6ea8;
+  --wm-panel: rgba(10, 34, 64, 0.74);
+  --wm-logo-t: rgba(255, 255, 255, 0.08); --wm-logo-l: rgba(255, 255, 255, 0.02); --wm-logo-r: rgba(255, 255, 255, 0.14);
+  --wm-logo-at: rgba(140, 200, 255, 0.3); --wm-logo-al: rgba(140, 200, 255, 0.2); --wm-logo-ar: rgba(140, 200, 255, 0.38);
+  --wm-logo-line: #e8f1ff;
+  --wm-icon-t: rgba(255, 255, 255, 0.06); --wm-icon-r: rgba(255, 255, 255, 0.12);
+  --wm-icon-at: rgba(140, 200, 255, 0.3); --wm-icon-al: rgba(140, 200, 255, 0.2); --wm-icon-ar: rgba(140, 200, 255, 0.4);
+  --wm-icon-line: #cfe4ff;
+  --wm-scene-bg: #0a2240; --wm-scene-star: #a9c9f2; --wm-scene-ring: #8cc8ff;
+  --wm-scene-slab: #1d4c86; --wm-scene-grid: #cfe4ff;
+  --wm-cube-1: #e8f1ff; --wm-cube-2: #8cc8ff; --wm-cube-3: #2b6db8; --wm-cube-4: #4f93dd; --wm-cube-5: #163d6c;
+}
+
+/* ---- Arcade: flat loud colours, thick outlines, hard offset shadows, condensed caps. ---- */
+:root[data-art='arcade'] {
+  --vp-c-bg: #fff6e3;
+  --vp-c-bg-alt: #ffeccb;
+  --vp-c-bg-soft: #ffe7bd;
+  --vp-c-bg-elv: #fffaf0;
+  --vp-c-divider: #1a1023;
+  --vp-c-text-1: #1a1023;
+  --vp-c-text-2: #4a3a55;
+  --wm-wasm: #d4136a;
+  --wm-otion: #1a1023;
+  --vp-c-brand-1: #c4105f;
+  --vp-c-brand-2: #e0177a;
+  --vp-c-brand-3: #d4136a;
+  --vp-c-brand-soft: rgba(212, 19, 106, 0.12);
+  --wm-font-display: 'Avenir Next Condensed', 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', sans-serif;
+  --wm-display-weight: 800;
+  --wm-display-tracking: 0.03em;
+  --wm-display-case: uppercase;
+  --wm-radius: 0;
+  --wm-radius-sm: 0;
+  --wm-border-width: 3px;
+  --wm-hard: #1a1023;
+  --wm-card-border: #1a1023;
+  --wm-card-shadow: 6px 6px 0 #ffc21a;
+  --wm-panel: #fffaf0;
+  --wm-panel-blur: 0px;
+  --wm-icon-well: #ffd84d;
+  --wm-scrim: 92%;
+  --wm-logo-t: #ffd84d; --wm-logo-l: #19c3e6; --wm-logo-r: #0e7fa8;
+  --wm-logo-at: #ff7ab8; --wm-logo-al: #e0177a; --wm-logo-ar: #9c0d4f;
+  --wm-logo-line: #1a1023; --wm-logo-shadow: #1a1023;
+  --wm-icon-t: #ffffff; --wm-icon-l: #19c3e6; --wm-icon-r: #0e7fa8;
+  --wm-icon-at: #ff7ab8; --wm-icon-al: #e0177a; --wm-icon-ar: #9c0d4f;
+  --wm-icon-line: #1a1023;
+  --wm-scene-bg: #fff1d6; --wm-scene-star: #e0177a; --wm-scene-ring: #1a1023;
+  --wm-scene-slab: #19c3e6; --wm-scene-grid: #1a1023;
+  --wm-cube-1: #e0177a; --wm-cube-2: #ffc21a; --wm-cube-3: #19c3e6; --wm-cube-4: #7b2cf5; --wm-cube-5: #ffffff;
+}
+:root[data-art='arcade'].dark {
+  --vp-c-bg: #160a24;
+  --vp-c-bg-alt: #1f0f33;
+  --vp-c-bg-soft: #26133e;
+  --vp-c-bg-elv: #22113a;
+  --vp-c-divider: #ff4fa3;
+  --vp-c-text-1: #fff3fa;
+  --vp-c-text-2: #d8bfe6;
+  --wm-wasm: #ff4fa3;
+  --wm-otion: #ffd84d;
+  --vp-c-brand-1: #ff6bb3;
+  --vp-c-brand-2: #ff4fa3;
+  --vp-c-brand-3: #c4105f;
+  --vp-c-brand-soft: rgba(255, 79, 163, 0.16);
+  --wm-hard: #ff4fa3;
+  --wm-card-border: #ff4fa3;
+  --wm-card-shadow: 6px 6px 0 #19c3e6;
+  --wm-panel: #1f0f33;
+  --wm-icon-well: #3a1a5c;
+  --wm-logo-line: #0b0414; --wm-logo-shadow: #19c3e6;
+  --wm-icon-t: #ffd84d; --wm-icon-line: #0b0414;
+  --wm-scene-bg: #12071f; --wm-scene-star: #ffd84d; --wm-scene-ring: #ff4fa3;
+  --wm-scene-slab: #7b2cf5; --wm-scene-grid: #19c3e6;
+}
+
+/* ---- Paper: an editorial print. Serif type, warm stock, tonal folds, a second ink off register. ---- */
+:root[data-art='paper'] {
+  --vp-c-bg: #f5efe3;
+  --vp-c-bg-alt: #ede4d3;
+  --vp-c-bg-soft: #e9dfcb;
+  --vp-c-bg-elv: #fbf7ef;
+  --vp-c-divider: #d6c7ab;
+  --vp-c-text-1: #2b2219;
+  --vp-c-text-2: #5c4e3f;
+  --wm-wasm: #b0431f;
+  --wm-otion: #2b5a43;
+  --vp-c-brand-1: #a73e1c;
+  --vp-c-brand-2: #c2502e;
+  --vp-c-brand-3: #b0431f;
+  --vp-c-brand-soft: rgba(176, 67, 31, 0.1);
+  --vp-font-family-base: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
+  --vp-button-alt-bg: #e9dfcb;
+  --vp-button-alt-hover-bg: #e1d4ba;
+  --wm-font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --wm-display-weight: 600;
+  --wm-display-tracking: 0;
+  --wm-radius: 3px;
+  --wm-radius-sm: 3px;
+  --wm-card-border: #d6c7ab;
+  --wm-card-shadow: 0 1px 0 rgba(60, 40, 20, 0.06), 0 14px 24px -18px rgba(60, 40, 20, 0.45);
+  --wm-panel: rgba(251, 247, 239, 0.92);
+  --wm-panel-blur: 2px;
+  --wm-icon-well: #efe5d2;
+  --wm-logo-t: #fbf7ef; --wm-logo-l: #e3d3b6; --wm-logo-r: #c9b28b;
+  --wm-logo-at: #f1c3ab; --wm-logo-al: #d9805d; --wm-logo-ar: #b0431f;
+  --wm-logo-line: #2b2219; --wm-logo-ink: #2b5a43;
+  --wm-icon-t: #fbf7ef; --wm-icon-l: #e3d3b6; --wm-icon-r: #c9b28b;
+  --wm-icon-at: #f1c3ab; --wm-icon-al: #d9805d; --wm-icon-ar: #b0431f;
+  --wm-icon-line: #2b2219;
+  --wm-scene-bg: #f1e9d9; --wm-scene-star: #a08a6a; --wm-scene-ring: #b0431f;
+  --wm-scene-slab: #d8c7a6; --wm-scene-grid: #8a7350;
+  --wm-cube-1: #b0431f; --wm-cube-2: #e3d3b6; --wm-cube-3: #2b5a43; --wm-cube-4: #c9a227; --wm-cube-5: #fbf7ef;
+}
+:root[data-art='paper'].dark {
+  --vp-c-bg: #1c1814;
+  --vp-c-bg-alt: #221d18;
+  --vp-c-bg-soft: #2a241e;
+  --vp-c-bg-elv: #26211b;
+  --vp-c-divider: #4a4034;
+  --vp-c-text-1: #efe6d6;
+  --vp-c-text-2: #bfb09a;
+  --wm-wasm: #f08c64;
+  --wm-otion: #8fc9a7;
+  --vp-c-brand-1: #f29a74;
+  --vp-c-brand-2: #f08c64;
+  --vp-c-brand-3: #b0431f;
+  --vp-c-brand-soft: rgba(240, 140, 100, 0.14);
+  --wm-card-border: #4a4034;
+  --wm-card-shadow: 0 14px 24px -18px rgba(0, 0, 0, 0.8);
+  --vp-button-alt-bg: #2f2821;
+  --vp-button-alt-hover-bg: #3a3229;
+  --wm-panel: rgba(34, 29, 24, 0.9);
+  --wm-icon-well: #2f2821;
+  --wm-logo-t: #efe6d6; --wm-logo-l: #c9b28b; --wm-logo-r: #8f7a58;
+  --wm-logo-line: #120f0c; --wm-logo-ink: #8fc9a7;
+  --wm-icon-t: #efe6d6; --wm-icon-l: #c9b28b; --wm-icon-r: #8f7a58; --wm-icon-line: #120f0c;
+  --wm-scene-bg: #1a1612; --wm-scene-star: #d8c7a6; --wm-scene-ring: #f08c64;
+  --wm-scene-slab: #5a4c3a; --wm-scene-grid: #d8c7a6;
+  --wm-cube-1: #f08c64; --wm-cube-2: #efe6d6; --wm-cube-3: #8fc9a7; --wm-cube-4: #d9b44a; --wm-cube-5: #6d5b45;
+}
+
+/* ---- Nebula: deep space glass. Gradients, glowing edges, wide light type, a moon on an orbit. ---- */
+:root[data-art='nebula'] {
+  --vp-c-bg: #f6f3ff;
+  --vp-c-bg-alt: #eee8ff;
+  --vp-c-bg-soft: #e9e1ff;
+  --vp-c-bg-elv: #ffffff;
+  --vp-c-divider: #d9cff5;
+  --vp-c-text-1: #1c1236;
+  --vp-c-text-2: #4d4270;
+  --wm-wasm: #6c2bd9;
+  --wm-otion: #0c7186;
+  --vp-c-brand-1: #6c2bd9;
+  --vp-c-brand-2: #7f3ff0;
+  --vp-c-brand-3: #6c2bd9;
+  --vp-c-brand-soft: rgba(108, 43, 217, 0.12);
+  --wm-font-display: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --wm-display-weight: 500;
+  --wm-display-tracking: 0.04em;
+  --wm-radius: 22px;
+  --wm-radius-sm: 12px;
+  --wm-glow: rgba(124, 58, 237, 0.35);
+  --wm-card-border: rgba(124, 58, 237, 0.3);
+  --wm-card-shadow: 0 0 0 1px rgba(124, 58, 237, 0.06), 0 18px 48px -20px rgba(124, 58, 237, 0.45);
+  --wm-panel: rgba(255, 255, 255, 0.66);
+  --wm-panel-blur: 18px;
+  --wm-icon-well: radial-gradient(circle at 30% 25%, rgba(34, 211, 238, 0.25), rgba(124, 58, 237, 0.16));
+  --wm-logo-t: rgba(124, 58, 237, 0.16); --wm-logo-l: rgba(34, 211, 238, 0.12); --wm-logo-r: rgba(124, 58, 237, 0.3);
+  --wm-logo-at: rgba(34, 211, 238, 0.4); --wm-logo-al: rgba(34, 211, 238, 0.25); --wm-logo-ar: rgba(14, 165, 233, 0.5);
+  --wm-logo-line: #7c3aed; --wm-logo-glow: rgba(124, 58, 237, 0.7); --wm-logo-orbit: #0ea5c6;
+  --wm-icon-t: rgba(124, 58, 237, 0.14); --wm-icon-l: rgba(34, 211, 238, 0.12); --wm-icon-r: rgba(124, 58, 237, 0.3);
+  --wm-icon-at: rgba(34, 211, 238, 0.45); --wm-icon-al: rgba(34, 211, 238, 0.3); --wm-icon-ar: rgba(14, 165, 233, 0.55);
+  --wm-icon-line: #7c3aed;
+  --wm-scene-bg: #efe9ff; --wm-scene-star: #9a7ff0; --wm-scene-ring: #7c3aed;
+  --wm-scene-slab: #cdbcff; --wm-scene-grid: #7c3aed;
+  --wm-cube-1: #7c3aed; --wm-cube-2: #22d3ee; --wm-cube-3: #c026d3; --wm-cube-4: #a78bfa; --wm-cube-5: #ffffff;
+}
+:root[data-art='nebula'].dark {
+  --vp-c-bg: #08051a;
+  --vp-c-bg-alt: #0d0924;
+  --vp-c-bg-soft: #140f33;
+  --vp-c-bg-elv: #120d2c;
+  --vp-c-divider: #2b2258;
+  --vp-c-text-1: #ece8ff;
+  --vp-c-text-2: #b2a9d9;
+  --wm-wasm: #b794ff;
+  --wm-otion: #5eead4;
+  --vp-c-brand-1: #b794ff;
+  --vp-c-brand-2: #a17bff;
+  --vp-c-brand-3: #7c3aed;
+  --vp-c-brand-soft: rgba(183, 148, 255, 0.16);
+  --wm-glow: rgba(167, 139, 250, 0.45);
+  --wm-card-border: rgba(167, 139, 250, 0.32);
+  --wm-card-shadow: 0 0 0 1px rgba(94, 234, 212, 0.05), 0 18px 60px -24px rgba(124, 58, 237, 0.75);
+  --wm-panel: rgba(13, 9, 36, 0.62);
+  --wm-logo-line: #c4b5fd; --wm-logo-glow: rgba(167, 139, 250, 0.9); --wm-logo-orbit: #5eead4;
+  --wm-icon-line: #c4b5fd;
+  --wm-scene-bg: #050312; --wm-scene-star: #e9e3ff; --wm-scene-ring: #a78bfa;
+  --wm-scene-slab: #2a1f66; --wm-scene-grid: #5eead4;
+}
+
+/* ---- Shared: the wordmark, the logos and the icons read the tokens above. ---- */
 .wm-wasm { color: var(--wm-wasm); -webkit-text-fill-color: var(--wm-wasm); }
 .wm-otion { color: var(--wm-otion); -webkit-text-fill-color: var(--wm-otion); }
 
-/* The hero's live world (HeroScene.vue) sits behind the hero text. */
-.VPHome { position: relative; }
-.VPHome .VPHero { position: relative; z-index: 1; }
+.wm-brand-logo { display: inline-flex; align-items: center; margin-right: 10px; }
+.wm-brand-logo > span { display: none; }
+:root[data-art='prism'] .wm-logo-prism,
+:root[data-art='blueprint'] .wm-logo-blueprint,
+:root[data-art='arcade'] .wm-logo-arcade,
+:root[data-art='paper'] .wm-logo-paper,
+:root[data-art='nebula'] .wm-logo-nebula { display: inline-flex; }
+.wm-logo { height: 30px; width: auto; overflow: visible; }
+
+.wm-logo path, .wm-icon path, .wm-icon circle { stroke: var(--wm-logo-line); }
+.wm-logo .t { fill: var(--wm-logo-t); }
+.wm-logo .l { fill: var(--wm-logo-l); }
+.wm-logo .r { fill: var(--wm-logo-r); }
+.wm-logo .t.a { fill: var(--wm-logo-at); }
+.wm-logo .l.a { fill: var(--wm-logo-al); }
+.wm-logo .r.a { fill: var(--wm-logo-ar); }
+.wm-logo .wm-blueprint-dim path { stroke: var(--wm-logo-line); fill: none; }
+.wm-logo .wm-arcade-shadow path { fill: var(--wm-logo-shadow); stroke: var(--wm-logo-shadow); stroke-width: 1.4; }
+.wm-logo .wm-paper-ink path { fill: none; stroke: var(--wm-logo-ink); opacity: 0.55; }
+.wm-logo .wm-nebula { filter: drop-shadow(0 0 1.4px var(--wm-logo-glow)); }
+.wm-logo .wm-nebula-orbit { stroke: var(--wm-logo-orbit); opacity: 0.85; }
+.wm-logo .wm-nebula-moon { fill: var(--wm-logo-orbit); filter: drop-shadow(0 0 1.5px var(--wm-logo-orbit)); }
+
+.wm-icon path, .wm-icon circle { stroke: var(--wm-icon-line); }
+.wm-icon .t { fill: var(--wm-icon-t); }
+.wm-icon .l { fill: var(--wm-icon-l); }
+.wm-icon .r { fill: var(--wm-icon-r); }
+.wm-icon .t.a, .wm-icon circle.a { fill: var(--wm-icon-at); }
+.wm-icon .l.a { fill: var(--wm-icon-al); }
+.wm-icon .r.a { fill: var(--wm-icon-ar); }
+.wm-icon .shine { fill: rgba(255, 255, 255, 0.75); stroke: none; }
+
+/* Headings and buttons take the direction's type and corners. */
+.VPHero .name, .VPHero .text,
+.vp-doc h1, .vp-doc h2, .vp-doc h3, .VPNavBarTitle .title {
+  font-family: var(--wm-font-display);
+  letter-spacing: var(--wm-display-tracking);
+}
+.vp-doc h1, .vp-doc h2 { text-transform: var(--wm-display-case); }
+.VPButton { border-radius: var(--wm-radius-sm) !important; }
+.VPNavBarTitle .title { font-weight: var(--wm-display-weight); }
+
+/* ---- Per-direction treatments the tokens cannot carry. ---- */
+:root[data-art='blueprint'] body {
+  background-image: linear-gradient(var(--wm-grid) 1px, transparent 1px), linear-gradient(90deg, var(--wm-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+:root[data-art='blueprint'] .VPButton { border: 1px solid var(--vp-c-brand-1) !important; }
+
+:root[data-art='arcade'] .VPButton {
+  border: 3px solid var(--wm-hard) !important;
+  box-shadow: 4px 4px 0 var(--wm-hard);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 800;
+}
+:root[data-art='arcade'] .VPButton:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--wm-hard); }
+:root[data-art='arcade'] .VPHero .name { text-shadow: 4px 4px 0 var(--wm-hard); }
+:root[data-art='arcade'] .VPHero .name, :root[data-art='arcade'] .VPHero .text { text-transform: uppercase; }
+
+:root[data-art='paper'] .VPHero .text { font-style: italic; font-weight: 500; }
+:root[data-art='paper'] .VPHero .name { font-weight: 600; }
+
+:root[data-art='nebula'] .VPHero .name.clip {
+  background: linear-gradient(100deg, var(--wm-wasm) 10%, var(--wm-otion) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+:root[data-art='nebula'] .VPHero .name .wm-wasm, :root[data-art='nebula'] .VPHero .name .wm-otion { -webkit-text-fill-color: transparent; }
+:root[data-art='nebula'] .VPButton.brand {
+  background: linear-gradient(100deg, var(--vp-c-brand-3), #0891b2) !important;
+  box-shadow: 0 8px 24px -8px var(--wm-glow);
+}
+
+/* ---- The homepage: content on panels over the universe (theme/universe). ---- */
+.VPHome .VPHero { position: relative; }
 @media (min-width: 960px) {
-  .VPHome .VPHero .main { max-width: 560px; }
+  .VPHome .VPHero .main { max-width: 600px; }
+}
+.VPHome .VPHomeContent, .VPHome > .vp-doc.container {
+  max-width: 1152px;
+  padding: 28px 32px 8px;
+  border: var(--wm-border-width) solid var(--wm-card-border);
+  border-radius: var(--wm-radius);
+  background: var(--wm-panel);
+  box-shadow: var(--wm-card-shadow);
+  backdrop-filter: blur(var(--wm-panel-blur));
+  -webkit-backdrop-filter: blur(var(--wm-panel-blur));
+}
+@media (max-width: 1215px) {
+  .VPHome > .vp-doc.container { margin: 0 24px; width: auto; }
+}
+@media (max-width: 639px) {
+  .VPHome > .vp-doc.container { margin: 0 12px; padding: 20px 16px 4px; }
+}
+/* VitePress bleeds code blocks past the column on phones; inside a panel they stay in it. */
+.VPHome > .vp-doc.container { overflow: hidden; }
+.VPHome > .vp-doc div[class*='language-'] { margin-left: 0; margin-right: 0; border-radius: var(--wm-radius-sm); }
+:root[data-art='nebula'] .VPHero .name { font-weight: 500; }
+@media (max-width: 639px) {
+  :root[data-art='arcade'] .VPHero .name { text-shadow: 2px 2px 0 var(--wm-hard); }
+}
+.VPHome ~ .VPFooter, .Layout:has(.VPHome) .VPFooter {
+  background: color-mix(in srgb, var(--vp-c-bg) 90%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+/* ---- The header: the brand on the content's left edge, a wide search in the middle. ---- */
+@media (min-width: 960px) {
+  .VPNavBar:not(.has-sidebar) .container { max-width: 1152px; }
+  .VPNavBar:not(.has-sidebar) .wrapper { padding: 0 64px; }
+  .VPNavBar:not(.has-sidebar) .title { padding: 0; }
+  .VPNavBar:not(.has-sidebar) .content { padding: 0; }
+}
+@media (min-width: 768px) {
+  .VPNavBarSearch { justify-content: center; padding-left: 24px !important; padding-right: 16px; }
+  .VPNavBarSearch .DocSearch-Button {
+    width: clamp(180px, 26vw, 380px);
+    justify-content: space-between;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: var(--wm-radius-sm);
+    background: var(--vp-c-bg-alt);
+  }
+}
+
+/* A full-screen example stage owns the page: nothing behind it scrolls. */
+html.wm-stage-open, html.wm-stage-open body { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-art='arcade'] .VPButton:active { transform: none; }
+}
+
+/* The gallery page takes the width the outline would have used. */
+@media (min-width: 1280px) {
+  .wm-gallery-page .VPDoc .container,
+  .wm-gallery-page .VPDoc .content-container { max-width: 1080px !important; }
 }

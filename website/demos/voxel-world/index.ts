@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 
 import { FPS } from 'wasmotion';
-import { Player } from 'wasmotion/player';
 import { VoxelTerrain } from 'wasmotion/terrain/voxels';
 import { createSkybox } from 'wasmotion/skybox';
 import { defaultLights } from 'wasmotion/lights';
 
+import { playerAtCamera, type MountExample } from '../example';
+
 /* A procedurally generated voxel island under a night sky: simplex-noise heights, greedy
    block merging, and physics streamed in around the player as they walk. */
-export const createGame = (): HTMLElement => {
-  const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 4000);
+export const mount: MountExample = () => {
+  const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 4000);
   const fps = new FPS();
 
   fps.scene.add(createSkybox('/assets/skybox/night'));
@@ -29,9 +30,16 @@ export const createGame = (): HTMLElement => {
   terrain.generate();
   fps.add(terrain);
 
-  const player = new Player({ camera });
-  player.position = new THREE.Vector3(size / 2, 16, size / 2);
-  fps.add(player);
-
-  return fps.start(player);
+  const element = fps.start({ camera });
+  return {
+    game: fps,
+    element,
+    camera,
+    tour(seconds) {
+      const a = seconds * 0.05;
+      camera.position.set(size / 2 + Math.cos(a) * 26, 16, size / 2 + Math.sin(a) * 26);
+      camera.lookAt(size / 2, 4, size / 2);
+    },
+    play: playerAtCamera(fps, camera),
+  };
 };

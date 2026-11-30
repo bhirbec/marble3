@@ -6,7 +6,8 @@
     "docs:api": "typedoc",
     "dev": "vitepress dev",
     "build": "npm run docs:api && vitepress build",
-    "preview": "vitepress preview"
+    "preview": "vitepress preview",
+    "typecheck": "tsc -p ."
   },
   "dependencies": {
     "wasmotion": "file:..",

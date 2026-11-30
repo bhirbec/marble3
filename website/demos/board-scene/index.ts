@@ -4,9 +4,11 @@ import { Game } from 'wasmotion';
 import { defaultLights } from 'wasmotion/lights';
 import { stageBackdrop } from 'wasmotion/backdrop';
 
+import type { MountExample } from '../example';
+
 /* The board-game recipe: a Game looked at from above, a stage backdrop, and the slot-based
    HUD driving score, hints, and a dialog — no physics involved. */
-export const createGame = (): HTMLElement => {
+export const mount: MountExample = () => {
   const game = new Game();
   game.renderer.setClearColor(0x10131f);
   game.scene.background = stageBackdrop('#233047', '#0b0f1c', 'rgba(255,255,255,0.05)');
@@ -44,9 +46,11 @@ export const createGame = (): HTMLElement => {
     game.hud.hint('');
     if (score === 5) game.hud.dialog({ title: 'You win', lines: ['Five points — the demo is complete.'], onClose: () => game.hud.dialog(null) });
   }, 'below-center');
-  game.hud.root.style.setProperty('--hud-gap', '30vh');
+  // A share of the box, not of the window: the stage may be a card on the page.
+  game.hud.root.style.setProperty('--hud-gap', '32%');
 
   game.onFrame = (delta) => { board.rotation.y += delta * 0.1; };
 
-  return game.start(0, 12, 0.001);
+  const element = game.start(0, 12, 0.001);
+  return { game, element, camera: game.camera };
 };
