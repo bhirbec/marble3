@@ -38,11 +38,14 @@ its play page; the works are kept in the example's own `assets/` folder and reco
   and **“Voyager 1”** by [Sidharth1](https://sketchfab.com/3d-models/voyager-1-f626e0b2d37b46dab4c9433306720c4b),
   in the Solar system example, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   Changed: textures resized to 512 px and converted to WebP; a simplified collision proxy derived.
-- **Scenes adapted from [Maomi](https://github.com/bhirbec/maomi)** — the Solar system, Asteroid
+- **Scenes adapted from [Maomi](https://maomi.ai)** — the Solar system, Asteroid
   world and Block world examples — the educational game Wasmotion was first written for, by the
   same author: their layout, sizes, distances and facts, and the diamond cut of its Gems 2048.
-- **Everything else is drawn by code at start-up**: the diamonds, the block textures and the
-  homepage's starfields. The night skybox in the guide and the tutorial was generated for this site.
+- **Block textures** in the [Block world](/examples/#block-world) example: Maomi's own, drawn by
+  its `gen-block-textures` script; first-party, released here with Wasmotion under MIT. Its
+  terrain panel is [lil-gui](https://lil-gui.georgealways.com) by George Michael Brower (MIT),
+  shipped with three.js.
+- **Everything else is drawn by code at start-up**: the diamonds and the homepage's starfields. The night skybox in the guide and the tutorial was generated for this site.
 
 ## On the site
 
