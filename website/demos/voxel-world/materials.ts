@@ -3,17 +3,16 @@ import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 import type { VoxelTerrain } from 'wasmotion/terrain/voxels';
 import { loadTexture } from 'wasmotion/texture';
 
-/* Maomi's block world materials (app/src/games/minecraft/materials.tsx): grass over dirt, with
-   stone, coal and iron wherever 3D simplex noise rises above a resource's scarcity, the first
-   resource that does winning. The six tiles in ./assets/blocks are Maomi's own, drawn by its
-   gen-block-textures script. A function, so each mount owns (and frees) its textures and noise. */
+/* The blocks: grass over dirt, with stone, coal and iron wherever 3D simplex noise rises above a
+   resource's scarcity, the first resource that does winning. A function, so each mount owns (and
+   frees) its textures and noise. */
 
 const tiles = import.meta.glob<string>('./assets/blocks/*.png', { eager: true, query: '?url', import: 'default' });
 const tile = (name: string) => loadTexture(tiles[`./assets/blocks/${name}.png`]);
 
 export type Resource = { scale: { x: number; y: number; z: number }; scarcity: number };
 
-export const blockWorld = () => {
+export const voxelBlocks = () => {
   const textures = {
     grass: tile('grass_top'),
     grassSide: tile('grass_side'),

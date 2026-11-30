@@ -12,8 +12,11 @@ const WALK = { desktop: 'Click to look around · WASD moves · Space jumps · Es
 const ORBIT = { desktop: 'Drag to orbit · scroll to zoom', touch: 'Drag to orbit · pinch to zoom' };
 
 export const EXAMPLES: Entry[] = [
+  { id: 'voxel-world', title: 'Voxel world', controls: { desktop: `${WALK.desktop} · jump from block to block · R to start again`, touch: `${WALK.touch} · jump from block to block` } },
   { id: 'solar-system', title: 'Solar system', controls: { desktop: `${WALK.desktop} · aim at a planet and click`, touch: `${WALK.touch} · tap a planet` } },
   { id: 'asteroid-world', title: 'Asteroid world', controls: { desktop: `${WALK.desktop} · walk over a diamond, or aim and click`, touch: `${WALK.touch} · walk over a diamond` } },
-  { id: 'block-world', title: 'Block world', controls: { desktop: `${WALK.desktop} · jump from block to block · R to start again`, touch: `${WALK.touch} · jump from block to block` } },
   { id: 'board-scene', title: 'Board scene', controls: { desktop: `${ORBIT.desktop} · press +1`, touch: `${ORBIT.touch} · tap +1` } },
 ];
+
+/** Ids an example had before, and the one it has now: their play page and section links redirect. */
+export const RENAMED: Record<string, string> = { 'block-world': 'voxel-world' };

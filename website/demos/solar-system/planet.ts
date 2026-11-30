@@ -9,7 +9,7 @@ import { BillboardLabel, outlinedTextTexture } from 'wasmotion/billboard';
 
 import type { Body } from './bodies';
 
-/* A planet (or the Sun) you can walk up to and click, ported from Maomi's space/planet.ts. A static
+/* A planet (or the Sun) you can walk up to and click. A static
    (mass 0) body with a sphere collision shape sized to the planet, so it is solid and the look-at
    cursor can pick it; it spins, orbits, glows faintly when aimed at, and its name floats above it. */
 

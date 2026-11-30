@@ -12,10 +12,9 @@ import { InfoCard, type CardContent } from './info-card';
 import { Planet } from './planet';
 import { loadSpacecraft } from './prop';
 
-/* Maomi's walkable Solar System (app/src/games/space at bhirbec/maomi 00482fb), standalone: the Sun
-   and the planets orbit on yellow rings under the Milky Way, a satellite circles Earth and Voyager 1
-   drifts past Neptune's side of the sky. Walk out to any of them, aim and click for its facts.
-   Maomi's ⌂ gate, world menu and "Land and explore" links into its other worlds are left out. */
+/* A walkable Solar System: the Sun and the planets orbit on yellow rings under the Milky Way, a
+   satellite circles Earth and Voyager 1 drifts past Neptune's side of the sky. Walk out to any of
+   them, aim and click for its facts. */
 
 const sky = import.meta.glob<string>('./assets/milkyway/*.webp', { eager: true, query: '?url', import: 'default' });
 const milkyWay = () => {

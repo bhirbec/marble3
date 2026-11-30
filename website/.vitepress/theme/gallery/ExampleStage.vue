@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* One example's live preview, with its Play button on the scene. The scene boots when it nears
+/* One example's live preview, with its Play and Credits buttons on the scene. The scene boots when it nears
    the viewport (the engine is only ever imported here, on the client), tours on its own while on
    screen and within the budget, and takes no input; Play, or a click anywhere on the scene, opens
    its play page. Reduced motion shows a still frame; no WebGL shows a note instead. */
@@ -7,6 +7,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { withBase } from 'vitepress';
 
 import { loadExample } from './catalog';
+import CreditsButton from './CreditsButton.vue';
 import { EXAMPLES } from './entries';
 import type { Stage } from './stage';
 
@@ -73,10 +74,11 @@ onUnmounted(() => {
       <template v-else-if="status === 'error'">This example failed to start.</template>
       <template v-else><span class="wm-stage-spinner" aria-hidden="true" />Building the world…</template>
     </div>
-    <a class="wm-play" :href="playUrl">
+    <a class="wm-play" :href="playUrl" :aria-label="`Play ${entry?.title ?? id}`">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-      Play {{ entry?.title ?? id }}
+      Play
     </a>
+    <CreditsButton :id="id" />
   </div>
 </template>
 

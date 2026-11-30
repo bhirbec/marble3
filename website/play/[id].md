@@ -4,8 +4,10 @@ search: false
 ---
 
 <script setup>
-import { useData } from 'vitepress';
+import { onMounted } from 'vue';
+import { useData, withBase } from 'vitepress';
 const { params } = useData();
+onMounted(() => { if (params.value.movedTo) location.replace(withBase(params.value.movedTo)); });
 </script>
 
-<ClientOnly><PlayView :id="params.id" /></ClientOnly>
+<ClientOnly><PlayView v-if="!params.movedTo" :id="params.id" /></ClientOnly>

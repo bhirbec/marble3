@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-/* Maomi's asteroid rubble (app/src/games/asteroid/materials.tsx): twelve greys, each block drawn at
+/* The asteroid rubble: twelve greys, each block drawn at
    random, so the field reads as broken rock rather than a heightmap. A function, so each mount owns
    (and frees) its materials. */
 

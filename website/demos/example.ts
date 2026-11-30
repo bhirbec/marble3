@@ -63,4 +63,6 @@ export type Credit = {
   licenseUrl: string;
   /** What was changed, when the licence asks to say so. */
   changes?: string;
+  /** The licensor wants the credit on screen with the picture, not only behind the Credits button. */
+  onScreen?: boolean;
 };

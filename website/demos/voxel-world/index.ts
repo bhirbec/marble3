@@ -8,23 +8,21 @@ import type { Player } from 'wasmotion/player';
 import { VoxelTerrain } from 'wasmotion/terrain/voxels';
 
 import { playerAtCamera, type MountExample } from '../example';
-import { blockWorld } from './materials';
+import { voxelBlocks } from './materials';
 import { terrainPanel } from './panel';
 
-/* Maomi's block world (app/src/games/minecraft at bhirbec/maomi 00482fb), standalone: grass blocks
-   hanging at every height under a pale blue sky, over a floor of grass, to jump across from one to
-   the next. Play to walk it and reshape it from the Terrain panel. Maomi's ⌂ gate and world menu
-   are left out. */
+/* Voxel world: grass blocks hanging at every height under a pale blue sky, over a floor of grass,
+   to jump across from one to the next. Play to walk it and reshape it from the Terrain panel. */
 
 const SIZE = 100;
-// Maomi's own noise, which swings 198 blocks every 10.
+// Noise that swings 198 blocks every 10.
 const NOISE = { seed: 122, scale: 10, magnitude: 198, offset: 25 };
 const EYE = 2;
 
-/** Maomi's look. Its noise asks for about 270,000 blocks against the 20,000 VoxelTerrain allots
-    each block type, so in Chrome the overflowing types (dirt, stone, ores) fail to draw and only
-    the grass tops float. Hide those types outright, the same picture without a failing draw. */
-const likeMaomi = (terrain: VoxelTerrain) => {
+/** The floating look. The noise asks for about 270,000 blocks against the 20,000 VoxelTerrain
+    allots each block type, and a type past its buffer fails to draw (dirt, stone, ores), leaving
+    the grass tops afloat. Hide those types outright: the same picture without a failing draw. */
+const floatTops = (terrain: VoxelTerrain) => {
   for (const mesh of terrain.three.children) {
     if (mesh instanceof THREE.InstancedMesh && mesh.count > mesh.instanceMatrix.count) mesh.count = 0;
   }
@@ -97,10 +95,10 @@ export const mount: MountExample = () => {
   fps.scene.add(defaultLights());
   fps.renderer.setClearColor(0x80a0e0, 1);
 
-  const world = blockWorld();
+  const world = voxelBlocks();
   const terrain = new VoxelTerrain(SIZE, world, { ...NOISE });
   terrain.generate();
-  likeMaomi(terrain);
+  floatTops(terrain);
   fps.add(terrain);
   let start = perch(terrain.heightMap);
 
@@ -123,7 +121,7 @@ export const mount: MountExample = () => {
       fps.add(cursor);
       fps.add(respawn);
       const removePanel = terrainPanel(terrain, world.resources, element, () => {
-        likeMaomi(terrain);
+        floatTops(terrain);
         start = perch(terrain.heightMap);
         respawn.back();
       });

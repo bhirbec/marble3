@@ -4,10 +4,9 @@ import type { VoxelTerrain } from 'wasmotion/terrain/voxels';
 
 import type { Resource } from './materials';
 
-/* Maomi's terrain panel (app/src/games/minecraft/ui.tsx): width, seed, the terrain noise and each
-   resource's scarcity and scale, regenerating the world when a value is set. Width tops out at 200
-   here (Maomi's 500 is millions of blocks), and the seed now reseeds the noise, which in Maomi it
-   did not. Returns what removes it. */
+/* The terrain panel: width, seed, the terrain noise and each resource's scarcity and scale,
+   regenerating the world when a value is set. Width tops out at 200: 500 is millions of blocks.
+   Returns what removes it. */
 export function terrainPanel(terrain: VoxelTerrain, resources: Record<string, Resource>, container: HTMLElement, regenerated: () => void) {
   const gui = new GUI({ title: 'Terrain' });
   // lil-gui floats top-right, where the play page's bar and its controls note sit.

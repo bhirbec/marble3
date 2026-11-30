@@ -4,7 +4,7 @@ import type { Player } from 'wasmotion/player';
 import type { LookAtCursor } from 'wasmotion/cursor';
 import { suspendInput, restoreInput } from 'wasmotion/input-lock';
 
-/* The facts card a planet or a spacecraft opens, after Maomi's world/info-dialog.ts: a name in the
+/* The facts card a planet or a spacecraft opens: a name in the
    body's colour, its kind, a lead line and its facts. While open it frees the mouse and stops the
    player; ✕, the backdrop or Escape close it and give control back. */
 

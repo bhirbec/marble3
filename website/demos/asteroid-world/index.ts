@@ -11,13 +11,10 @@ import { playerAtCamera, type MountExample } from '../example';
 import { Diamond } from './diamond';
 import { rubble } from './materials';
 
-/* Maomi's Asteroid world (app/src/games/asteroid at bhirbec/maomi 00482fb), standalone: a field of
-   grey voxel rubble under the Milky Way, the sky slowly wheeling overhead. Maomi dropped an orb per
-   quiz question and asked it when you touched one; here the field holds cut diamonds to collect,
-   and the quiz, its top-left question panel and the content service it read from are gone. As in
-   Maomi, every fifth find doubles your speed. */
+/* Asteroid world: a field of grey voxel rubble under the Milky Way, the sky slowly wheeling
+   overhead, and cut diamonds to collect. Every fifth find doubles your speed. */
 
-// Maomi's field is 400 blocks across; a smaller one keeps the page's live preview light.
+// Small enough to keep the page's live preview light.
 const SIZE = 128;
 const WAVE = 12;
 const TOUR_RADIUS = 34;
@@ -30,7 +27,7 @@ const milkyWay = () => {
   return cube;
 };
 
-/** Maomi's Sky: tipped over a third of a turn, then drifting slowly round every axis. */
+/** The sky: tipped over a third of a turn, then drifting slowly round every axis. */
 class WheelingSky extends GraphicEntity {
   constructor(private scene: THREE.Scene) {
     super();
@@ -49,10 +46,11 @@ export const mount: MountExample = () => {
   const fps = new FPS();
   const background = milkyWay();
   fps.scene.background = background;
+  fps.scene.environment = background; // what the diamonds' facets reflect
   fps.scene.add(defaultLights());
   fps.add(new WheelingSky(fps.scene));
 
-  // Maomi's terrain: VoxelTerrain's own noise defaults, streamed around everything that moves.
+  // VoxelTerrain's own noise defaults, streamed around everything that moves.
   const materials = rubble();
   const terrain = new VoxelTerrain(SIZE, materials);
   terrain.generate();

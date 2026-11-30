@@ -450,6 +450,8 @@ html.wm-playing, html.wm-playing body { overflow: hidden; }
   border-left: 1px solid var(--vp-c-divider);
 }
 
-/* A direct link to a section (/examples/#block-world) is the browser's own jump: clear the fixed
+/* A direct link to a section (/examples/#voxel-world) is the browser's own jump: clear the fixed
    nav and, on phones, the local nav under it. */
 .vp-doc h2[id] { scroll-margin-top: calc(var(--vp-nav-height) + 56px); }
+/* A section's old id, kept so links to it still land there (examples/index.md). */
+.wm-anchor-alias { display: block; scroll-margin-top: calc(var(--vp-nav-height) + 24px); }

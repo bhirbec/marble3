@@ -7,7 +7,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { withBase } from 'vitepress';
 
 import { loadExample } from './catalog';
-import ExampleCredits from './ExampleCredits.vue';
+import CreditsButton from './CreditsButton.vue';
 import { EXAMPLES } from './entries';
 import type { Stage } from './stage';
 
@@ -83,8 +83,7 @@ onUnmounted(() => {
         {{ isFull ? 'Exit full screen' : 'Full screen' }}
       </button>
     </header>
-    <!-- The sky and models ask for a visible credit beside the picture, so it stays on screen. -->
-    <footer class="wm-play-credits"><ExampleCredits :id="id" compact /></footer>
+    <CreditsButton v-if="status === 'ready'" :id="id" />
     <p v-if="status === 'ready' && entry" class="wm-play-help">{{ touch ? entry.controls.touch : entry.controls.desktop }}</p>
   </main>
 </template>
@@ -142,18 +141,6 @@ onUnmounted(() => {
 .wm-play-btn:hover { background: rgba(10, 12, 22, 0.95); }
 .wm-play-btn:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
 .wm-play-btn svg { width: 16px; height: 16px; }
-.wm-play-credits {
-  position: absolute;
-  right: 10px;
-  bottom: 8px;
-  z-index: 250;
-  max-width: min(560px, calc(100vw - 20px));
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: rgba(5, 6, 12, 0.55);
-  text-align: right;
-}
-.wm-play-credits:empty { display: none; }
 /* The engine's HUD starts under the bar (stage.ts); the controls note sits at the right, then fades. */
 .wm-play-help {
   position: absolute;
