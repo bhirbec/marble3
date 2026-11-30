@@ -14,6 +14,7 @@ import { blockMaterials } from './tiles';
    column down (click, or Q) or build one up (right click, or E), and roll a new island. */
 
 const SIZE = 80;
+const TOUR_RADIUS = 26;
 const REACH = 8;
 const MAX_HEIGHT = 40;
 
@@ -97,6 +98,19 @@ export const mount: MountExample = () => {
   };
 
   const ground = (x: number, z: number) => terrain.heightMap[Math.floor(x)]?.[Math.floor(z)] ?? 0;
+  // The tour flies at one height over the highest ground near its circle. Following the ground
+  // under it made the camera jump a whole block at every terrace it crossed.
+  const highestOnLap = (radius: number) => {
+    let top = 0;
+    for (let i = 0; i < 360; i++) {
+      const a = (i / 360) * Math.PI * 2;
+      for (let dx = -2; dx <= 2; dx++) {
+        for (let dz = -2; dz <= 2; dz++) top = Math.max(top, ground(SIZE / 2 + Math.cos(a) * radius + dx, SIZE / 2 + Math.sin(a) * radius + dz));
+      }
+    }
+    return top;
+  };
+  let lapTop = highestOnLap(TOUR_RADIUS);
 
   let seed = 122;
   let walker: Player | undefined;
@@ -106,6 +120,7 @@ export const mount: MountExample = () => {
     dug.clear();
     terrain.generate();
     terrain.unregisterPhysics(fps.world);
+    lapTop = highestOnLap(TOUR_RADIUS);
     // The new heights may bury whoever is walking: set them back on top.
     if (walker) {
       const { x, z } = walker.position;
@@ -122,8 +137,7 @@ export const mount: MountExample = () => {
     camera,
     tour(seconds) {
       const a = 0.8 + seconds * 0.04;
-      const [x, z] = [SIZE / 2 + Math.cos(a) * 26, SIZE / 2 + Math.sin(a) * 26];
-      camera.position.set(x, Math.max(ground(x, z), 10) + 8, z);
+      camera.position.set(SIZE / 2 + Math.cos(a) * TOUR_RADIUS, lapTop + 6, SIZE / 2 + Math.sin(a) * TOUR_RADIUS);
       camera.lookAt(SIZE / 2, 7, SIZE / 2);
     },
     play: playerAtCamera(fps, camera, {}, (player) => {

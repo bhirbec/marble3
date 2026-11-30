@@ -1,13 +1,14 @@
 # Board scene
 
 The board-game recipe: a `Game` looked at from above and the slot-based HUD doing the rest —
-a score line up top, a blinking hint, a button below the board, and a dialog when you win.
+a score line up top, a blinking hint, a button below the board, and a dialog when you win. Press
+**Play** to score.
 
 <ClientOnly><ExampleStage id="board-scene" /></ClientOnly>
 
-## The whole game
+## Source
 
-<<< @/demos/board-scene/index.ts
+The example is one folder, [`website/demos/board-scene/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/board-scene): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/board-scene/index.ts) (the whole game).
 
 Things to notice:
 

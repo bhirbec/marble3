@@ -26,12 +26,10 @@ their licences ask for.
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: resized to 1024 × 512 and
   converted to WebP.
 - **Scenes adapted from [Maomi](https://maomi.ai)** — the Solar system, Block world and Asteroid
-  world examples, and the Space world before them — the educational game Wasmotion was first
-  written for, by the same author. Their planet sizes, distances and facts come from Maomi's
+  world examples — the educational game Wasmotion was first written for, by the same author. Their planet sizes, distances and facts come from Maomi's
   content.
 - **Everything else is drawn by code at start-up**: the block textures, the nebula and the
-  starfields, the procedural planet surfaces of the Space world. The Voxel world's night skybox
-  was generated for this site.
+  starfields. The night skybox in the guide and the tutorial was generated for this site.
 
 ## On the site
 

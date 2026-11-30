@@ -24,6 +24,10 @@ export default defineConfig({
     ['meta', { property: 'og:description', content: description }],
     ['meta', { name: 'twitter:card', content: 'summary' }],
   ],
+  // Play pages (play/[id].md) have no heading to take a title from.
+  transformPageData(pageData) {
+    if (pageData.params?.title) pageData.title = `Play ${pageData.params.title}`;
+  },
   transformHead({ pageData }) {
     if (pageData.relativePath === '404.md') return [];
     const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '');
@@ -75,14 +79,11 @@ export default defineConfig({
       '/examples/': [
         {
           text: 'Examples',
+          link: '/examples/',
           items: [
-            { text: 'Gallery', link: '/examples/' },
-            { text: 'Space world', link: '/examples/space-world' },
             { text: 'Solar system', link: '/examples/solar-system' },
-            { text: 'Block world', link: '/examples/block-world' },
             { text: 'Asteroid world', link: '/examples/asteroid-world' },
-            { text: 'Physics playground', link: '/examples/physics-playground' },
-            { text: 'Voxel world', link: '/examples/voxel-world' },
+            { text: 'Block world', link: '/examples/block-world' },
             { text: 'Board scene', link: '/examples/board-scene' },
           ],
         },

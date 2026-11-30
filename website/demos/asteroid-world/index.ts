@@ -15,6 +15,7 @@ import { nebulaSky } from './sky';
    doubles your speed, as in the original. Its quiz needed Maomi's content API, so it is gone. */
 
 const SIZE = 112;
+const TOUR_RADIUS = 34;
 const ORBS = 12;
 const GRAVITY = -3;
 
@@ -106,6 +107,20 @@ export const mount: MountExample = () => {
   field.wave();
 
   const ground = (x: number, z: number) => terrain.heightMap[Math.floor(x)]?.[Math.floor(z)] ?? 0;
+  // The tour flies at one height over the highest ground near its circle. Following the ground
+  // under it made the camera jump a whole block at every terrace it crossed.
+  const highestOnLap = (radius: number) => {
+    let top = 0;
+    for (let i = 0; i < 360; i++) {
+      const a = (i / 360) * Math.PI * 2;
+      for (let dx = -2; dx <= 2; dx++) {
+        for (let dz = -2; dz <= 2; dz++) top = Math.max(top, ground(SIZE / 2 + Math.cos(a) * radius + dx, SIZE / 2 + Math.sin(a) * radius + dz));
+      }
+    }
+    return top;
+  };
+  const lapTop = highestOnLap(TOUR_RADIUS);
+  const centre = ground(SIZE / 2, SIZE / 2) + 2;
   const element = fps.start({ camera });
   fps.hud.text('score', 'Orbs 0', 'top-left');
 
@@ -115,9 +130,8 @@ export const mount: MountExample = () => {
     camera,
     tour(seconds) {
       const a = seconds * 0.05;
-      const [x, z] = [SIZE / 2 + Math.cos(a) * 34, SIZE / 2 + Math.sin(a) * 34];
-      camera.position.set(x, ground(x, z) + 9, z);
-      camera.lookAt(SIZE / 2, ground(SIZE / 2, SIZE / 2) + 2, SIZE / 2);
+      camera.position.set(SIZE / 2 + Math.cos(a) * TOUR_RADIUS, lapTop + 5, SIZE / 2 + Math.sin(a) * TOUR_RADIUS);
+      camera.lookAt(SIZE / 2, centre, SIZE / 2);
     },
     dispose() {
       // The terrain leaves its materials to their owner; the sky is not an entity.

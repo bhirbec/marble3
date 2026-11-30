@@ -10,7 +10,7 @@ hero:
       text: Get started
       link: /guide/getting-started
     - theme: alt
-      text: Example gallery
+      text: Examples
       link: /examples/
     - theme: alt
       text: Build an FPS →
@@ -67,10 +67,10 @@ settings that projects on Vite 7 or older need.
 
 ## Live, in this page
 
-The [Space world](/examples/space-world) example, running on the engine right here. Press
-**Explore** to play it full screen, or browse the [gallery](/examples/) for the other six.
+The [Asteroid world](/examples/asteroid-world) example, running on the engine right here. Press
+**Play** for the full game, or see [all the examples](/examples/).
 
-<ClientOnly><ExampleStage id="space-world" /></ClientOnly>
+<ClientOnly><ExampleStage id="asteroid-world" /></ClientOnly>
 
 ## Physics: Bullet, compiled to WebAssembly
 

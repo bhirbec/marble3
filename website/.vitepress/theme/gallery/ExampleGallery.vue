@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { withBase } from 'vitepress';
 
-import { EXAMPLES } from './catalog';
+import { EXAMPLES } from './entries';
 import ExampleStage from './ExampleStage.vue';
 
-/* The examples as a wall of live scenes: every card runs its own world (the budget lets two draw
-   at once, one on phones). */
+/* The examples as a wall of live previews, each with its Play button: every card runs its own world
+   (the budget lets two draw at once, one on phones). */
 const code = (s: string) => s.replace(/`([^`]+)`/g, '<code>$1</code>');
 </script>
 
 <template>
   <div class="wm-gallery">
-    <article v-for="(e, i) in EXAMPLES" :key="e.id" class="wm-gallery-item" :class="{ lead: i === 0 }">
+    <article v-for="e in EXAMPLES" :key="e.id" class="wm-gallery-item">
       <ClientOnly><ExampleStage :id="e.id" card /></ClientOnly>
       <div class="wm-gallery-text">
         <h2><a :href="withBase(`/examples/${e.id}`)">{{ e.title }}</a></h2>
@@ -31,8 +31,6 @@ const code = (s: string) => s.replace(/`([^`]+)`/g, '<code>$1</code>');
 }
 @media (min-width: 720px) {
   .wm-gallery { grid-template-columns: repeat(2, 1fr); }
-  .lead { grid-column: 1 / -1; }
-  .lead :deep(.wm-stage) { aspect-ratio: 21 / 9; }
 }
 .wm-gallery-item { display: flex; flex-direction: column; gap: 12px; }
 .wm-gallery-text h2 {

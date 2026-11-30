@@ -1,8 +1,8 @@
 /* Which live scenes may draw. A page can hold several examples; only the first few that are on
-   screen run (one on phones), the rest keep their last frame. A fullscreen stage runs alone. */
+   screen run (one on phones), the rest keep their last frame. A play-page stage runs alone. */
 
 export type Runner = {
-  /** A page backdrop: runs outside the slots, and stops only for a full-screen stage. */
+  /** A page backdrop: runs outside the slots, and stops only for a play-page stage. */
   backdrop?: boolean;
   /** On screen, not paused by the reader, not a reduced-motion still. */
   wants(): boolean;
