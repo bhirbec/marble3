@@ -20,7 +20,7 @@ their licences ask for.
 
 ## In the examples
 
-- **Planet textures** in the [Solar system](/examples/solar-system) example and behind the
+- **Planet textures** in the [Solar system](/examples/#solar-system) example and behind the
   homepage: Sun, Mercury, Venus, Earth, Moon, Mars, Jupiter, Saturn and its ring, Uranus and
   Neptune, by [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: resized to 1024 × 512 and

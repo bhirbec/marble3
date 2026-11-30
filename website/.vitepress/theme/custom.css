@@ -443,15 +443,13 @@ html.wm-playing, html.wm-playing body { overflow: hidden; }
   :root[data-art='arcade'] .VPButton:active { transform: none; }
 }
 
-/* The gallery page takes the width the outline would have used. */
-@media (min-width: 1280px) {
-  .wm-gallery-page .VPDoc .container,
-  .wm-gallery-page .VPDoc .content-container { max-width: 1080px !important; }
-}
-
 /* Sidebar pages sit indented under their section, on a rule. */
 .VPSidebarItem.level-0 > .items {
   margin-left: 2px;
   padding-left: 14px;
   border-left: 1px solid var(--vp-c-divider);
 }
+
+/* A direct link to a section (/examples/#block-world) is the browser's own jump: clear the fixed
+   nav and, on phones, the local nav under it. */
+.vp-doc h2[id] { scroll-margin-top: calc(var(--vp-nav-height) + 56px); }

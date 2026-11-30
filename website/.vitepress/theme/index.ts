@@ -4,7 +4,6 @@ import { h } from 'vue';
 
 import ArtPicker from './art/ArtPicker.vue';
 import BrandLogo from './art/BrandLogo.vue';
-import ExampleGallery from './gallery/ExampleGallery.vue';
 import ExampleStage from './gallery/ExampleStage.vue';
 import PlayView from './gallery/PlayView.vue';
 import HomeFeatures from './HomeFeatures.vue';
@@ -23,7 +22,6 @@ export default {
     }),
   enhanceApp({ app }) {
     app.component('ExampleStage', ExampleStage);
-    app.component('ExampleGallery', ExampleGallery);
     app.component('PlayView', PlayView);
   },
 } satisfies Theme;
