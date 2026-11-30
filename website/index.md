@@ -10,29 +10,29 @@ hero:
       text: Get started
       link: /guide/getting-started
     - theme: alt
-      text: Live examples
+      text: Example gallery
       link: /examples/
     - theme: alt
       text: Build an FPS →
       link: /tutorials/build-an-fps/01-world
 
-features:
-  - icon: 🎮
+cards:
+  - icon: game
     title: A game is () => HTMLElement
     details: new FPS(), add entities, start(player) — you get back a container element. Mount it anywhere; disposeGame(el) tears everything down, physics included.
-  - icon: 🧱
+  - icon: physics
     title: Bullet physics in WebAssembly
     details: Dynamic bodies, a velocity-based character controller, raycasts and collision callbacks, on the Bullet engine compiled to WASM. Box, Sphere, convex hulls and static meshes.
-  - icon: 🕹️
+  - icon: input
     title: Desktop and touch, same game
     details: Pointer-lock WASD on desktop; a stick, swipe-look and jump button on phones. The Player picks the right controller by itself.
-  - icon: ⛰️
+  - icon: terrain
     title: Voxel terrain
     details: Simplex-noise heightmaps with greedy block merging, and physics that streams in around moving entities instead of materializing the whole map.
-  - icon: 🖥️
+  - icon: hud
     title: HUD without a framework
     details: Slot-based screen chrome — score lines, bars, hints, banners, buttons, dialogs — plain DOM, styled inline, disposed with the game.
-  - icon: 📦
+  - icon: package
     title: Small on purpose
     details: About 4k lines of TypeScript and one npm package — Three.js installs with it and the Bullet WebAssembly ships inside it. No CSS files, no assets to copy.
 ---
@@ -65,7 +65,12 @@ Install it with `npm install wasmotion` (or `yarn add wasmotion`); the
 [getting-started guide](/guide/getting-started) covers the setup, including the two Vite
 settings that projects on Vite 7 or older need.
 
-<LiveDemo demo="space-world" label="Walk the Solar System" />
+## Live, in this page
+
+The [Space world](/examples/space-world) example, running on the engine right here. Press
+**Explore** to play it full screen, or browse the [gallery](/examples/) for the other six.
+
+<ClientOnly><ExampleStage id="space-world" /></ClientOnly>
 
 ## Physics: Bullet, compiled to WebAssembly
 

@@ -1,15 +1,14 @@
 # Physics playground
 
 Every primitive body falling onto a grid floor: a `Sphere`, a `Box`, an `Icosahedron` and a
-`Torus` (both convex hulls), plus two visual-only procedural fractals. Walk among them —
-click to grab the mouse, <kbd>WASD</kbd> + <kbd>Space</kbd>, and look at things with the
-cursor.
+`Torus` (both convex hulls), plus two visual-only procedural fractals. Press **Explore** and
+walk among them: click to grab the mouse, <kbd>WASD</kbd> + <kbd>Space</kbd>.
 
-<ClientOnly><LiveDemo demo="physics-playground" /></ClientOnly>
+<ClientOnly><ExampleStage id="physics-playground" /></ClientOnly>
 
 ## The whole game
 
-<<< @/demos/physics-playground.ts
+<<< @/demos/physics-playground/index.ts
 
 Things to notice:
 
@@ -17,4 +16,3 @@ Things to notice:
   physics world after one call.
 - The fractals are plain `THREE.Mesh` objects added to `fps.scene` directly: anything
   Three-only can bypass the entity system entirely.
-- `LookAtCursor` is added like any entity; it ticks itself in the entity loop.

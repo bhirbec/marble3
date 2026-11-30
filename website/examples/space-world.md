@@ -2,17 +2,18 @@
 
 A walkable Solar System under a starfield: the Sun and eight planets orbiting it on yellow
 rings, Earth's Moon circling Earth, and a name floating over each. A drift of weightless
-asteroids hangs between you and the Sun — walk into them and Bullet sends them tumbling. Click
-to grab the mouse, <kbd>WASD</kbd> + <kbd>Space</kbd>; on a phone, the stick and swipe-look.
+asteroids hangs between you and the Sun — walk into them and Bullet sends them tumbling. Press
+**Explore**, then click to grab the mouse, <kbd>WASD</kbd> + <kbd>Space</kbd>; on a phone, the stick
+and swipe-look.
 
 Nothing is to scale: distances follow the square root of the real ones, so Neptune is a long
 walk rather than a lifetime.
 
-<ClientOnly><LiveDemo demo="space-world" /></ClientOnly>
+<ClientOnly><ExampleStage id="space-world" /></ClientOnly>
 
 ## The whole game
 
-<<< @/demos/space-world.ts
+<<< @/demos/space-world/index.ts
 
 Things to notice:
 

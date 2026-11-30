@@ -3,6 +3,9 @@ import { defineConfig } from 'vitepress';
 import typedocSidebar from '../reference/typedoc-sidebar.json';
 
 const SITE = 'https://wasmotion.com';
+// Sets <html data-art> before first paint (theme/art/directions.ts owns the list and the key).
+const artScript = `(()=>{const ids=['prism','blueprint','arcade','paper','nebula'];let a=new URLSearchParams(location.search).get('art');try{a=ids.includes(a)?a:localStorage.getItem('wasmotion-art')}catch{}document.documentElement.dataset.art=ids.includes(a)?a:'prism'})()`;
+
 const description =
   'Wasmotion is a lightweight 3D game engine for small web games: TypeScript on Three.js, with Bullet physics compiled to WebAssembly.';
 
@@ -13,6 +16,7 @@ export default defineConfig({
   cleanUrls: true,
   sitemap: { hostname: SITE, transformItems: (items) => items.filter((i) => !i.url.startsWith('404')) },
   head: [
+    ['script', {}, artScript],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
     ['meta', { name: 'theme-color', content: '#654ff0' }],
     ['meta', { property: 'og:type', content: 'website' }],
@@ -31,7 +35,6 @@ export default defineConfig({
     ];
   },
   themeConfig: {
-    logo: { src: '/logo.svg', alt: '' },
     siteTitle: '<span class="wm-wasm">Wasm</span><span class="wm-otion">otion</span>',
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
@@ -73,11 +76,13 @@ export default defineConfig({
         {
           text: 'Examples',
           items: [
-            { text: 'Overview', link: '/examples/' },
+            { text: 'Gallery', link: '/examples/' },
             { text: 'Space world', link: '/examples/space-world' },
+            { text: 'Solar system', link: '/examples/solar-system' },
+            { text: 'Block world', link: '/examples/block-world' },
+            { text: 'Asteroid world', link: '/examples/asteroid-world' },
             { text: 'Physics playground', link: '/examples/physics-playground' },
             { text: 'Voxel world', link: '/examples/voxel-world' },
-            { text: 'Fractal garden', link: '/examples/fractal-garden' },
             { text: 'Board scene', link: '/examples/board-scene' },
           ],
         },
@@ -88,7 +93,7 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: 'https://github.com/bhirbec/wasmotion' }],
     footer: {
       message:
-        'MIT licensed. Physics by <a href="https://github.com/bulletphysics/bullet3">Bullet</a> via <a href="https://github.com/kripken/ammo.js">ammo.js</a> and <a href="https://github.com/bhirbec/bullet-ts">bullet-ts</a>.',
+        'MIT licensed. Physics by <a href="https://github.com/bulletphysics/bullet3">Bullet</a> via <a href="https://github.com/kripken/ammo.js">ammo.js</a> and <a href="https://github.com/bhirbec/bullet-ts">bullet-ts</a>. <a href="/credits">Credits and licences</a>',
     },
   },
   vite: {

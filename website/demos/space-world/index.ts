@@ -5,12 +5,14 @@ import { BillboardLabel, outlinedTextTexture } from 'wasmotion/billboard';
 import { btStaticPlaneShape, btVector3, destroy } from 'wasmotion/bullet';
 import { GraphicEntity, PhysicEntity } from 'wasmotion/entity';
 import { Icosahedron } from 'wasmotion/object';
-import { Player } from 'wasmotion/player';
+
+import { playerAtCamera, type MountExample } from '../example';
 
 /* A walkable Solar System: the Sun and eight planets orbiting it on yellow rings, Earth's Moon
    circling Earth, a name over each, and a drift of weightless asteroids by the spawn for the player
    to shove. Not to scale: distances follow the square root of the real ones, so every planet is a
-   walk away. Planets are visual-only entities; the asteroids and the player are Bullet bodies. */
+   walk away. Planets are visual-only entities; the asteroids and the player are Bullet bodies.
+   Until someone plays, the camera drifts through the asteroids towards the Sun. */
 
 type Body = { name: string; radius: number; distance: number; spin: number; color: string; gas?: boolean; ring?: [number, number]; orbits?: string };
 
@@ -125,8 +127,8 @@ const starfield = () => {
   );
 };
 
-export const createGame = (): HTMLElement => {
-  const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 4000);
+export const mount: MountExample = () => {
+  const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 4000);
   const fps = new FPS();
   fps.scene.background = new THREE.Color(0x02030a);
   fps.scene.add(starfield());
@@ -162,11 +164,17 @@ export const createGame = (): HTMLElement => {
   destroy(still);
   destroy(spin);
 
-  const player = new Player({ camera, walkSpeed: 11 });
-  player.position = new THREE.Vector3(0, 1, 30);
-  fps.add(player);
-
-  const el = fps.start(player);
+  const element = fps.start({ camera });
   fps.hud.hint('Walk to the planets · shove the asteroids');
-  return el;
+  return {
+    game: fps,
+    element,
+    camera,
+    tour(seconds) {
+      const s = seconds * 0.12;
+      camera.position.set(Math.sin(s) * 9, 2.2 + Math.sin(s * 1.7) * 0.8, 31 + Math.cos(s * 0.8) * 3);
+      camera.lookAt(Math.sin(s * 0.6) * 12, 1.5, 0);
+    },
+    play: playerAtCamera(fps, camera, { walkSpeed: 11 }),
+  };
 };
