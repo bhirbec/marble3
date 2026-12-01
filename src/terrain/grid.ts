@@ -3,9 +3,10 @@ import * as bullet from '../bullet';
 
 import { PhysicEntity } from '../entity';
 
-// A flat ground plane: a static plane body (built by PhysicEntity) plus a grid helper
-// for visuals. It's just an entity — add it with fps.add() and PhysicEntity wires its
-// body into the world.
+/**
+ * Flat ground at y = 0. The collision plane is infinite; the grid drawn on it is `width` units
+ * across, centred on the origin.
+ */
 export class Grid extends PhysicEntity {
   width: number;
 

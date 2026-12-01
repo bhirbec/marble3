@@ -3,6 +3,10 @@ import type { FPS } from '../index';
 import { GraphicEntity } from '../entity';
 import { raycastFromCamera } from '../physics';
 
+/**
+ * A line from the camera to the first body it looks at, or 1000 units out when there is none.
+ * The line is a child of the camera; add the entity to the `FPS` so that it is updated every frame.
+ */
 export class LaserPointer extends GraphicEntity {
   line: THREE.Line;
   camera: THREE.Camera;

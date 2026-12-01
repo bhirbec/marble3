@@ -44,14 +44,15 @@ a frozen catch-up loop.
 
 ## Custom rendering hooks
 
-All optional, all plain fields:
+All optional, all plain fields. `Game` calls the first and `FPS` the other three; in an `FPS`,
+per-frame logic goes in an entity's `update()`.
 
-| Hook | When to set it |
-| --- | --- |
-| `onFrame(delta)` | per-frame game logic without owning the loop |
-| `renderFrame(scene, camera)` | route the frame through an `EffectComposer` (bloom, post) |
-| `viewCamera` | render (and project CSS2D labels) through a different camera than the player's |
-| `onResizeHook(w, h)` | resize companion resources (a composer target, a HUD canvas) |
+| Hook | Called by | When to set it |
+| --- | --- | --- |
+| `onFrame(delta)` | `Game` | per-frame game logic without owning the loop |
+| `renderFrame(scene, camera)` | `FPS` | route the frame through an `EffectComposer` (bloom, post) |
+| `viewCamera` | `FPS` | render (and project CSS2D labels) through a different camera than the player's |
+| `onResizeHook(w, h)` | `FPS` | resize companion resources (a composer target, a HUD canvas) |
 
 ## Teardown
 

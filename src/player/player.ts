@@ -11,9 +11,10 @@ const ZERO = new THREE.Vector3();
 // Scratch for reading the camera's yaw each frame (YXZ so .y is the yaw component).
 const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
 
-// Pick the mobile controller on touchscreens (or when forced via `?touch`, for testing on desktop);
-// otherwise the desktop controller. Desktop keeps WASD + mouse-look untouched. Guarded so the
-// module can be imported outside a browser (static site generation) — there it is just false.
+/**
+ * True on a touchscreen, or with `?touch` in the page URL: a `Player` then gets on-screen
+ * controls. Read once, when the module loads; false outside a browser.
+ */
 export const TOUCH_ENABLED =
   typeof window !== 'undefined' &&
   ((typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) ||
@@ -21,10 +22,14 @@ export const TOUCH_ENABLED =
     new URLSearchParams(location.search).has('touch'));
 
 export interface PlayerOptions {
+  /** The camera the player sees through. It need not be in the scene: `FPS.start(player)` adds it. */
   camera: THREE.PerspectiveCamera;
-  radius?: number;    // capsule radius (default 0.4)
-  forceTouch?: boolean; // override the TOUCH_ENABLED autodetection (mobile vs desktop controls)
-  walkSpeed?: number; // units/second (default 6)
+  /** Radius of the capsule body. Default 0.4. */
+  radius?: number;
+  /** Touch (`true`) or desktop (`false`) controls, instead of what `TOUCH_ENABLED` detected. */
+  forceTouch?: boolean;
+  /** Units per second. Default 6. */
+  walkSpeed?: number;
 }
 
 // Capsule cylinder segment (total height ≈ HEIGHT + 2*radius). A capsule is the Bullet
@@ -40,8 +45,17 @@ const FALL_RESET_DROP = 30;
 // re-embedded in the floor) rather than popping in exactly at ground level.
 const RESPAWN_RISE = 2;
 
+/**
+ * The first-person player: a capsule that walks where its input points, with the camera riding 2
+ * units above its feet. It picks its controls for the device: keyboard and mouse-look
+ * (`DesktopController`) or an on-screen stick, swipe and jump button (`MobileController`).
+ *
+ * It moves only while its input is captured (on desktop, while the pointer is locked). If it
+ * drops 30 units below the first ground it stood on, it is put back there.
+ */
 export class Player extends CharacterEntity {
   camera: THREE.PerspectiveCamera;
+  /** The input read every frame. Suspend it with `suspendInput`. */
   inputController: PlayerInput;
   readonly inventory = new Inventory();
   // Camera eye height above the capsule *centre*. The camera is not parented to the body
@@ -125,26 +139,24 @@ export class Player extends CharacterEntity {
   }
 }
 
-/* The player's input source, read each frame by Player.update(). Two implementations sit behind this
-   one interface (strategy pattern, like Interactable/PhysicsRegistrable): DesktopController (keyboard +
-   PointerLockControls, desktop-controller.tsx) and MobileController (on-screen stick/swipe/jump,
-   mobile-controller.tsx). Player holds either one as `inputController` and never branches on which.
-
-   The isLocked/lock names are pointer-lock-flavoured for now; a neutral rename is a possible follow-up. */
+/**
+ * A player's input source, read once a frame by `Player.update()`. `DesktopController` and
+ * `MobileController` implement it; assign your own to `player.inputController` to drive the
+ * player from anything else.
+ */
 export interface PlayerInput {
-  // Input isn't suspended (e.g. by a focused dialog). Read by the look-at cursor.
+  /** False while input is suspended, behind a dialog for instance. */
   enabled: boolean;
-  // "Captured" → the player should move this frame (desktop: pointer is locked; mobile: enabled).
+  /** Whether the player may move this frame. Desktop: the pointer is locked. Touch: `enabled`. */
   isLocked(): boolean;
-  // Request capture (desktop: grab pointer lock; mobile: no-op — a touchscreen has no lock).
+  /** Asks to capture input. Desktop: requests pointer lock, which needs a user gesture. Touch: nothing to do. */
   lock(): void;
-  // Per-frame look. Desktop: no-op (PointerLockControls rotates the camera on mousemove). Mobile:
-  // apply the accumulated look-swipe to the camera.
+  /** Applies this frame's look input to the camera. */
   update(delta: number): void;
-  // A jump was requested this frame (desktop: Space held; mobile: the jump button was tapped).
+  /** Whether a jump is asked for this frame. */
   wantsJump(): boolean;
-  // Camera-relative move intent (un-normalized; the caller normalizes so the controller applies walkSpeed).
+  /** The direction to walk in, level with the ground. Any length: the player normalizes it. */
   direction(): THREE.Vector3;
-  // Tear down listeners / DOM overlay.
+  /** Removes listeners and on-screen controls. */
   dispose(): void;
 }

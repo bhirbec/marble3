@@ -12,43 +12,50 @@ const scratchTransform = new bullet.btTransform();
 const scratchInertia = new bullet.btVector3(0, 0, 0);
 const scratchVec = new bullet.btVector3(0, 0, 0);
 
-// bullet-ts patches getEntityId/setEntityId onto the collision-shape prototype at runtime
-// (used to resolve a raycast/collision hit back to its owning entity). This typed view
-// exposes them at the few call sites — declared once, instead of scattered `@ts-ignore`.
+/**
+ * A collision shape that carries the id of the entity owning it, so a ray or contact hit can be
+ * resolved back to that entity. bullet-ts adds the two methods to every shape at runtime.
+ */
 export type EntityShape = bullet.btCollisionShape & {
   getEntityId(): string;
   setEntityId(id: string): void;
 };
 
 export interface PhysicEntityOptions {
-  mass?: number; // > 0 => dynamic (solver-driven). 0 => static (never moves) — or kinematic
-                 // when the body also sets CF_KINEMATIC_OBJECT (see CharacterEntity). Default 1.
-  shape: bullet.btCollisionShape;  // physics collision shape
-  geometry?: THREE.BufferGeometry; // visual mesh geometry; when given, PhysicEntity builds
-                                   // the mesh. Omit to supply your own visuals (e.g. a GridHelper).
-  material?: THREE.Material;       // defaults to a random wireframe placeholder
-  castShadow?: boolean;            // default true
-  receiveShadow?: boolean;         // default true
+  /** Above 0 the body is dynamic; at 0 it is static and never moves. Default 1. */
+  mass?: number;
+  /** The collision shape. The entity owns it from here on and destroys it on dispose. */
+  shape: bullet.btCollisionShape;
+  /** Geometry of a mesh for the entity to build. Leave it out to add your own visuals to `three`. */
+  geometry?: THREE.BufferGeometry;
+  /** Default: a randomly coloured wireframe, as a placeholder. */
+  material?: THREE.Material;
+  /** Default true. */
+  castShadow?: boolean;
+  /** Default true. */
+  receiveShadow?: boolean;
 }
 
 // A random wireframe material — the placeholder used when a mesh has no material.
 const createDefaultMaterial = () =>
   new THREE.MeshBasicMaterial({ color: Math.random() * 0xffffff, wireframe: true });
 
-// Implemented by entities that own physics bodies. FPS.add()/remove() call these to
-// wire the entity in/out of a world; `implements` makes tsc enforce conformance.
+/** Implemented by entities that own physics bodies: `FPS.add()` and `FPS.remove()` call these. */
 export interface PhysicsRegistrable {
   registerPhysics(world: bullet.btDiscreteDynamicsWorld): void;
   unregisterPhysics(world: bullet.btDiscreteDynamicsWorld): void;
 }
 
+/**
+ * An entity with one rigid body: give it a collision shape and, optionally, a geometry to draw.
+ * Place it with `position`. A dynamic body's mesh follows the simulation every frame; a static
+ * one stays where it was put. `Box`, `Sphere`, `Grid` and `StaticMesh` are ready-made ones.
+ */
 export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
   body: bullet.btRigidBody;
   shape: bullet.btCollisionShape;
   mass: number;
-  // The visual mesh, set when a `geometry` was supplied (subclasses that add their own
-  // visuals leave it undefined). Exposed so subclasses can tweak it (e.g. WorldGate's
-  // focus glow) without re-finding it in `this.three.children`.
+  // The visual mesh, set when a `geometry` was supplied, so a subclass can restyle it.
   protected mesh?: THREE.Mesh;
 
   constructor({
@@ -102,8 +109,6 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     }
   }
 
-  // Registration into a physics world is driven by FPS.add()/remove(), not the
-  // constructor, so the world is passed in explicitly (no global).
   registerPhysics(world: bullet.btDiscreteDynamicsWorld) {
     world.addRigidBody(this.body);
   }
@@ -112,9 +117,10 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     world.removeRigidBody(this.body);
   }
 
-  // Free the Ammo (WASM) objects this entity owns, then the Three resources. Assumes the
-  // body was already removed from the world (FPS.remove → unregisterPhysics) so the solver
-  // isn't left holding a destroyed body.
+  /**
+   * Frees the body, its motion state and the shape, then the Three resources. The body must
+   * already be out of the world: use `FPS.remove()`, which does both.
+   */
   dispose() {
     if (this.disposed) return;
     const motionState = this.body.getMotionState();
@@ -124,6 +130,10 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     super.dispose();
   }
 
+  /**
+   * Where the body is, as a new vector. Setting it teleports the body and its mesh, and leaves
+   * the body's velocity as it was.
+   */
   get position(): THREE.Vector3 {
     const transform = this.body.getWorldTransform();
     const pos = transform.getOrigin();

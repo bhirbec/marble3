@@ -1,8 +1,10 @@
 import { GraphicEntity } from './graphic';
 
-/* A no-visual entity that runs a teardown fn when the world unmounts. The engine calls dispose() on
-   every entity it holds, so `fps.add(new Cleanup(() => thing.dispose()))` is the standard way to free
-   a resource that isn't itself a scene entity (a post-processing composer, an audio/voice handle, …). */
+/**
+ * An invisible entity that runs a function, once, when it is removed or the world is torn down.
+ * It is how to free something that is not itself an entity, such as a post-processing composer
+ * or an audio handle: `fps.add(new Cleanup(() => composer.dispose()))`.
+ */
 export class Cleanup extends GraphicEntity {
   constructor(private fn: () => void) {
     super();

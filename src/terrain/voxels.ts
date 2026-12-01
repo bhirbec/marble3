@@ -23,15 +23,19 @@ const isMovingBody = (e: unknown): e is PhysicEntity | CharacterEntity => {
   return !!c?.body && ((c.mass ?? 0) > 0 || !!c.controller);
 };
 
-interface MaterialMap {
+/** The block types of a voxel terrain and which one each block is. */
+export interface MaterialMap {
+  /** A material, or six (one per face), for each block type. */
   types: { [key: string]: THREE.Material | THREE.Material[]; };
-  // All args are required — the terrain passes (x, y, z, terrain) and a block-picking
-  // impl may read them. (Impls that ignore them, e.g. a constant material, still satisfy this
-  // since a method with fewer params is assignable to one declaring more.)
+  /** The key in `types` of the block at (`x`, `y`, `z`); `terrain.heightMap` tells how deep it is. */
   getTypeAt(x: number, y: number, z: number, terrain: BaseVoxelTerrain): string;
 }
 
-type NoiseParams = {
+/**
+ * How the height map is drawn from simplex noise: the top of column (x, z) is
+ * `floor(offset + magnitude × noise(x / scale, z / scale))`, never below 0. Same seed, same terrain.
+ */
+export type NoiseParams = {
   seed: number;
   scale: number;
   magnitude: number;
@@ -45,14 +49,16 @@ type Block = {
   lengthZ: number;
 };
 
-// How a VoxelTerrain renders. 'full' draws the whole terrain mesh once (generateMeshes).
-// 'streamed' draws only the collision bodies materialized around moving entities
-// (generateMeshesFromBodies), so the rendered mesh exactly matches the streamed physics —
-// handy for visualizing/testing the streaming.
+/**
+ * `'full'` draws the whole terrain once. `'streamed'` draws only the collision boxes currently
+ * materialized around moving bodies, to see the streaming at work.
+ */
 export type VoxelRenderMode = 'full' | 'streamed';
 
 abstract class BaseVoxelTerrain extends GraphicEntity {
+  /** Columns along x and along z. */
   width: number;
+  /** `heightMap[x][z]` is the y of the top face of that column. Empty until `generate()`. */
   heightMap: number[][] = [];
   simplex: SimplexNoise;
   renderMode: VoxelRenderMode;
@@ -75,6 +81,11 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
     }
   }
 
+  /**
+   * @param width Columns along x and along z.
+   * @param materialMap Default: every block a green wireframe.
+   * @param noiseParams Default: seed 122, scale 100, magnitude 20, offset 1.
+   */
   constructor(width: number = 50, materialMap?: MaterialMap, noiseParams?: NoiseParams, renderMode: VoxelRenderMode = 'full') {
     super();
     this.width = width;
@@ -86,6 +97,7 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
     this.simplex = new SimplexNoise(rng);
   }
 
+  /** Builds the height map and, in `'full'` mode, the meshes. Call it again after changing `noiseParams`. */
   public generate() {
     // TODO: turn the heightMap into its own class?
     this.heightMap = this.generateHeightMap();
@@ -217,10 +229,10 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
     this.three.clear();
 
     // NOTE: instance buffers are sized by a heuristic (width*width*2) which under-allocates
-    // for tall terrain, so some blocks are dropped/garbled (the "InstancedMesh overflow" bug
-    // in TASKS.md). Left as-is on purpose: rendering ALL visible blocks exposes that physics
-    // only exists for the top block per (x,z) (makeBody), so you'd see columns you can't
-    // collide with. Fix the overflow together with the collision (makeBody pillars).
+    // for tall terrain, so some blocks are dropped/garbled. Left as-is on purpose: rendering
+    // ALL visible blocks exposes that physics only exists for the top block per (x,z)
+    // (makeBody), so you'd see columns you can't collide with. Fix the overflow together with
+    // the collision (makeBody pillars).
     const maxInstancedCount = this.width * this.width * 2;
 
     // Use instanced mesh to improve performance.
@@ -302,11 +314,18 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
   }
 }
 
-/* Streaming terrain: an entity (added via fps.add) that materializes collision
-   geometry around every moving body each frame and frees it as they move away —
-   so the whole world's physics never has to exist at once. It follows the engine's
-   entities automatically (no manual registration), picking up anything added later
-   (e.g. orbs) on the next frame. */
+/**
+ * Block terrain from a seeded height map: `width` × `width` columns of unit blocks, from the
+ * origin towards +x and +z. Call `generate()` before adding it to the world.
+ *
+ * Its collision is streamed. Every frame it gives each moving body (a character or a dynamic
+ * body) the ground within 5 cells of it and frees the ground that body left, so only terrain
+ * something can touch is in the physics world. A body that crosses more than 5 cells in one
+ * frame outruns its ground.
+ *
+ * Only the top block of a column collides, and each block type draws at most 2 × `width`²
+ * blocks: terrain tall enough to need more is drawn incomplete.
+ */
 export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable {
   // Collision bodies currently materialized around each followed entity.
   private bodiesPerEntity: { [entityId: string]: bullet.btRigidBody[] } = {};
@@ -378,17 +397,17 @@ export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable
     bodies.forEach(body => world.addRigidBody(body));
   }
 
-  // A dev UI can tweak noise params and call generate() to rebuild the
-  // heightMap/meshes; forget the cached cells so the next frame rematerializes the
-  // physics (and, in 'streamed' mode, the mesh) from the new heightMap.
+  /**
+   * Builds the height map and, in `'full'` mode, the meshes. Call it again after changing
+   * `noiseParams`: the collision around moving bodies is rebuilt on the next frame.
+   */
   generate() {
     super.generate();           // builds heightMap; renders the full mesh only in 'full' mode
     this.lastCell = {};         // force re-stream next frame
     if (this.renderMode === 'streamed') this.three.clear(); // drop any stale full mesh
   }
 
-  // Switch rendering between 'full' (whole terrain) and 'streamed' (only the collision
-  // bodies around entities) at runtime, re-rendering accordingly. Handy for testing.
+  /** Switches between drawing the whole terrain and drawing only the streamed collision; regenerates. */
   setRenderMode(mode: VoxelRenderMode) {
     this.renderMode = mode;
     this.generate();

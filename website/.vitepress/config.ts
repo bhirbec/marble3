@@ -14,6 +14,8 @@ const description =
 export default defineConfig({
   title: 'Wasmotion',
   description,
+  // Dark unless the visitor's browser has a saved choice (the toggle keeps writing it).
+  appearance: 'dark',
   // GitHub Pages serves /guide/x from guide/x.html.
   cleanUrls: true,
   // Old one-page-per-example URLs, renamed play pages and renamed chapters only redirect now.

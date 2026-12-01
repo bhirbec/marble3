@@ -7,13 +7,14 @@ const DOWN = new THREE.Vector3(0, -1, 0);
 const LOOK_SENS = 0.005; // radians of camera rotation per pixel of look-swipe
 type Vec2 = { x: number; y: number };
 
-/* Touchscreen input (phones): owns the on-screen overlay (TouchOverlay, below — left stick,
-   swipe-to-look, jump button) and turns it into camera rotation + a move direction. Implements
-   PlayerInput so Player drives it exactly like the desktop DesktopController. PointerLockControls needs
-   a real OS pointer lock, which a touchscreen can't get, so look is driven here by writing the camera
-   euler directly. */
+/**
+ * Touch input: a stick at the bottom left to walk, a jump button on the right (one jump per
+ * tap), and a swipe anywhere else to look. It adds its controls to `document.body` and removes
+ * them on `dispose()`. There is no pointer lock on a touchscreen, so it is captured whenever
+ * `enabled`.
+ */
 export class MobileController implements PlayerInput {
-  enabled = true; // mobile has no dialog-suspend wiring yet; always active
+  enabled = true;
   private overlay = new TouchOverlay();
 
   // Camera yaw/pitch we integrate the look-swipe into (seeded from the camera on first use so it doesn't snap).

@@ -2,28 +2,27 @@ import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { GraphicEntity } from './entity';
 import { applyStyles } from './style';
 
-/* An in-world speech bubble: an HTML element anchored to a 3D point (typically above
-   an entity's head) via CSS2DObject. The engine's CSS2DRenderer projects it to screen
-   each frame, so it follows the entity and always faces the camera — "the world is
-   talking" instead of a flat HTML overlay.
-
-   How the div reaches the DOM (no reference to the renderer — same decoupling as
-   THREE.Mesh ↔ WebGLRenderer): attachTo() adds our CSS2DObject to the entity's scene
-   graph; each frame CSS2DRenderer.render() (see engine BaseGame.labelRenderer) walks
-   the scene, finds CSS2DObjects, and lazily appendChild's their element into its own
-   domElement (and removeChild's on detach). Consequence: the element only enters the
-   DOM on the NEXT rendered frame — a synchronous DOM query right after attachTo() will
-   not find it yet.
-
-   Display-only by default (pointer-events off so it never eats canvas clicks). Pass
-   `interactive` to enable buttons (setChoices). */
 export interface SpeechBubbleOptions {
-  yOffset?: number;      // height above the entity's origin (world units; default 2.5)
-  maxWidth?: number;     // px (default 260)
-  interactive?: boolean; // allow pointer events (needed for setChoices buttons)
+  /** Height above the entity's origin, in world units. Default 2.5. */
+  yOffset?: number;
+  /** In pixels. Default 260. */
+  maxWidth?: number;
+  /**
+   * Lets the bubble take clicks, which `setChoices` needs. Off by default, so a bubble never
+   * eats a click meant for the world.
+   */
+  interactive?: boolean;
 }
 
+/**
+ * A speech bubble anchored to a point in the world, usually above an entity: HTML drawn over
+ * the canvas, so it follows the entity and always faces the viewer.
+ *
+ * The game's label layer puts it on the page (`BaseGame.labelRenderer`), so its element enters
+ * the DOM on the next rendered frame, not when it is attached.
+ */
 export class SpeechBubble {
+  /** The scene object that carries the bubble. Move it to move the anchor. */
   readonly object: CSS2DObject;
   private root: HTMLDivElement;
   private body: HTMLDivElement;
@@ -71,13 +70,16 @@ export class SpeechBubble {
     this.object.position.set(0, opts.yOffset ?? 2.5, 0);
   }
 
-  /* Set plain text content. */
+  /** Shows plain text, replacing what the bubble held. */
   setText(text: string): this {
     this.body.textContent = text;
     return this;
   }
 
-  /* Render a prompt with clickable answer buttons. Requires `interactive: true`. */
+  /**
+   * Shows a prompt with a button per option, and calls `onPick` with the one chosen. Needs
+   * `interactive: true`. With a `LookAtCursor` the player picks by aiming at an option and clicking.
+   */
   setChoices(label: string, options: string[], onPick: (choice: string) => void): this {
     this.body.innerHTML = '';
 
@@ -112,7 +114,7 @@ export class SpeechBubble {
     return this;
   }
 
-  /* Attach above an entity so the bubble follows it. */
+  /** Puts the bubble above an entity, which it then follows. */
   attachTo(entity: GraphicEntity): this {
     entity.three.add(this.object);
     return this;

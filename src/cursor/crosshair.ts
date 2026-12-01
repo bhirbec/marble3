@@ -4,19 +4,10 @@ import { GraphicEntity } from '../entity';
 import { raycastFromCamera } from '../physics';
 import { applyStyles } from '../style';
 
-// A shooter-style reticle: a screen-centered DOM overlay (like LookAtCursor) that tints red when
-// the camera ray hits something. It's a GraphicEntity only so its update() ticks via the engine
-// loop (its `three` group stays empty) — it renders nothing in 3D.
-//
-// The reticle is an inline SVG reproducing the old canvas drawing exactly: a group rotated 45°,
-// holding four tapered ticks at 0/90/180/270°. Fill is `currentColor`, so tinting is a single
-// `color` write on the container.
-//
-// Size: the old THREE.Sprite reticle was a scale-1 sprite at z=-8 in front of the 70° camera →
-// it filled 1/(2·8·tan35°) ≈ 8.9% of the viewport height and scaled with the window. We dial it
-// down to 6.7vh (≈75% of that) by preference. Sizing the container in `vh` keeps that
-// responsiveness; the SVG fills the container (100%) so the reticle stays dead-centered — shrinking
-// the SVG inside a larger box would anchor it top-left and pull the crosshair off-center.
+// The reticle is an inline SVG: a group rotated 45° holding four tapered ticks. Fill is
+// `currentColor`, so tinting is a single `color` write on the container. The container is sized
+// in `vh` so it scales with the window, and the SVG fills it: an SVG smaller than its box would
+// anchor top-left and pull the crosshair off-centre.
 const RETICLE_VH = 6.7;
 const RETICLE_SVG = `
 <svg viewBox="0 0 100 100" width="100%" height="100%" fill="currentColor" style="display:block">
@@ -28,6 +19,10 @@ const RETICLE_SVG = `
   </g>
 </svg>`;
 
+/**
+ * A shooter's reticle in the middle of the screen, red while the camera looks at any body. It
+ * draws nothing in the scene; add it to the `FPS` so that it is updated every frame.
+ */
 export class Crosshair extends GraphicEntity {
   private camera: THREE.Camera;
   private el: HTMLElement;

@@ -4,35 +4,31 @@ import { Player } from '../player';
 import { raycastFromCamera } from '../physics';
 import { applyStyles } from '../style';
 
-// The interaction contract the look-at cursor calls on the entity it's aiming at — a capability
-// interface an entity opts into (declare `interactRange` + the methods you care about), exactly
-// like PhysicEntity opts into PhysicsRegistrable. `interactRange` is the marker + focus distance;
-// onCursorEnter/onCursorLeave fire as the crosshair moves onto/off it (hover), onCursorSelect on a
-// click while entered. The methods are optional — implement only what you react to.
+/**
+ * What `LookAtCursor` calls on the entity under the crosshair. An entity with a physics body
+ * opts in by declaring `interactRange`; the callbacks are optional.
+ */
 export interface Interactable {
+  /** How near the camera must be for the entity to take focus, in units. */
   interactRange: number;
+  /** The crosshair came onto the entity. */
   onCursorEnter?(): void;
+  /** The crosshair left the entity, or the cursor was turned off. */
   onCursorLeave?(): void;
+  /** The entity was clicked while under the crosshair. */
   onCursorSelect?(player: Player): void;
 }
 const isInteractable = (e: unknown): e is Interactable =>
   typeof (e as Interactable | undefined)?.interactRange === 'number';
 
-/* The engine "look-at cursor": a DOM crosshair + click-to-interact. Added to the FPS
-   world as a GraphicEntity, so its update() ticks every frame via the engine's entity
-   loop (no special engine support needed). This is the canonical interaction cursor for
-   interactive levels; the sprite cursors (Crosshair, LaserPointer) remain for
-   shooter-style reticles.
-
-   Each frame it casts a physics ray through the crosshair (the same Ammo raycast the
-   sprite cursors use), resolves the closest hit back to its engine entity via the
-   shape's entity id, and focuses it if it's interactable and within its interactRange
-   — calling onCursorEnter/onCursorLeave on it (the Bot turns those into a glow + hint). Because
-   the ray hits the physics world, occluders (walls/terrain) correctly block focus and
-   any rigid/kinematic body is pickable. A left click on the focused entity calls
-   onCursorSelect, which opens its in-world bubble menu — crosshair and look controls stay
-   active (no modal), so you then aim the crosshair at a menu option and click to pick
-   it. Clicking empty space locks the pointer so you can look around. */
+/**
+ * The interaction cursor: a ring in the middle of the screen that focuses the `Interactable`
+ * the camera looks at and selects it on a left click. Add it to the `FPS`.
+ *
+ * Focus goes to the nearest body on the ray, so a wall or the terrain in front of an entity
+ * blocks it. The ring also aims at the choices of a `SpeechBubble` and a click picks the one
+ * under it. A click on the canvas with nothing focused locks the pointer.
+ */
 export class LookAtCursor extends GraphicEntity {
   private crosshair: HTMLElement;
   private _focused: Interactable | null = null;
@@ -56,8 +52,7 @@ export class LookAtCursor extends GraphicEntity {
     super.dispose();
   }
 
-  /* Activate/deactivate the cursor at runtime: hides the crosshair and stops
-     focusing/clicking when off (any game-specific cursor is left untouched). */
+  /** Turns the cursor on or off. Off hides the ring, leaves the focused entity and ignores clicks. */
   setActive(on: boolean) {
     this.active = on;
     this.crosshair.style.display = on ? '' : 'none';
@@ -117,7 +112,7 @@ export class LookAtCursor extends GraphicEntity {
     this._focused?.onCursorSelect?.(this.player);
   }
 
-  /* Back-compat hook (e.g. tests): same as clicking a focused bot. */
+  /** Selects the focused entity, as a click on it would. */
   triggerInteract() { this.openMenu(); }
 
   private onMouseDown = (e: MouseEvent) => {

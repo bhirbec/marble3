@@ -1,24 +1,29 @@
 import * as THREE from 'three';
 
 export interface DefaultLightsOptions {
-  // Half-extent of the (square) directional-shadow frustum, in world units. The 2048^2 shadow
-  // map is spread across a (2*extent)^2 footprint centered on the origin, so a smaller extent =
-  // sharper shadows but a smaller covered area. Default 100 (200x200) suits large/roaming
-  // worlds; fixed small levels (e.g. a 50x50 arena) should pass ~30 for crisp,
-  // un-pixelated shadows.
+  /**
+   * Half the side of the square patch that receives shadows, in world units. The 2048² shadow
+   * map is spread over it, so a smaller patch gives sharper shadows. Default 100, for worlds to
+   * roam; a small fixed level, such as a 50 × 50 arena, wants about 30.
+   */
   shadowExtent?: number;
-  // Shadow normal bias (world units). Offsets the receiver sample along its normal to kill
-  // shadow acne — but too much detaches the shadow from the contact (peter-panning), leaving a
-  // lit band where objects meet the ground. Default 0.02 is safe for uneven/voxel worlds; a
-  // level that's mostly a flat floor with objects sitting on it should pass 0 so
-  // contact shadows hug the base.
+  /**
+   * How far a shadow is pushed off the surface receiving it, in world units, to hide shadow
+   * acne. Default 0.02, safe on uneven or voxel ground; pass 0 for a flat floor, so that shadows
+   * touch the foot of what casts them.
+   */
   shadowNormalBias?: number;
-  // World point the shadow frustum is centred on. Directional shadows only cover a fixed
-  // (2*shadowExtent)^2 patch; center it on the play area so an OFFSET world (built around a
-  // center ≠ 0) gets covered, crisp shadows instead of edge-of-patch acne. Default: the origin.
+  /**
+   * The point the shadow patch is centred on. Default: the origin. A world built around another
+   * point must pass it, or what lies outside the patch gets no shadow.
+   */
   shadowCenter?: THREE.Vector3;
 }
 
+/**
+ * The standard lights as one group to add to the scene: a sun (a directional light that casts
+ * shadows) and an ambient fill.
+ */
 export const defaultLights = ({ shadowExtent = 100, shadowNormalBias = 0.02, shadowCenter }: DefaultLightsOptions = {}) : THREE.Group => {
   // Create a group
   const three = new THREE.Group();

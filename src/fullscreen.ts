@@ -5,10 +5,13 @@ import { lockLandscape } from './orientation';
 const EXPAND = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>`;
 const COMPRESS = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>`;
 
-/* A fullscreen toggle button (top-right) for the game worlds. Uses the Fullscreen API, and hides
-   itself where that isn't available rather than presenting a dead control. Safari on iPhone gained
-   the Fullscreen API in 17.2, so the button now appears there too — the feature check below picks
-   that up on its own. (It does NOT bring orientation locking with it; see ./orientation.) */
+/**
+ * Adds a fullscreen toggle to the top right of `container`. It puts the whole page in
+ * fullscreen and, where the browser can, holds it in landscape. Where the Fullscreen API is
+ * missing the button stays hidden rather than be a dead control.
+ *
+ * @returns A function that removes the button.
+ */
 export function mountFullscreenButton(container: HTMLElement): () => void {
   const btn = document.createElement('button');
   btn.setAttribute('data-testid', 'fullscreen-toggle');

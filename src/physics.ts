@@ -3,15 +3,23 @@ import * as bullet from './bullet';
 
 import type { EntityShape } from './entity';
 
+/** The downward acceleration of every world, in units/s². */
 export const GRAVITY = 10
 
+/** A Bullet world and the function that frees it; what `CreatePhysics()` returns. */
 export type Physics = {
   world: bullet.btDiscreteDynamicsWorld;
-  // Free the world AND its sub-objects (dispatcher/broadphase/solver/config/ghost
-  // callback) — all WASM allocations the GC can't reclaim. Call after removing all bodies.
+  /**
+   * Frees the world and the Bullet objects behind it, which no garbage collector reclaims.
+   * Remove and dispose every body first.
+   */
   dispose: () => void;
 };
 
+/**
+ * Creates a Bullet dynamics world with gravity along −y. An `FPS` makes its own; call this for
+ * physics without a renderer, in a test or a worker.
+ */
 export const CreatePhysics = (): Physics => {
   // Set up the physics world
   const collisionConfiguration = new bullet.btDefaultCollisionConfiguration();
@@ -45,11 +53,19 @@ export const CreatePhysics = (): Physics => {
   return { world, dispose };
 }
 
-type closestCollision = {
+/** What a ray hit. */
+export type RayHit = {
+  /** The point of impact, in world space. */
   position: THREE.Vector3;
+  /** The surface normal there. */
   normal: THREE.Vector3;
+  /** From the start of the ray. */
   distance: number;
-  entityId?: string; // owning entity id of the hit shape (see setEntityId in the bullet-ts entry)
+  /**
+   * The entity owning the body hit, as `fps.entities[entityId]`. Unset for a body no entity put
+   * there, such as streamed terrain.
+   */
+  entityId?: string;
 };
 
 // Reused ray endpoints — raycasts run several times per frame (cursors/laser) but serially,
@@ -57,7 +73,8 @@ type closestCollision = {
 const rayOrigin = new bullet.btVector3(0, 0, 0);
 const rayDest = new bullet.btVector3(0, 0, 0);
 
-export const computeClosestCollision = (world: bullet.btDiscreteDynamicsWorld, start: THREE.Vector3, end: THREE.Vector3): closestCollision | null => {
+/** Casts a ray from `start` to `end` and returns the first body it meets, or null. Characters are hit like any body. */
+export const computeClosestCollision = (world: bullet.btDiscreteDynamicsWorld, start: THREE.Vector3, end: THREE.Vector3): RayHit | null => {
   rayOrigin.setValue(start.x, start.y, start.z);
   rayDest.setValue(end.x, end.y, end.z);
 
@@ -93,14 +110,15 @@ export const computeClosestCollision = (world: bullet.btDiscreteDynamicsWorld, s
   return closestCollision;
 }
 
-// Cast a ray from the camera through screen-centre and return the closest world
-// collision plus the ray's far end. Shared by the engine cursors so there is a
-// single raycasting path.
+/**
+ * Casts a ray `range` units long from the camera through the centre of the screen. Returns what
+ * it hit first, or null, and the point where the ray ends.
+ */
 export const raycastFromCamera = (
   camera: THREE.Camera,
   world: bullet.btDiscreteDynamicsWorld,
   range: number = 1000,
-): { collision: closestCollision | null; end: THREE.Vector3 } => {
+): { collision: RayHit | null; end: THREE.Vector3 } => {
   camera.updateWorldMatrix(true, false); // use this frame's camera pose
   const dir = camera.getWorldDirection(scratchDir).normalize();
   const start = camera.getWorldPosition(scratchStart);

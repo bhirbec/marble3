@@ -1,7 +1,9 @@
-// Barrel for `wasmotion/entity`: graphic.ts, physic.ts, character.ts and character-controller.ts.
+// Barrel for `wasmotion/entity`.
 export { GraphicEntity } from './graphic';
 export { PhysicEntity } from './physic';
 export { CharacterEntity } from './character';
+export { CharacterController } from './character-controller';
+export type { CharacterControllerOptions } from './character-controller';
 export { StaticMesh } from './static-mesh';
 export type { StaticMeshOptions } from './static-mesh';
 export { Cleanup } from './cleanup';

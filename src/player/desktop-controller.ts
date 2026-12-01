@@ -5,9 +5,13 @@ import type { PlayerInput } from './player';
 
 const DOWN = new THREE.Vector3(0, -1, 0);
 
-// Desktop input: keyboard (WASD + Space) + PointerLockControls mouse-look. See MobileController
-// (mobile-controller.tsx) for the touchscreen implementation of the same PlayerInput contract.
+/**
+ * Keyboard and mouse input: WASD to walk, Space to jump (repeating while held), and mouse-look
+ * through pointer lock. Pressing one of those keys, or calling `lock()`, asks for the lock; the
+ * player moves only while it is held, and Esc releases it.
+ */
 export class DesktopController implements PlayerInput {
+  /** The keys held, by `KeyboardEvent.code`. */
   keys: { [key: string]: boolean } = {};
   controls: PointerLockControls;
   camera: THREE.PerspectiveCamera;
@@ -35,7 +39,7 @@ export class DesktopController implements PlayerInput {
     document.addEventListener('keyup', this.onKeyUp);
   }
 
-  // Remove the document key listeners + the PointerLockControls' own listeners.
+  /** Stops listening to the keyboard and mouse, and releases pointer lock if held. */
   dispose() {
     document.removeEventListener('keydown', this.onKeyDown);
     document.removeEventListener('keyup', this.onKeyUp);
@@ -74,9 +78,10 @@ export class DesktopController implements PlayerInput {
     }
   }
 
-  // Suspend keyboard/pointer-lock capture (e.g. while a dialog/chat box has
-  // focus) so typing W/A/S/D doesn't grab pointer lock or move the player.
-  // Clears held keys and releases the lock so nothing stays stuck.
+  /**
+   * Turns input off or on, so that typing in a dialog neither moves the player nor grabs the
+   * pointer. Turning it off also drops the keys held and releases pointer lock.
+   */
   setEnabled(enabled: boolean) {
     this.enabled = enabled;
     if (!enabled) {

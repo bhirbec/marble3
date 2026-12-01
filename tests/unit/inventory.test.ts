@@ -23,6 +23,16 @@ describe('Inventory', () => {
     expect(inv.count('gem')).toBe(1);
   });
 
+  it('emits change on every add and every removal that happens, keeping what is left', () => {
+    const inv = new Inventory();
+    const onChange = vi.fn();
+    inv.addEventListener('change', onChange);
+    inv.add('wood', 3);
+    expect(inv.remove('wood')).toBe(true);
+    expect(inv.count('wood')).toBe(2);
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
   it('lists ids with their counts', () => {
     const inv = new Inventory();
     inv.add('a', 1);

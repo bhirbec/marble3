@@ -1,24 +1,30 @@
 import { CARD, applyStyles } from './style';
 
-/* Screen chrome for a world: score lines, bars, a banner, buttons, a dialog.
- *
- * Slots are a closed set of positions, not free-form CSS — a game says where a thing belongs, not
- * how to lay it out. `above-center` and `below-center` hug a centred playfield from outside; the
- * distance is one CSS variable (`--hud-gap`) the game sets from the size of its own board, because
- * only the game knows how big that is. */
+/**
+ * The places a HUD element can go: a game says where a thing belongs, not how to lay it out.
+ * `above-center` and `below-center` sit either side of a centred playfield, at a distance the
+ * game sets with the CSS variable `--hud-gap` on `hud.root` (default `24vh`). `rail` is a
+ * screen-sized layer for a panel that positions itself.
+ */
 export const HUD_SLOTS = ['top', 'top-left', 'above-center', 'below-center', 'bottom', 'center', 'rail'] as const;
+/** The name of a slot: one of `HUD_SLOTS`. */
 export type HudSlot = typeof HUD_SLOTS[number];
 
 const FLASH_ANIMATION = 'sge-hud-flash';
 
-type HudBar = {
+/** A bar filled to `value` out of `max`, in any CSS `color`. Default slot: `top`. */
+export type HudBar = {
   value: number;
   max: number;
   color: string;
   slot?: HudSlot;
 };
 
-type HudDialog = {
+/**
+ * A modal card: a title, a paragraph per line and one button. `onClose` runs when the button or
+ * the dimmed area around the card is clicked; it is where to call `hud.dialog(null)`.
+ */
+export type HudDialog = {
   title: string;
   lines: string[];
   onClose: () => void;
@@ -30,8 +36,16 @@ type HudItem = {
   fill?: HTMLElement;
 };
 
+/** What `createHud()` returns. Every game has one, as `hud`. */
 export type Hud = ReturnType<typeof createHud>;
 
+/**
+ * Creates a game's screen chrome: plain DOM laid over the canvas, in slots (`HUD_SLOTS`).
+ * `BaseGame` makes one and `start()` mounts it, so there is rarely a reason to call this.
+ *
+ * Elements are created or updated by id, so calling `text('score', …)` every frame is the
+ * intended use. The HUD lets clicks through to the world, except on its buttons and its dialog.
+ */
 export function createHud() {
   const root = document.createElement('div');
   applyStyles(root, {
@@ -86,6 +100,7 @@ export function createHud() {
 
   return {
     root,
+    /** A line of white text; newlines are kept. */
     text(id: string, text: string, slotName: HudSlot = 'top-left') {
       const item = upsert(id, slotName, () => {
         const el = document.createElement('div');
@@ -97,8 +112,7 @@ export function createHud() {
       });
       item.el.textContent = text;
     },
-    /* An arcade attract-prompt: the same line, blinking, so it reads as an invitation to start
-       rather than as a caption nobody looks at. */
+    /** A blinking prompt, such as "press any key". One at a time; an empty string removes it. */
     hint(text: string, slotName: HudSlot = 'bottom') {
       if (!text) return remove('__hint__');
       const item = upsert('__hint__', slotName, () => {
@@ -115,6 +129,7 @@ export function createHud() {
       });
       item.el.textContent = text;
     },
+    /** A progress bar. The fill is clamped between empty and full. */
     bar(id: string, { value, max, color, slot: slotName = 'top' }: HudBar) {
       const item = upsert(id, slotName, () => {
         const el = document.createElement('div');
@@ -138,8 +153,7 @@ export function createHud() {
       item.fill!.style.background = color;
       item.fill!.style.width = `${Math.max(0, Math.min(1, max > 0 ? value / max : 0)) * 100}%`;
     },
-    /* The one interactive element. The HUD root and its slots are pointer-transparent so the world
-       underneath stays clickable, so a button has to opt back in for itself. */
+    /** A button. Declaring an id again updates its label and replaces its handler. */
     button(id: string, label: string, onClick: () => void, slotName: HudSlot = 'top-left') {
       const item = upsert(id, slotName, () => {
         const el = document.createElement('button');
@@ -153,12 +167,17 @@ export function createHud() {
           font: '600 13px/1 system-ui, sans-serif',
           cursor: 'pointer',
         });
+        // The root and its slots let the pointer through, so a button opts back in (above).
         el.addEventListener('click', () => handlers.get(id)?.());
         return { slot: slotName, el };
       });
       handlers.set(id, onClick);
       item.el.textContent = label;
     },
+    /**
+     * A card in the middle of the screen, for a line or a few. One at a time; an empty string
+     * removes it. It does not take clicks.
+     */
     banner(text: string) {
       if (!text) return remove('__banner__');
       const item = upsert('__banner__', 'center', () => {
@@ -181,9 +200,10 @@ export function createHud() {
       });
       item.el.textContent = text;
     },
-    /* A card over a dimmed world: a title, a few lines, and one way out. Unlike `banner` it takes
-       the pointer, so the click that dismisses it never reaches the world behind. Pass no dialog to
-       close it. */
+    /**
+     * A card over a dimmed world that takes the pointer, so no click reaches the world behind.
+     * One at a time; `null` closes it. See `HudDialog`.
+     */
     dialog(content: HudDialog | null) {
       if (!content) return remove('__dialog__');
       remove('__dialog__');
@@ -247,7 +267,7 @@ export function createHud() {
       items.set('__dialog__', { slot: 'center', el: backdrop });
       close.focus();
     },
-    // Attach an element the engine did not build, or remove it. One per slot; null to remove.
+    /** Puts an element of your own in a slot. One per slot; `null` removes it. */
     mount(slotName: HudSlot, el: HTMLElement | null) {
       const id = `__mount__${slotName}`;
       if (items.get(id)?.el === el) return;
@@ -256,6 +276,7 @@ export function createHud() {
       slots[slotName].appendChild(el);
       items.set(id, { slot: slotName, el });
     },
+    /** Takes the HUD off the page. */
     dispose() {
       items.clear();
       handlers.clear();

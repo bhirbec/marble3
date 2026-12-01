@@ -5,25 +5,26 @@ import { PhysicEntity } from './physic';
 import { EdgeSmoother, smoothEdges, stopSmoothing } from './smooth-edges';
 
 export interface StaticMeshOptions {
-  /* Corrects contacts on the edges and vertices where faces meet within this many degrees (true: 45),
-     so a ball crosses them as it would a smooth surface; see smooth-edges.ts. Off by default. */
+  /**
+   * Makes a ball cross the edges between triangles as it would a smooth surface, where Bullet
+   * alone throws it sideways or makes it hop. `true` smooths the edges whose faces meet within
+   * 45°; a number sets that angle, in degrees. Off by default.
+   */
   smoothEdges?: boolean | number;
 }
 
-/* A static entity whose collision IS an arbitrary mesh. The visual is that same THREE
-   object — or, when a separate `visual` is given, collision and rendering split: pass a
-   simplified collision proxy as `root` (e.g. a decimated proxy.glb) and
-   the full textured model as `visual`. Both must carry the SAME transform (scale/offset)
-   so physics stays aligned with what's rendered. Place with `.position`; scale the
-   objects before constructing (the collision is baked). Ray-pickable like any body (so
-   it can be made Interactable).
-
-   Instanced geometry is SHARED, not duplicated: a glTF that places one pillar mesh
-   4× stores its triangles + BVH once, referenced by 4 btCompoundShape children with rigid
-   per-child transforms. `triangles` counts what the world collides with (per instance);
-   `storedTriangles` counts what Bullet actually holds in memory. */
+/**
+ * A static body whose collision is the triangles of a Three object: a loaded level, a terrain
+ * mesh. `root` is drawn as well, unless a `visual` is given: then `root` is only the collision
+ * (a simplified proxy, say) and `visual` is what is drawn, and the two must share one transform.
+ *
+ * The collision is baked at construction: scale and arrange `root` first, then move the entity
+ * as a whole with `position`. A geometry placed several times at one scale is stored once.
+ */
 export class StaticMesh extends PhysicEntity {
+  /** Triangles the world collides with, counting every placement of a shared geometry. */
   readonly triangles: number;
+  /** Triangles held in memory: a geometry placed several times counts once. */
   readonly storedTriangles: number;
   private owned: { shapes: bullet.btCollisionShape[]; meshes: bullet.btTriangleMesh[] };
   private smoother?: EdgeSmoother;

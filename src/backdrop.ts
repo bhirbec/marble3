@@ -1,16 +1,13 @@
 import * as THREE from 'three';
 
-/* A stage for a board game to sit on, instead of a flat fill.
-
-   A board game looks straight down at a small object in the middle of a big empty screen, and
-   a single clear colour behind it reads like an unfinished settings page. This paints the same
-   screen as a lit stage: a pool of light under the board, a faint lattice so the emptiness has
-   some texture, and darkened corners so the eye goes to the middle and to the HUD rather than
-   to the void.
-
-   It goes on `scene.background`, so it is behind the board AND behind the HUD — the rail included.
-   A plain texture there is stretched to the canvas rather than fitted, which is why this is a soft
-   gradient and not a picture: stretching a spotlight just makes a wider spotlight. */
+/**
+ * Paints a lit stage for `scene.background`, for a scene looked at from above such as a board
+ * game: a pool of light from `centre` out to `edge`, a faint diagonal `lattice`, and darkened
+ * corners. All three are CSS colours.
+ *
+ * A background texture is stretched to the canvas, not fitted, which a soft gradient survives
+ * and a picture would not.
+ */
 export function stageBackdrop(centre: string, edge: string, lattice: string): THREE.CanvasTexture {
   const size = 512;
   const canvas = document.createElement('canvas');

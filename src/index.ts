@@ -17,46 +17,57 @@ import { PhysicEntity, GraphicEntity, CharacterEntity, PhysicsRegistrable, Entit
 const isPhysicsRegistrable = (e: unknown): e is PhysicsRegistrable =>
   typeof (e as PhysicsRegistrable | undefined)?.registerPhysics === 'function';
 
-// Maps a game's container element back to its BaseGame so callers (e.g. the React
-// <Game> wrapper) can stop it on unmount. The element is also tagged data-game-root so
-// disposeGame() can find a container nested inside a wrapper element.
+// Maps a game's container element back to its BaseGame. The element is also tagged
+// data-game-root so disposeGame() can find a container nested inside a wrapper element.
 const gameByElement = new WeakMap<HTMLElement, BaseGame>();
 
-// Stop + tear down any game whose container is `root` or nested under it.
+/**
+ * Stops and tears down the game whose container is `root`, and any nested under it: the render
+ * loop, the renderer and, for an `FPS`, every entity and the physics world. Safe to call twice.
+ */
 export const disposeGame = (root: HTMLElement) => {
   gameByElement.get(root)?.dispose();
   root.querySelectorAll<HTMLElement>('[data-game-root]').forEach((el) => gameByElement.get(el)?.dispose());
 };
 
+/**
+ * What `Game` and `FPS` share: a WebGL renderer sized to the window, a scene, an orbit camera, a
+ * HUD and a layer for in-world HTML labels. Use one of the two subclasses. Their `start()` returns
+ * the element to mount, and `dispose()` (or `disposeGame`) must be called when it is unmounted, or
+ * the render loop keeps running.
+ */
 export class BaseGame {
   renderer: THREE.WebGLRenderer;
-  // Overlays the canvas; draws in-world CSS2D bubbles/labels. NOTE: BaseGame only
-  // creates it — a subclass's render loop must call this.labelRenderer.render(scene,
-  // camera) each frame (see FPS) or CSS2D content silently won't appear.
+  /**
+   * Draws in-world HTML (`SpeechBubble`) over the canvas. `FPS` renders it every frame; `Game`
+   * does not, so a `Game` scene that uses bubbles must call `labelRenderer.render(scene, camera)`
+   * from `onFrame`.
+   */
   labelRenderer: CSS2DRenderer;
+  /** Frame-rate meter, updated every frame. Append `stats.dom` to show it. */
   stats: Stats;
+  /** The orbit camera a `Game` renders through. An `FPS` renders through its player's camera instead. */
   camera: THREE.PerspectiveCamera;
   hud: Hud;
+  /** Orbit controls on `camera`. `FPS.start()` disables them. */
   orbit: OrbitControls;
   scene: THREE.Scene;
   // The window 'resize' handler installed by start() — kept so dispose() can remove it.
   protected onWindowResize?: () => void;
   protected disposed = false;
-  // Optional per-frame render override: when set, the FPS loop calls this INSTEAD of
-  // renderer.render(scene, camera). Lets a game route its frame through a post-processing
-  // EffectComposer (e.g. bloom) without changing the default path for every other world.
+  /**
+   * `FPS` only. Draws the frame in place of `renderer.render(scene, camera)`, to route it through
+   * a post-processing composer.
+   */
   renderFrame?: (scene: THREE.Scene, camera: THREE.Camera) => void;
-  // Optional fixed view camera: when set, the frame AND the in-world CSS2D labels are drawn
-  // through it instead of the player's. For a world watched from outside rather than played from
-  // inside (a display scene), where the player only exists to hold the loop up. Both must use the
-  // same camera or the labels are projected from somewhere the viewer is not — a bubble in front
-  // of the bot on screen is then "behind the camera" to the label renderer, which drops it.
+  /**
+   * `FPS` only. A fixed camera the frame and the in-world labels are drawn through instead of the
+   * player's, for a world watched from outside rather than played from inside.
+   */
   viewCamera?: THREE.Camera;
-  // Optional extra resize hook, called after the engine resizes the renderer/labels/cameras —
-  // e.g. to resize a post-processing composer. A plain field, so there's nothing extra to remove.
+  /** `FPS` only. Called after the engine has resized the renderer, the labels and the cameras. */
   onResizeHook?: (width: number, height: number) => void;
-  // Optional per-frame hook for Game-style scenes that need animation without reinstalling the
-  // whole render loop locally.
+  /** `Game` only. Called every frame with the seconds since the last one. */
   onFrame?: (delta: number) => void;
 
   constructor() {
@@ -90,6 +101,7 @@ export class BaseGame {
     this.hud = createHud();
   }
 
+  /** Builds the element `start()` returns: the canvas and the label layer, tagged `data-game-root`. */
   createContainer() : HTMLElement {
     const div = document.createElement('div');
     div.style.position = 'absolute';
@@ -104,8 +116,7 @@ export class BaseGame {
     return div;
   }
 
-  // Stop the render loop and release resources. Call on unmount, or the loop (and, for
-  // FPS, the physics step) keeps running forever and stacks another on the next mount.
+  /** Stops the render loop and releases the renderer, the controls, the HUD and the resize listener. Idempotent. */
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
@@ -120,7 +131,15 @@ export class BaseGame {
   }
 }
 
+/**
+ * A scene viewed through an orbit camera, with no physics and no player: a board game, a model
+ * viewer. Add objects to `scene`, animate them from `onFrame`, and mount what `start()` returns.
+ */
 export class Game extends BaseGame {
+  /**
+   * Starts rendering and returns the element to mount (canvas and HUD). The camera orbits the
+   * point (`x`, 0, `z`), starting 25 units from it along −x at height `y`.
+   */
   start(x: number, y: number , z: number) : HTMLElement {
     let previousTime = performance.now();
 
@@ -157,32 +176,40 @@ export class Game extends BaseGame {
   }
 }
 
+/**
+ * A world with physics, played from inside: a Bullet world stepped every frame, entities added
+ * with `add()`, and a loading screen that keeps the world paused until its assets have arrived.
+ *
+ * Construct it before loading any asset (the loading screen counts loads from that moment), add
+ * the entities, then mount what `start()` returns.
+ */
 export class FPS extends BaseGame {
+  /** The Bullet world. Entities put their bodies in it through `add()`. */
   world: bullet.btDiscreteDynamicsWorld;
 
+  /** The fixed physics step, in seconds. */
   timeStep: number = 1 / 60;
-  // Physics budget = GRACEFUL DEGRADATION under overload. When the machine can't simulate a whole
-  // frame's worth of physics in real time, we bound the work per frame instead of chasing real-time
-  // with ever more catch-up steps — which spirals (heavier frame → bigger delta → more substeps →
-  // heavier still → frozen). At maxSubSteps=2 physics stays real-time down to ~30fps; past that,
-  // simulated time falls behind (slow-motion) but the frame stays responsive and recovers when load
-  // drops. Below the overload threshold this never triggers (a 30-60fps frame needs 1-2 substeps), so
-  // normal worlds see no change — it's only the safety net. (Was 10, which is what let it spiral.)
+  /**
+   * The most physics steps run in one frame. Below about 30 fps the simulation falls behind real
+   * time (slow motion) instead of spending ever more of each frame catching up: at 10, a slow
+   * frame asked for more steps, which made the next frame slower still, until the page froze.
+   */
   maxSubSteps: number = 2;
-  // Same graceful-degradation principle, different trigger: cap the delta so a stall (tab backgrounded,
-  // GC pause, spawn spike) can't hand Bullet a multi-second catch-up interval to fast-forward in one frame.
+  /** The longest frame time, in seconds, handed to the physics, so a stall is not replayed in one frame. */
   maxStepDelta: number = 0.1;
+  /**
+   * While true, physics and entity updates are skipped and the scene still renders. The loading
+   * screen holds it true until the world's assets have settled.
+   */
   paused: boolean = false;
 
-  // entities is a hash of string to IEntity
+  /** Every entity in the world, by id. */
   entities: { [id: string]: PhysicEntity | GraphicEntity | Player } = {};
 
   // Frees the world + its native sub-objects; called from dispose().
   private disposePhysics: () => void;
-  // The loading screen (it gates world entry on asset readiness — unrelated to WorldGate
-  // portals): hooked to the loading manager HERE, in the constructor — before any
-  // world code can request an asset (see loading.ts on why timing matters). Its
-  // overlay element is attached to the container in start().
+  // Hooked to the loading manager in the constructor, before any world code can request an
+  // asset (see loading.ts on why timing matters). Its overlay joins the container in start().
   private loadingScreen: { overlay: HTMLElement; dismiss: () => void };
 
   constructor() {
@@ -193,14 +220,14 @@ export class FPS extends BaseGame {
     this.loadingScreen = mountLoadingScreen(this);
   }
 
-  /* Add an entity to the world. */
+  /** Adds an entity to the scene and, when it owns physics bodies, to the world. */
   add(entity: PhysicEntity | GraphicEntity) {
     this.scene.add(entity.three);
     this.entities[entity.id] = entity;
     if (isPhysicsRegistrable(entity)) entity.registerPhysics(this.world); // wire into the world
   }
 
-  /* Remove an entity from the world. */
+  /** Takes an entity out of the world and disposes it. It cannot be added again. */
   remove(entity: PhysicEntity | GraphicEntity) {
     // Remove from the world first (so the solver never holds a destroyed body), then free
     // the entity's resources (dispose() detaches its group from the scene + frees natives).
@@ -209,17 +236,17 @@ export class FPS extends BaseGame {
     entity.dispose();
   }
 
-  // Tear the whole game down: stop the loop/renderer (super), then free every entity's
-  // Three + Ammo resources, then the physics world itself. Loop is stopped first so
-  // update() can't touch a freed body; the world is freed last (after its bodies are gone).
+  /** Stops the loop, then removes and disposes every entity, then frees the physics world. Idempotent. */
   dispose() {
     if (this.disposed) return;
+    // Loop first, so update() cannot touch a freed body; the world last, after its bodies.
     this.loadingScreen.dismiss();
     super.dispose();
     for (const id of Object.keys(this.entities)) this.remove(this.entities[id]);
     this.disposePhysics();
   }
 
+  /** Freezes physics and entity updates. The scene keeps rendering. */
   pause() {
     this.paused = true;
   }
@@ -228,6 +255,13 @@ export class FPS extends BaseGame {
     this.paused = false;
   }
 
+  /**
+   * Starts the loop and returns the element to mount (canvas, HUD and loading screen). Pass the
+   * `Player` to see through its camera, or `{ camera }` for a world nobody walks in.
+   *
+   * Entities are updated once before the first physics step, so terrain added before `start()`
+   * is under the player when the world begins.
+   */
   start(player: Player): HTMLElement;
   start(view: { camera: THREE.PerspectiveCamera }): HTMLElement;
   start(subject: Player | { camera: THREE.PerspectiveCamera }) : HTMLElement {
@@ -298,8 +332,7 @@ export class FPS extends BaseGame {
     return el;
   }
 
-  /* Update every entity (meshes synced from physics, controllers ticked, terrain
-     streamed…). Must be called every frame. */
+  /** Calls `update(delta, this)` on every entity. The loop does it each frame while not paused. */
   update(delta: number = 0) {
     for (const entityId in this.entities) {
       this.entities[entityId].update?.(delta, this);
@@ -309,13 +342,17 @@ export class FPS extends BaseGame {
   // Store registered collision callbacks
   private collisionCallbacks: Map<string, (entity1: PhysicEntity | CharacterEntity | Player, entity2: PhysicEntity | CharacterEntity | Player) => void> = new Map();
 
-  // Method to register a collision callback
+  /**
+   * Calls `callback` on every frame in which the two entities touch. One callback per pair:
+   * registering the pair again, in either order, replaces it. The arguments arrive in Bullet's
+   * order, which may not be the order registered.
+   */
   registerCollisionCallback(entity1: PhysicEntity | CharacterEntity | Player, entity2: PhysicEntity | CharacterEntity | Player, callback: (entity1: PhysicEntity | CharacterEntity | Player, entity2: PhysicEntity | CharacterEntity | Player) => void): void {
     const key = this.generateKey(entity1, entity2);
     this.collisionCallbacks.set(key, callback);
   }
 
-  // Manage collisions (called every frame)
+  /** Runs the registered collision callbacks for the current contacts. The loop calls it after each physics step. */
   manageCollisions() {
     // Nothing subscribed → skip the whole per-frame manifold scan. Otherwise we'd walk every contact
     // pair (potentially thousands in a dense pile) crossing into WASM for each just to match none — a

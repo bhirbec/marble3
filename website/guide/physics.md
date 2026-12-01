@@ -44,8 +44,8 @@ const { collision, end } = raycastFromCamera(camera, fps.world, range);
 `entityId` resolves the hit back to your entity: `fps.entities[hit.entityId]`. This is the
 mechanism behind the [look-at cursor](/guide/interaction) and any hitscan weapon.
 
-Raycasts see **rigid bodies**. Kinematic ghosts (characters) are not hit — pick characters
-with a `THREE.Raycaster` against their meshes instead.
+Raycasts see every rigid body in the world, characters included. A body no entity put there,
+such as streamed terrain, comes back without an `entityId`.
 
 ## Collision callbacks
 
@@ -53,8 +53,9 @@ with a `THREE.Raycaster` against their meshes instead.
 fps.registerCollisionCallback(a, b, (a, b) => { /* touched */ });
 ```
 
-Checked once per frame against Bullet's contact manifolds; ghost overlaps (characters) count
-too. With no callbacks registered the scan is skipped entirely.
+Checked once per frame against Bullet's contact manifolds: the callback runs on every frame
+the two entities touch, not only the first. With no callbacks registered the scan is skipped
+entirely.
 
 ## Character controller {#character-controller}
 

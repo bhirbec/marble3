@@ -109,7 +109,7 @@ The container fills its nearest positioned ancestor (`position:absolute; inset:0
 renderer sizes itself to the window — give the game the viewport, the way the
 [examples](/examples/)' play pages do.
 
-Click the canvas to grab the mouse (pointer lock), walk with <kbd>WASD</kbd>, jump with
+Press <kbd>W</kbd> to grab the mouse (pointer lock), walk with <kbd>WASD</kbd>, jump with
 <kbd>Space</kbd>. On a touchscreen the player mounts a stick and jump button instead — see
 [Mobile](/guide/mobile).
 
