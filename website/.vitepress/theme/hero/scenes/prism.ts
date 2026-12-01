@@ -10,8 +10,9 @@ import { Bin, fitDistance, painted, rng } from '../kit';
 
 const R = 0.5;
 const SPECTRUM = ['#ff4d6d', '#ff9e40', '#ffd166', '#5fe3a1', '#4cc9f0', '#7b61ff'];
-const ARENA = 6.4;
-const CUE_FROM = new Vector3(-5.4, R, 0);
+/** The unseen ring the break stays inside: its radius, and its centre on x, right of the headline. */
+const [ARENA, ARENA_X] = [6, 2.3];
+const CUE_FROM = new Vector3(-2.8, R, 0);
 const SLOW = 0.5;
 
 // Three twisted blades inside each marble, the cat's eye that shows it rolling.
@@ -76,7 +77,7 @@ const glass = () =>
 // not the empty stage. So it has no edge against the page, in light or dark.
 const mirror = {
   name: 'M3Mirror',
-  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, stage: { value: new Color() }, pool: { value: new Color() }, strength: { value: 0.4 } },
+  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, stage: { value: new Color() }, pool: { value: new Color() }, rule: { value: new Color() }, strength: { value: 0.4 } },
   vertexShader: `
     uniform mat4 textureMatrix;
     varying vec4 vUv;
@@ -91,13 +92,22 @@ const mirror = {
     uniform sampler2D tDiffuse;
     uniform vec3 stage;
     uniform vec3 pool;
+    uniform vec3 rule;
     uniform float strength;
     varying vec4 vUv;
     varying vec3 vWorld;
     void main() {
       vec3 seen = texture2DProj(tDiffuse, vUv).rgb;
-      float lit = 1.0 - smoothstep(0.5, 9.0, length(vWorld.xz - vec2(0.8, 0.0)));
-      gl_FragColor = vec4(mix(stage, pool, lit) + (seen - stage) * strength, 1.0);
+      float lit = 1.0 - smoothstep(0.5, 9.0, length(vWorld.xz - vec2(2.3, 0.0)));
+      // Ruled in squares that shrink towards a horizon: the cue that the marbles stand at different depths.
+      vec2 cell = vWorld.xz / 1.3;
+      vec2 width = fwidth(cell);
+      vec2 near = abs(fract(cell - 0.5) - 0.5) / width;
+      float lines = (1.0 - min(min(near.x, near.y), 1.0)) * (1.0 - smoothstep(0.3, 0.8, max(width.x, width.y)));
+      float away = exp(-distance(vWorld, cameraPosition) * 0.03);
+      // Fainter away from the marbles, where the words are set over it.
+      vec3 ground = mix(mix(stage, pool, lit), rule, lines * away * mix(0.4, 1.0, lit));
+      gl_FragColor = vec4(ground + (seen - stage) * strength, 1.0);
       #include <colorspace_fragment>
     }`,
 };
@@ -111,7 +121,7 @@ export const mount = (ctx: HeroContext): HeroScene => {
   const background = new Color();
   scene.background = background;
   const random = rng(7);
-  const camera = new PerspectiveCamera(30, 1, 0.1, 200);
+  const camera = new PerspectiveCamera(40, 1, 0.1, 200);
   const look = new Vector3();
   let aspect = 1;
 
@@ -163,6 +173,7 @@ export const mount = (ctx: HeroContext): HeroScene => {
     background.set(ctx.css('--vp-c-bg', dark ? '#060607' : '#f7f7f5'));
     floorUniforms.stage.value.copy(background);
     floorUniforms.pool.value.set(dark ? '#1b1b22' : '#ffffff');
+    floorUniforms.rule.value.set(dark ? '#454556' : '#c2c2bb');
     floorUniforms.strength.value = dark ? 0.42 : 0.3;
     shell.uniforms.rim.value.set(dark ? '#dbeaff' : '#1b2030');
     shell.uniforms.body.value.set(dark ? '#0a0c12' : '#ffffff');
@@ -209,7 +220,7 @@ export const mount = (ctx: HeroContext): HeroScene => {
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
         const wall = world.box(0.5, 3, 2 * ARENA * Math.tan(Math.PI / 12) + 0.6, undefined, { restitution: 0.85, friction: 0.1 });
-        world.place(wall, 0.8 + Math.cos(a) * ARENA, 1.5, Math.sin(a) * ARENA, 0, Math.sin(-a / 2), 0, Math.cos(-a / 2));
+        world.place(wall, ARENA_X + Math.cos(a) * ARENA, 1.5, Math.sin(a) * ARENA, 0, Math.sin(-a / 2), 0, Math.cos(-a / 2));
       }
       for (const m of marbles) m.entity = world.sphere(R, m.group, { mass: 1, friction: 0.3, restitution: 0.93, damping: [0.13, 0.12] });
       clock = 0;
@@ -238,7 +249,7 @@ export const mount = (ctx: HeroContext): HeroScene => {
         if (world) {
           if (clock > 0.3) strike();
         } else {
-          cue.group.position.x = CUE_FROM.x - 0.35 + Math.sin(time * 2.6) * 0.3;
+          cue.group.position.x = CUE_FROM.x - 0.3 + Math.sin(time * 2.6) * 0.3;
           cue.group.rotation.z = -cue.group.position.x / R;
         }
       } else if (world && phase === 'run') {
@@ -269,8 +280,8 @@ export const mount = (ctx: HeroContext): HeroScene => {
       const wide = aspect > 1.15;
       const sway = Math.sin(time * 0.11) * 0.16;
       const distance = fitDistance(camera, wide ? 5.4 : 6.2, aspect);
-      look.set(wide ? -1.7 : 0.8, 0.1, 0);
-      camera.position.set(look.x + Math.sin(0.34 + sway) * distance * 0.96, distance * (wide ? 0.27 : 0.4), Math.cos(0.34 + sway) * distance * 0.96);
+      look.set(wide ? -3.3 : ARENA_X, 0.1, 0);
+      camera.position.set(look.x + Math.sin(0.34 + sway) * distance * 0.97, distance * (wide ? 0.21 : 0.36), Math.cos(0.34 + sway) * distance * 0.97);
       camera.lookAt(look);
       if (world && time - told > 0.5) {
         told = time;

@@ -50,16 +50,15 @@ The Milky Way's credit also stays on screen beside the sky, as ESO asks.
   [Draco](https://github.com/google/draco) decoder, shipped with three.js,
   [Apache 2.0](https://github.com/google/draco/blob/main/LICENSE). Its floor tile is the
   Marble3 author's, under MIT.
-- **Everything else is drawn by code at start-up**: the diamonds, the Quick FPS sunset (three.js's sky shader) and the homepage's six scenes, marble veins and halftone included. The night skybox in the guide was generated for this site.
+- **Everything else is drawn by code at start-up**: the diamonds, the Quick FPS sunset (three.js's sky shader) and the homepage's five scenes. The night skybox in the guide was generated for this site.
 
 ## On the site
 
-- Built with [VitePress](https://vitepress.dev) (MIT). The six logos are this site's own, one per
+- Built with [VitePress](https://vitepress.dev) (MIT). The five logos are this site's own, one per
   style, drawn in `website/.vitepress/theme/art/`.
 - **Typefaces**, one or two per style, each under the
   [SIL Open Font License 1.1](https://openfontlicense.org) and bundled from
   [Fontsource](https://fontsource.org):
-  [Instrument Serif](https://github.com/Instrument/instrument-serif) (© 2022 The Instrument Serif Project Authors),
   [Unbounded](https://github.com/googlefonts/unbounded) (© 2022 The Unbounded Project Authors),
   [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (© 2020 The JetBrains Mono Project Authors),
   [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (© 2022 The Bricolage Grotesque Project Authors),

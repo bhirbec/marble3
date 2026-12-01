@@ -37,7 +37,6 @@
   color: var(--vp-c-text-2);
 }
 .m3h-caption > span { display: none; }
-:root[data-art='atelier'] .m3h-caption-atelier,
 :root[data-art='prism'] .m3h-caption-prism,
 :root[data-art='wireframe'] .m3h-caption-wireframe,
 :root[data-art='riso'] .m3h-caption-riso,
@@ -51,7 +50,7 @@
 .m3h-title { margin: 0; font-family: var(--m3-font-display); font-weight: var(--m3-display-weight); letter-spacing: var(--m3-display-tracking); color: var(--vp-c-text-1); }
 .m3h-name { display: block; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.1; }
 /* Where the header already carries the name, the heading keeps it for those who do not see the page. */
-:is([data-art='atelier'], [data-art='prism'], [data-art='riso'], [data-art='flat']) .m3h-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:is([data-art='prism'], [data-art='riso'], [data-art='flat']) .m3h-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .m3h-line { display: block; margin-top: 10px; font-size: clamp(40px, 7vw, 96px); line-height: 0.98; text-wrap: balance; }
 .m3h-line em { font-style: normal; }
 .m3h-tag { max-width: 46ch; margin: 22px 0 0; font: 400 clamp(16px, 1.25vw, 19px) / 1.55 var(--m3-font-text); color: var(--vp-c-text-2); text-wrap: pretty; }
@@ -99,6 +98,12 @@
   .m3h-copy { grid-area: copy; align-self: end; }
   .m3h-facts { grid-area: facts; align-self: start; }
   .m3h-stage { grid-area: stage; height: 100%; min-height: 420px; }
+}
+
+/* In these three the header's two ends stand on the hero's own edges. */
+@media (min-width: 960px) {
+  :is([data-art='prism'], [data-art='wireframe'], [data-art='riso']) .Layout:has(.VPHome) .VPNavBar:not(.has-sidebar) .container { max-width: none; }
+  :is([data-art='prism'], [data-art='wireframe'], [data-art='riso']) .Layout:has(.VPHome) .VPNavBar:not(.has-sidebar) .wrapper { padding: 0 var(--m3-pad); }
 }
 
 /* ---- In the box ---- */

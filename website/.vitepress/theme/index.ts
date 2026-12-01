@@ -12,7 +12,6 @@ import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/site.css';
 import './styles/home.css';
-import './styles/home-atelier.css';
 import './styles/home-prism.css';
 import './styles/home-wireframe.css';
 import './styles/home-riso.css';

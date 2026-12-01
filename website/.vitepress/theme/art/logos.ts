@@ -11,13 +11,6 @@ const pixels = SPRITE.flatMap((row, y) =>
 ).join('');
 
 export const MARKS: Record<ArtId, string> = {
-  // A marble made of marble: a stone sphere with its veins.
-  atelier:
-    '<circle cx="16" cy="16" r="13" fill="var(--m3-l1)"/>' +
-    '<g fill="none" stroke="var(--m3-l2)" stroke-linecap="round" clip-path="circle(13px at 16px 16px)">' +
-    '<path d="M2 21C9 14 12 23 19 15s9-6 13-3" stroke-width="1.7"/><path d="M10 2c3 7-1 10 3 16s1 9-1 13" stroke-width="1"/><path d="M19 15c3 4 5 7 10 9" stroke-width="0.9"/></g>' +
-    '<circle cx="16" cy="16" r="13" fill="none" stroke="var(--m3-l3)" stroke-width="1.3"/>',
-
   // A glass marble as a prism: one ray in, three out.
   prism:
     '<g fill="none" stroke-linecap="round" stroke-width="1.7">' +

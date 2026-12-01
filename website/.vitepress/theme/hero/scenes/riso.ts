@@ -5,7 +5,8 @@ import { Bin, fitDistance } from '../kit';
 
 /* Riso: chain reaction. A marble rolls into a line of dominoes set along an S; when the last has
    fallen they stand up again, last first, and it runs again. The scene is drawn into a buffer as
-   ink amounts and printed to the page as two halftone plates, a little out of register. */
+   ink amounts and printed to the page as two plates, a little out of register: the dominoes in
+   three flat tones of their ink, lit from one side, and only their shadows in halftone. */
 
 const [THICK, TALL, WIDE, SPACING, R] = [0.2, 1.5, 0.8, 0.74, 0.5];
 
@@ -24,24 +25,30 @@ const print = () =>
       uniform vec3 inkA;
       uniform vec3 inkB;
       uniform float onBlack;
-      vec2 inks(vec2 px) {
-        vec4 t = texture2D(src, px / size);
-        float second = step(0.5, t.b);
-        return vec2((1.0 - second) * t.a * mix(0.14, 1.0, 1.0 - t.r), second * mix(0.2, 1.0, 1.0 - t.g));
+      // A lit face is a light tint of its ink, a face turned away a mid one, a face in shadow the full ink.
+      float tone(float shade) {
+        return shade > 0.8 ? 0.2 : shade > 0.5 ? 0.52 : 1.0;
       }
-      // One plate: a grid of dots turned by 'angle', each as big as the ink under its centre.
-      float plate(vec2 px, float angle, int channel) {
-        mat2 turn = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
+      // What a plate lays down solid at a pixel: x for plate one's objects, y for plate two's.
+      vec2 solids(vec2 px) {
+        vec4 t = texture2D(src, px / size);
+        float object = smoothstep(0.55, 0.95, t.a);
+        float second = step(0.5, t.b);
+        return object * vec2((1.0 - second) * tone(t.r), second * tone(t.g));
+      }
+      // The shadows, in plate one's dots: each as big as the shadow under its centre is dark.
+      float shadow(vec2 px) {
+        mat2 turn = mat2(cos(0.26), -sin(0.26), sin(0.26), cos(0.26));
         vec2 p = turn * px;
         vec2 centre = (floor(p / cell) + 0.5) * cell;
-        vec2 k = inks(transpose(turn) * centre);
-        float ink = channel == 0 ? k.x : k.y;
-        float radius = sqrt(ink) * cell * 0.74;
-        return (1.0 - smoothstep(radius - 0.8, radius + 0.8, distance(p, centre))) * smoothstep(0.0, 0.05, ink);
+        vec4 t = texture2D(src, (transpose(turn) * centre) / size);
+        float dark = t.a * (1.0 - smoothstep(0.55, 0.95, t.a)) * 1.6;
+        float radius = sqrt(clamp(dark, 0.0, 1.0)) * cell * 0.7;
+        return (1.0 - smoothstep(radius - 0.8, radius + 0.8, distance(p, centre))) * smoothstep(0.0, 0.05, dark);
       }
       void main() {
-        float a = plate(gl_FragCoord.xy, 0.26, 0);
-        float b = plate(gl_FragCoord.xy + vec2(2.5, -1.5), 1.31, 1);
+        float a = max(solids(gl_FragCoord.xy).x, shadow(gl_FragCoord.xy) * (1.0 - smoothstep(0.55, 0.95, texture2D(src, gl_FragCoord.xy / size).a)));
+        float b = solids(gl_FragCoord.xy + vec2(2.5, -1.5)).y;
         vec3 paper = mix(vec3(1.0), inkA, a) * mix(vec3(1.0), inkB, b);
         gl_FragColor = vec4(mix(paper, inkA * a + inkB * b, onBlack), 1.0);
         #include <colorspace_fragment>
@@ -72,7 +79,7 @@ export const mount = (ctx: HeroContext): HeroScene => {
 
   const plateA = bin.add(new MeshLambertMaterial({ color: 0xff0000 }));
   const plateB = bin.add(new MeshLambertMaterial({ color: 0x00ff00, emissive: 0x0000ff }));
-  const floor = new Mesh(bin.add(new PlaneGeometry(80, 80)), bin.add(new ShadowMaterial({ opacity: 0.55 })));
+  const floor = new Mesh(bin.add(new PlaneGeometry(80, 80)), bin.add(new ShadowMaterial({ opacity: 0.5 })));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
@@ -156,7 +163,7 @@ export const mount = (ctx: HeroContext): HeroScene => {
       const buffer = renderer.getDrawingBufferSize(new Vector2());
       target.setSize(buffer.x, buffer.y);
       plates.uniforms.size.value.copy(buffer);
-      plates.uniforms.cell.value = Math.max(4, Math.round(5 * renderer.getPixelRatio()));
+      plates.uniforms.cell.value = Math.max(4, Math.round(4.5 * renderer.getPixelRatio()));
     },
     paint,
     tap() {
@@ -205,7 +212,7 @@ export const mount = (ctx: HeroContext): HeroScene => {
         }
       }
       const sway = Math.sin(time * 0.13) * 0.12;
-      const distance = fitDistance(camera, aspect > 1 ? 4.9 : 6, aspect);
+      const distance = fitDistance(camera, aspect > 1.5 ? 4.9 : 5.9, aspect);
       camera.position.set(Math.sin(sway) * distance, distance * 0.46, Math.cos(sway) * distance * 0.89);
       camera.lookAt(0, 0.5, 0);
 

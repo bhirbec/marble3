@@ -7,6 +7,7 @@ import { onMounted, onUnmounted, ref } from 'vue';
 import { useData, withBase } from 'vitepress';
 
 import { ARTS } from '../art/ids';
+import { PIXEL_WORDMARK } from '../art/pixels';
 
 type Home = {
   over: string;
@@ -78,7 +79,7 @@ onUnmounted(() => {
     <div class="m3h-copy">
       <p class="m3h-over">{{ home.over }}</p>
       <h1 class="m3h-title">
-        <span class="m3h-name"><span class="m3-word">Marble</span><span class="m3-num">3</span></span>
+        <span class="m3h-name"><span class="m3h-letters"><span class="m3-word">Marble</span><span class="m3-num">3</span></span><span class="m3h-pixels" v-html="PIXEL_WORDMARK" /></span>
         <span class="m3h-line" v-html="home.text" />
       </h1>
       <p class="m3h-tag">{{ home.tagline }}</p>

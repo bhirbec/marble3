@@ -24,7 +24,6 @@ home:
       v: MIT
   # What each art direction's live scene is, under it.
   scenes:
-    atelier: The well. Stone marbles circling a dish, on live physics.
     prism: The break. Glass marbles at half speed. Click to break again.
     wireframe: debug draw, live. What the physics engine sees.
     riso: Chain reaction. Dominoes, printed live in two inks.

@@ -2,7 +2,7 @@ import { WebGLRenderer } from 'three';
 
 import { enlist, rebalance } from '../gallery/budget';
 
-/* The homepage hero's stage: one canvas and one renderer for all six art directions, each of
+/* The homepage hero's stage: one canvas and one renderer for every art direction, each of
    which is a scene module (scenes/<art>.ts) loaded when its direction is chosen. A scene draws its
    first frame with Three alone; the engine's Bullet (phys.ts, 1.2 MB with its WASM) is fetched
    after that frame and the scene comes alive when it lands. */

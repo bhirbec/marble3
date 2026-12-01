@@ -2,7 +2,6 @@ import type { Object3D } from 'three';
 
 import * as bullet from 'marble3/bullet';
 import { PhysicEntity } from 'marble3/entity';
-import { StaticMesh } from 'marble3/entity/static-mesh';
 import { convexHullShape } from 'marble3/object';
 import { CreatePhysics } from 'marble3/physics';
 
@@ -10,7 +9,7 @@ import { CreatePhysics } from 'marble3/physics';
    around them (its renderer is the window's, with a loading screen and a HUD). Imported after the
    hero's first frame, since this is what brings the 1.2 MB of Bullet. */
 
-export { bullet, convexHullShape, PhysicEntity, StaticMesh };
+export { bullet, convexHullShape, PhysicEntity };
 
 const DISABLE_DEACTIVATION = 4;
 const CF_KINEMATIC = 2;
