@@ -1,7 +1,8 @@
 # Physics
 
-Marble3 uses [Bullet](https://pybullet.org) compiled to WASM, through a copy of
-[bullet-ts](https://github.com/bhirbec/bullet-ts) that ships inside the package. The engine hides
+Marble3 uses [Bullet](https://github.com/bulletphysics/bullet3), compiled to WASM by
+[Ammo.js](https://github.com/kripken/ammo.js), through a copy of its TypeScript bindings
+[ammo-ts](https://github.com/bhirbec/ammo-ts) that ships inside the package. The engine hides
 the ceremony but not the world: `fps.world` is a real `btDiscreteDynamicsWorld` you can reach for
 anything the wrappers don't cover.
 
@@ -23,7 +24,7 @@ fps.world.setGravity(gravity);
 bullet.destroy(gravity); // the world copied it
 ```
 
-Do not install or import `bullet-ts` next to Marble3: it would load a second WASM runtime whose
+Do not install or import `ammo-ts` next to Marble3: it would load a second WASM runtime whose
 objects the engine's world cannot use.
 
 Bodies enter the world through entities: `fps.add(entity)` calls the entity's

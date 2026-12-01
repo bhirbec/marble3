@@ -7,7 +7,7 @@ import { GraphicEntity } from '../../src/entity';
 
 /* Rigid-body and entity accounting across
    add / remove / disposeGame, counted by wrapping the world's add/removeRigidBody
-   (bullet-ts exposes no body count). */
+   (ammo-ts exposes no body count). */
 
 const instrument = (fps: FPS) => {
   const counts = { live: 0 };
