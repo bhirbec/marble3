@@ -2,8 +2,8 @@
 
 The published package embeds a copy of **ammo-ts** in `dist/bullet/` — its ESM entry, type
 definitions, the ammo.js Emscripten glue (`ammo.wasm.js`) and the WebAssembly binary
-(`ammo.wasm.wasm`) — copied unmodified from https://github.com/bhirbec/ammo-ts at the version
-pinned in this repository's `package.json` (`scripts/embed-bullet.mjs`). Three.js is not
+(`ammo.wasm.wasm`) — copied unmodified from the `ammo-ts` npm package at the version pinned in
+this repository's `package.json` (`scripts/embed-bullet.mjs`). Three.js is not
 embedded; it is an ordinary dependency.
 
 ## ammo-ts
