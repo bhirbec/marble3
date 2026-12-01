@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 
-import { FPS } from 'wasmotion';
-import { LookAtCursor } from 'wasmotion/cursor';
-import { GraphicEntity } from 'wasmotion/entity';
-import { defaultLights } from 'wasmotion/lights';
-import type { Player } from 'wasmotion/player';
-import { VoxelTerrain } from 'wasmotion/terrain/voxels';
+import { FPS } from 'marble3';
+import { LookAtCursor } from 'marble3/cursor';
+import { GraphicEntity } from 'marble3/entity';
+import { defaultLights } from 'marble3/lights';
+import type { Player } from 'marble3/player';
+import { VoxelTerrain } from 'marble3/terrain/voxels';
 
 import { playerAtCamera, type MountExample } from '../example';
 import { voxelBlocks } from './materials';

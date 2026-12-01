@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 
-import { FPS } from 'wasmotion';
-import { LookAtCursor } from 'wasmotion/cursor';
-import { defaultLights } from 'wasmotion/lights';
-import type { Player } from 'wasmotion/player';
+import { FPS } from 'marble3';
+import { LookAtCursor } from 'marble3/cursor';
+import { defaultLights } from 'marble3/lights';
+import type { Player } from 'marble3/player';
 
 import { playerAtCamera, type MountExample } from '../example';
 import { QuickFpsCombat } from './combat';

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
-import { PhysicEntity  } from 'wasmotion/entity';
-import { Box } from 'wasmotion/object';
-import { loadTexture } from 'wasmotion/texture';
+import { PhysicEntity  } from 'marble3/entity';
+import { Box } from 'marble3/object';
+import { loadTexture } from 'marble3/texture';
 
 import WHITESQUARE from './assets/whitesquare.png';
 

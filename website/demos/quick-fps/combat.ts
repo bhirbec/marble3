@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 
-import { GraphicEntity } from 'wasmotion/entity';
-import type { FPS } from 'wasmotion';
-import { TOUCH_ENABLED, type Player } from 'wasmotion/player';
-import { raycastFromCamera } from 'wasmotion/physics';
+import { GraphicEntity } from 'marble3/entity';
+import type { FPS } from 'marble3';
+import { TOUCH_ENABLED, type Player } from 'marble3/player';
+import { raycastFromCamera } from 'marble3/physics';
 import { Enemy, ENEMY_KINDS, EnemyKind } from './enemy';
 import { FlyingEnemy } from './flying-enemy';
 import { Weapon } from './weapon';

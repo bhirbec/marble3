@@ -14,7 +14,7 @@ export const ARTS: { id: ArtId; label: string }[] = [
   { id: 'nebula', label: 'Nebula' },
 ];
 
-export const STORAGE_KEY = 'wasmotion-art';
+export const STORAGE_KEY = 'marble3-art';
 
 export const art = ref<ArtId>('prism');
 

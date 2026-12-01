@@ -1,6 +1,6 @@
 import { GUI } from 'three/addons/libs/lil-gui.module.min.js';
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
-import type { VoxelTerrain } from 'wasmotion/terrain/voxels';
+import type { VoxelTerrain } from 'marble3/terrain/voxels';
 
 import type { Resource } from './materials';
 

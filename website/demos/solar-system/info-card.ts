@@ -1,8 +1,8 @@
-import { GraphicEntity } from 'wasmotion/entity';
-import { applyStyles } from 'wasmotion/style';
-import type { Player } from 'wasmotion/player';
-import type { LookAtCursor } from 'wasmotion/cursor';
-import { suspendInput, restoreInput } from 'wasmotion/input-lock';
+import { GraphicEntity } from 'marble3/entity';
+import { applyStyles } from 'marble3/style';
+import type { Player } from 'marble3/player';
+import type { LookAtCursor } from 'marble3/cursor';
+import { suspendInput, restoreInput } from 'marble3/input-lock';
 
 /* The facts card a planet or a spacecraft opens: a name in the
    body's colour, its kind, a lead line and its facts. While open it frees the mouse and stops the

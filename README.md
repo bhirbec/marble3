@@ -1,23 +1,23 @@
-# Wasmotion
+# Marble3
 
-[![CI](https://github.com/bhirbec/wasmotion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bhirbec/wasmotion/actions/workflows/ci.yml?query=branch%3Amain)
-[![npm](https://img.shields.io/npm/v/wasmotion)](https://www.npmjs.com/package/wasmotion)
-[![license](https://img.shields.io/github/license/bhirbec/wasmotion)](https://github.com/bhirbec/wasmotion/blob/main/LICENSE)
+[![CI](https://github.com/bhirbec/marble3/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bhirbec/marble3/actions/workflows/ci.yml?query=branch%3Amain)
+[![npm](https://img.shields.io/npm/v/marble3)](https://www.npmjs.com/package/marble3)
+[![license](https://img.shields.io/github/license/bhirbec/marble3)](https://github.com/bhirbec/marble3/blob/main/LICENSE)
 
 A small TypeScript 3D game engine: [Three.js](https://threejs.org) rendering,
 [Bullet physics](https://github.com/bulletphysics/bullet3) in WebAssembly, an FPS player with
 desktop + touch controls, voxel terrain, and a slot-based DOM HUD. A game is a function
 that returns an `HTMLElement`; `disposeGame(el)` tears everything down, physics included.
 
-**Docs, tutorials, and live examples: [wasmotion.com](https://wasmotion.com)**
+**Docs, tutorials, and live examples: [marble3.dev](https://marble3.dev)**
 
 ```ts
 import * as THREE from 'three';
-import { FPS, disposeGame } from 'wasmotion';
-import { Player } from 'wasmotion/player';
-import { Box } from 'wasmotion/object';
-import { Grid } from 'wasmotion/terrain/grid';
-import { defaultLights } from 'wasmotion/lights';
+import { FPS, disposeGame } from 'marble3';
+import { Player } from 'marble3/player';
+import { Box } from 'marble3/object';
+import { Grid } from 'marble3/terrain/grid';
+import { defaultLights } from 'marble3/lights';
 
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 4000);
 const fps = new FPS();
@@ -34,24 +34,30 @@ document.body.appendChild(fps.start(player));
 ## Install
 
 ```sh
-npm install wasmotion        # or: yarn add wasmotion
+npm install marble3      # or: yarn add marble3
 ```
 
 One package: `three` and `@types/three` (0.163) install with it, and the physics — a copy of
 [bullet-ts](https://github.com/bhirbec/bullet-ts) with its WebAssembly binary — ships inside it
-as `dist/bullet/` (also importable as `wasmotion/bullet`). Importing the engine loads the WASM
+as `dist/bullet/` (also importable as `marble3/bullet`). Importing the engine loads the WASM
 through a top-level `await`; there is no init call and no file to copy.
 
 The package is **ESM-only and bundler-only**. Vite 8 needs no configuration; Vite 7 or older
 needs:
 
 ```ts
-optimizeDeps: { exclude: ['wasmotion'] },  // dev: keep the module next to its .wasm
+optimizeDeps: { exclude: ['marble3'] },    // dev: keep the module next to its .wasm
 build: { target: 'es2022' },               // top-level await
 ```
 
 npm and yarn hoist `three`, so your own `import 'three'` resolves; with pnpm, or whenever you
 list `three` yourself, add `three@0.163` so there is one copy.
+
+### Formerly Wasmotion
+
+Marble3 was published as `wasmotion` until 0.2.0. That package stays on npm but gets no new
+releases; to move, install `marble3` and change `'wasmotion'` to `'marble3'` in your imports —
+every subpath is the same. wasmotion.com no longer serves the site.
 
 ## Contracts worth knowing
 
@@ -68,7 +74,7 @@ list `three` yourself, add `three@0.163` so there is one copy.
 | `src/` | the engine (published as `dist/` + `src/`); `src/bullet/` is the generated bullet-ts copy |
 | `tests/unit/` | vitest, node + jsdom — what needs no WebGL: physics, entities, player and controls, cursors, terrain streaming, HUD |
 | `tests/browser/` | vitest browser mode (chromium) — the `FPS`/`Game` loop and lifecycle, canvas labels, more physics and terrain |
-| `website/` | VitePress docs site with live demos, deployed to GitHub Pages at wasmotion.com |
+| `website/` | VitePress docs site with live demos, deployed to GitHub Pages at marble3.dev |
 
 ## Contributing
 
@@ -96,8 +102,11 @@ cd website && npm run dev    # docs at localhost:5173, once the build above has 
 
 Every push to `main` runs `.github/workflows/pages.yml`, which builds the package and the site
 and publishes `website/.vitepress/dist` to GitHub Pages. The custom domain is the apex
-`wasmotion.com` (GoDaddy DNS: the four GitHub Pages `A`/`AAAA` records on `@`, `www` a CNAME to
-`bhirbec.github.io`); GitHub redirects `www` and `bhirbec.github.io/wasmotion` to it.
+`marble3.dev` (GoDaddy DNS: the four GitHub Pages `A`/`AAAA` records on `@`, `www` a CNAME to
+`bhirbec.github.io`); GitHub redirects `www` and `bhirbec.github.io/marble3` to it.
+
+The site depends on the package as `"marble3": "file:.."`, so it always builds against this
+repository's source and never needs the registry, published or not.
 
 ## Publishing to npm
 
@@ -110,6 +119,10 @@ licenses. To release:
    `src/` (without `src/bullet/`), the README and the licenses — nothing else.
 3. `npm publish` from a clean `main` checkout, logged in as the package owner (`npm login`,
    with 2FA).
+4. Tag the merge commit `v<version>` and push the tag.
+
+The first `marble3` release has to be this manual publish: npm's trusted publishing can only be
+set up on a package that already exists (npmjs.com → marble3 → Settings → Trusted publisher).
 
 ## License
 

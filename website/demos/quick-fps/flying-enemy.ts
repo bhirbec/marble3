@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import * as bullet from 'wasmotion/bullet';
+import * as bullet from 'marble3/bullet';
 
 import { Enemy, EnemyKind } from './enemy';
 import { Cage } from './cage';
-import type { FPS } from 'wasmotion';
-import type { Player } from 'wasmotion/player';
+import type { FPS } from 'marble3';
+import type { Player } from 'marble3/player';
 
 // Reused native vector for the per-frame vertical velocity (avoid allocating each frame).
 const _vel = new bullet.btVector3(0, 0, 0);

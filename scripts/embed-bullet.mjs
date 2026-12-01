@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copies the bullet-ts runtime (ESM entry, types, Emscripten glue, WASM) into each directory
 // given, verbatim: `src/bullet` for typecheck/tests, `dist/bullet` for the published package.
-// bullet-ts stays its own project; this pinned devDependency is the only copy Wasmotion ships.
+// bullet-ts stays its own project; this pinned devDependency is the only copy Marble3 ships.
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';

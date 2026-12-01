@@ -9,10 +9,10 @@ does the walking, and the physics keeps it out of the pillars.
 ```ts
 // src/enemy.ts
 import * as THREE from 'three';
-import type { FPS } from 'wasmotion';
-import * as bullet from 'wasmotion/bullet';
-import { CharacterEntity } from 'wasmotion/entity';
-import type { Player } from 'wasmotion/player';
+import type { FPS } from 'marble3';
+import * as bullet from 'marble3/bullet';
+import { CharacterEntity } from 'marble3/entity';
+import type { Player } from 'marble3/player';
 
 export class Enemy extends CharacterEntity {
   private dir = new THREE.Vector3();
@@ -53,10 +53,10 @@ Add one in `createGame`, after `fps.start(player)`, between two rows of pillars:
 ```ts
 // src/game.ts
 import * as THREE from 'three';
-import { FPS } from 'wasmotion';
-import { LookAtCursor } from 'wasmotion/cursor';
-import { defaultLights } from 'wasmotion/lights';
-import { Player } from 'wasmotion/player';
+import { FPS } from 'marble3';
+import { LookAtCursor } from 'marble3/cursor';
+import { defaultLights } from 'marble3/lights';
+import { Player } from 'marble3/player';
 
 import { buildArena, sunset } from './arena';
 import { Enemy } from './enemy'; // [!code ++]
@@ -94,5 +94,5 @@ the straight line to you: put a pillar between you and it pushes against the pil
 a second you outrun its 3.5. It can't hurt you yet, and you can't hurt it: [chapter 4](/tutorials/build-an-fps/04-shooting) gives you a gun.
 
 The full example's walkers are this class with stats per kind (`ENEMY_KINDS` in
-[`enemy.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/enemy.ts)):
+[`enemy.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/enemy.ts)):
 the red one here, a pink brute and a green boss, each bigger, slower and tougher.

@@ -44,14 +44,14 @@ stays clickable — and only buttons/dialogs opt back in.
 empty:
 
 ```ts
-import { createInventoryHud } from 'wasmotion/inventory';
+import { createInventoryHud } from 'marble3/inventory';
 const invHud = createInventoryHud(player.inventory, el);
 // invHud.dispose() when done
 ```
 
 ## Styling your own chrome
 
-`applyStyles(el, { … })` and the shared `CARD` style token (from `wasmotion/style`) are the
+`applyStyles(el, { … })` and the shared `CARD` style token (from `marble3/style`) are the
 engine's one idiom for imperative DOM styling — typed, composable, no CSS files:
 
 ```ts

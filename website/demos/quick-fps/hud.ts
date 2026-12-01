@@ -1,5 +1,5 @@
-import { applyStyles } from 'wasmotion/style';
-import { TOUCH_ENABLED } from 'wasmotion/player';
+import { applyStyles } from 'marble3/style';
+import { TOUCH_ENABLED } from 'marble3/player';
 
 /* Callbacks the combat controller wires to the HUD's interactive bits. */
 export interface CombatHudHandlers {

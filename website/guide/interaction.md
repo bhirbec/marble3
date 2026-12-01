@@ -2,7 +2,7 @@
 
 ## The look-at cursor
 
-`LookAtCursor` (from `wasmotion/cursor`) is the canonical interaction cursor: a DOM
+`LookAtCursor` (from `marble3/cursor`) is the canonical interaction cursor: a DOM
 crosshair that raycasts through screen center every frame, focuses whatever interactable it
 lands on, and clicks it.
 
@@ -16,7 +16,7 @@ fps.add(cursor);   // it's a GraphicEntity — the entity loop ticks it
 Interaction is duck-typed — implement the capability interface on any entity:
 
 ```ts
-import type { Interactable } from 'wasmotion/cursor';
+import type { Interactable } from 'marble3/cursor';
 
 class Portal extends Box implements Interactable {
   interactRange = 6;                       // meters; beyond it, no focus
@@ -50,7 +50,7 @@ A character is a rigid body like any other, so the same ray finds it: an NPC tha
 
 ## Speech bubbles
 
-`SpeechBubble` (from `wasmotion/bubble`) is an in-world HTML bubble (CSS2D): text and
+`SpeechBubble` (from `marble3/bubble`) is an in-world HTML bubble (CSS2D): text and
 optional choice buttons, anchored above an entity — the engine's primitive for dialogue.
 The CSS2D overlay is pointer-transparent; a bubble with buttons re-enables pointer events
 on itself.

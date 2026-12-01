@@ -9,7 +9,7 @@ onMounted(syncArt);
 </script>
 
 <template>
-  <div class="wm-art-picker" :class="{ screen }">
+  <div class="m3-art-picker" :class="{ screen }">
     <label :for="id">
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
         <path d="M12 3 20 7.5v9L12 21 4 16.5v-9z" /><path d="M4 7.5 12 12l8-4.5M12 12v9" />
@@ -23,7 +23,7 @@ onMounted(syncArt);
 </template>
 
 <style scoped>
-.wm-art-picker {
+.m3-art-picker {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -32,7 +32,7 @@ onMounted(syncArt);
   font-weight: 500;
   color: var(--vp-c-text-2);
 }
-.wm-art-picker label {
+.m3-art-picker label {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -42,7 +42,7 @@ select {
   height: 32px;
   padding: 0 26px 0 10px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: var(--wm-radius-sm, 8px);
+  border-radius: var(--m3-radius-sm, 8px);
   background: var(--vp-c-bg-alt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center / 10px 6px;
   color: var(--vp-c-text-1);
   font: inherit;
@@ -54,14 +54,14 @@ select:focus-visible {
   outline-offset: 2px;
 }
 /* In the nav bar from 768px; below that it lives in the menu screen instead. */
-.wm-art-picker:not(.screen) { display: none; }
+.m3-art-picker:not(.screen) { display: none; }
 @media (min-width: 768px) {
-  .wm-art-picker:not(.screen) { display: flex; }
+  .m3-art-picker:not(.screen) { display: flex; }
 }
 @media (min-width: 768px) and (max-width: 1099px) {
-  .wm-art-picker:not(.screen) label span { display: none; }
+  .m3-art-picker:not(.screen) label span { display: none; }
 }
-.wm-art-picker.screen {
+.m3-art-picker.screen {
   justify-content: space-between;
   margin: 12px 0 0;
   padding: 12px 14px 12px 16px;

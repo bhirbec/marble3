@@ -16,10 +16,10 @@ Add `?touch` to any URL to develop the touch UI with a mouse; pass
 ## Landscape
 
 A first-person world held upright is a sliver of view with crowded controls. From
-`wasmotion/orientation`:
+`marble3/orientation`:
 
 ```ts
-import { mountOrientationPrompt } from 'wasmotion/orientation';
+import { mountOrientationPrompt } from 'marble3/orientation';
 const dispose = mountOrientationPrompt(el);   // overlay: "Rotate your device"
 ```
 
@@ -31,7 +31,7 @@ the prompt simply asks.
 ## Fullscreen
 
 ```ts
-import { mountFullscreenButton } from 'wasmotion/fullscreen';
+import { mountFullscreenButton } from 'marble3/fullscreen';
 const dispose = mountFullscreenButton(el);    // ⛶ button, top-right
 ```
 

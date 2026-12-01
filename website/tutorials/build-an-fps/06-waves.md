@@ -13,10 +13,10 @@ Everything happens in `Combat`:
 ```ts
 // src/combat.ts
 import * as THREE from 'three';
-import type { FPS } from 'wasmotion';
-import { GraphicEntity } from 'wasmotion/entity';
-import { raycastFromCamera } from 'wasmotion/physics';
-import type { Player } from 'wasmotion/player';
+import type { FPS } from 'marble3';
+import { GraphicEntity } from 'marble3/entity';
+import { raycastFromCamera } from 'marble3/physics';
+import type { Player } from 'marble3/player';
 
 import { Enemy } from './enemy';
 import { loadGun } from './gun';
@@ -104,7 +104,7 @@ dropping onto the floor around the arena, each with its bar. Every kill counts d
 counts up `kills`. Kill the third and four more drop in at once: `Wave 2 · 4 left · 3 kills`.
 
 The full example composes its waves
-([`combat.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/combat.ts),
+([`combat.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/combat.ts),
 `composeWave`): flyers from wave 3, the odd pink brute from wave 4, a green boss on wave 5 and on
 every tenth, and enemies a little faster each wave. Nothing here can hurt you yet;
 [chapter 7](/tutorials/build-an-fps/07-game-loop) makes the enemies bite.

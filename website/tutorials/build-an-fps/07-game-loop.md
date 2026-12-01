@@ -6,10 +6,10 @@ the HUD line, a bite that takes the last of it ends the game, and a dialog start
 ```ts
 // src/combat.ts
 import * as THREE from 'three';
-import type { FPS } from 'wasmotion';
-import { GraphicEntity } from 'wasmotion/entity';
-import { raycastFromCamera } from 'wasmotion/physics';
-import type { Player } from 'wasmotion/player';
+import type { FPS } from 'marble3';
+import { GraphicEntity } from 'marble3/entity';
+import { raycastFromCamera } from 'marble3/physics';
+import type { Player } from 'marble3/player';
 
 import { Enemy } from './enemy';
 import { loadGun } from './gun';
@@ -159,7 +159,7 @@ Plus `public/sci-fi-gun.glb` and `public/draco/` from chapter 4.
 
 The [Quick FPS](/tutorials/build-an-fps/) preview is this game grown up. Each of its extras is a
 file or two in
-[`website/demos/quick-fps/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/quick-fps)
+[`website/demos/quick-fps/`](https://github.com/bhirbec/marble3/tree/main/website/demos/quick-fps)
 that you can bring over:
 
 - **Weapon switching.** Three guns with their own damage and fire rate, **F** to cycle, hold to

@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import * as bullet from 'wasmotion/bullet';
+import * as bullet from 'marble3/bullet';
 
-import { PhysicEntity } from 'wasmotion/entity';
-import type { Interactable } from 'wasmotion/cursor';
-import type { Player } from 'wasmotion/player';
-import type { FPS } from 'wasmotion';
-import { BillboardLabel, outlinedTextTexture } from 'wasmotion/billboard';
+import { PhysicEntity } from 'marble3/entity';
+import type { Interactable } from 'marble3/cursor';
+import type { Player } from 'marble3/player';
+import type { FPS } from 'marble3';
+import { BillboardLabel, outlinedTextTexture } from 'marble3/billboard';
 
 import type { Body } from './bodies';
 

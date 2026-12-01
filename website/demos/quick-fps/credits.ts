@@ -27,10 +27,10 @@ export const CREDITS: Credit[] = [
   },
   {
     work: 'Floor tile',
-    credit: 'the Wasmotion author',
-    source: 'https://github.com/bhirbec/wasmotion/tree/main/website/demos/quick-fps/assets',
-    license: 'MIT, with Wasmotion',
-    licenseUrl: 'https://github.com/bhirbec/wasmotion/blob/main/LICENSE',
+    credit: 'the Marble3 author',
+    source: 'https://github.com/bhirbec/marble3/tree/main/website/demos/quick-fps/assets',
+    license: 'MIT, with Marble3',
+    licenseUrl: 'https://github.com/bhirbec/marble3/blob/main/LICENSE',
   },
   {
     work: 'Draco decoder',

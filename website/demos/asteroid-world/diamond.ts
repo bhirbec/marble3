@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import { Collectible } from 'wasmotion/collectible';
+import { Collectible } from 'marble3/collectible';
 
 /* A cut gem lying in the rubble: a brilliant (table, crown, a knife-edge girdle, a deep pavilion to
    the point) whose rings of corners sit half a step apart, so every face is a triangular facet that

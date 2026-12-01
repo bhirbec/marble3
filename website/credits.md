@@ -4,7 +4,7 @@ title: Credits and licences
 
 # Credits and licences
 
-Wasmotion is MIT licensed. These are the works the site and its examples use, and the notices
+Marble3 is MIT licensed. These are the works the site and its examples use, and the notices
 their licences ask for.
 
 ## In the engine
@@ -14,7 +14,7 @@ their licences ask for.
   through **bullet-ts** ([bhirbec/bullet-ts](https://github.com/bhirbec/bullet-ts)), a fork of
   [giniedp/ammojs-typed](https://github.com/giniedp/ammojs-typed), MIT, © 2023 Alexander
   Gräfenstein. The full texts are in the package's
-  [THIRD_PARTY_NOTICES.md](https://github.com/bhirbec/wasmotion/blob/main/THIRD_PARTY_NOTICES.md).
+  [THIRD_PARTY_NOTICES.md](https://github.com/bhirbec/marble3/blob/main/THIRD_PARTY_NOTICES.md).
 - **three.js** ([mrdoob/three.js](https://github.com/mrdoob/three.js)), MIT, © 2010–2024 three.js
   authors.
 
@@ -38,8 +38,8 @@ The Milky Way's credit also stays on screen beside the sky, as ESO asks.
   and **“Voyager 1”** by [Sidharth1](https://sketchfab.com/3d-models/voyager-1-f626e0b2d37b46dab4c9433306720c4b),
   in the Solar system example, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   Changed: textures resized to 512 px and converted to WebP; a simplified collision proxy derived.
-- **Block textures** in the [Voxel world](/examples/#voxel-world) example: drawn by the Wasmotion
-  author with a script, released with Wasmotion under MIT. Its terrain panel is [lil-gui](https://lil-gui.georgealways.com) by George Michael Brower (MIT),
+- **Block textures** in the [Voxel world](/examples/#voxel-world) example: drawn by the Marble3
+  author with a script, released with Marble3 under MIT. Its terrain panel is [lil-gui](https://lil-gui.georgealways.com) by George Michael Brower (MIT),
   shipped with three.js.
 - **“Cyberpunk Gun / Carbon 2185”** by [urbanmasque](https://sketchfab.com/3d-models/cyberpunk-gun-carbon-2185-899b0efda82b4ed88ee86ec3df780894),
   **“Rockets Gun”** by [Likeness3d](https://sketchfab.com/3d-models/rockets-gun-fc788bd6da37478ba84a1209bb15cf0a)
@@ -50,7 +50,7 @@ The Milky Way's credit also stays on screen beside the sky, as ESO asks.
   converted to metal/roughness. They are decoded by Google's
   [Draco](https://github.com/google/draco) decoder, shipped with three.js,
   [Apache 2.0](https://github.com/google/draco/blob/main/LICENSE). Its floor tile is the
-  Wasmotion author's, under MIT.
+  Marble3 author's, under MIT.
 - **Everything else is drawn by code at start-up**: the diamonds, the Quick FPS sunset (three.js's sky shader) and the homepage's starfields. The night skybox in the guide was generated for this site.
 
 ## On the site

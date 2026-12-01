@@ -1,19 +1,19 @@
 import * as THREE from 'three';
 
-import { FPS, disposeGame } from 'wasmotion';
-import { btVector3, destroy } from 'wasmotion/bullet';
-import { GraphicEntity, type PhysicEntity } from 'wasmotion/entity';
-import { Box, Icosahedron, Sphere } from 'wasmotion/object';
-import { defaultLights } from 'wasmotion/lights';
+import { FPS, disposeGame } from 'marble3';
+import { btVector3, destroy } from 'marble3/bullet';
+import { GraphicEntity, type PhysicEntity } from 'marble3/entity';
+import { Box, Icosahedron, Sphere } from 'marble3/object';
+import { defaultLights } from 'marble3/lights';
 
 import { SolarSystem, starfield } from './orrery';
 import { enlist } from '../gallery/budget';
 
-/* The homepage backdrop, one Wasmotion world behind the whole page: boxes, balls and icosahedra
+/* The homepage backdrop, one Marble3 world behind the whole page: boxes, balls and icosahedra
    rain onto a slab and pile up, and beyond them the Solar system example's orrery turns. Scrolling
    carries the camera from the pile out over the planets. It takes no input. `still` (reduced
    motion) simulates the first seconds up front and draws one frame. Colours follow the page's
-   --wm-scene-* variables, so each style and light/dark repaints it. */
+   --m3-scene-* variables, so each style and light/dark repaints it. */
 
 /** Enough under a scrim; a 3x phone would otherwise draw nine pixels per one shown. */
 const MAX_PIXEL_RATIO = 1.25;
@@ -141,14 +141,14 @@ export function mountUniverse(host: HTMLElement, { still }: { still: boolean }):
   fps.add(rain);
 
   const paint = () => {
-    const bg = new THREE.Color(css('--wm-scene-bg', '#05060c'));
+    const bg = new THREE.Color(css('--m3-scene-bg', '#05060c'));
     scene.background = bg;
     scene.fog = new THREE.Fog(bg, 30, 600);
-    (stars.material as THREE.PointsMaterial).color.set(css('--wm-scene-star', '#ffffff'));
-    for (const ring of orrery.system.orbits) (ring.material as THREE.LineBasicMaterial).color.set(css('--wm-scene-ring', '#ffd24a'));
-    slabMaterial.color.set(css('--wm-scene-slab', '#8f86c9'));
-    gridMaterial.color.set(css('--wm-scene-grid', '#ffffff'));
-    cubes.forEach((m, i) => m.color.set(css(`--wm-cube-${i + 1}`, '#654ff0')));
+    (stars.material as THREE.PointsMaterial).color.set(css('--m3-scene-star', '#ffffff'));
+    for (const ring of orrery.system.orbits) (ring.material as THREE.LineBasicMaterial).color.set(css('--m3-scene-ring', '#ffd24a'));
+    slabMaterial.color.set(css('--m3-scene-slab', '#8f86c9'));
+    gridMaterial.color.set(css('--m3-scene-grid', '#ffffff'));
+    cubes.forEach((m, i) => m.color.set(css(`--m3-cube-${i + 1}`, '#654ff0')));
   };
   paint();
 

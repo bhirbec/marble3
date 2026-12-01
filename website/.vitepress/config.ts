@@ -4,15 +4,15 @@ import typedocSidebar from '../reference/typedoc-sidebar.json';
 import { MOVED } from '../tutorials/build-an-fps/[moved].paths';
 import { RENAMED } from './theme/gallery/entries';
 
-const SITE = 'https://wasmotion.com';
+const SITE = 'https://marble3.dev';
 // Sets <html data-art> before first paint (theme/art/directions.ts owns the list and the key).
-const artScript = `(()=>{const ids=['prism','blueprint','arcade','paper','nebula'];let a=new URLSearchParams(location.search).get('art');try{a=ids.includes(a)?a:localStorage.getItem('wasmotion-art')}catch{}document.documentElement.dataset.art=ids.includes(a)?a:'prism'})()`;
+const artScript = `(()=>{const ids=['prism','blueprint','arcade','paper','nebula'];let a=new URLSearchParams(location.search).get('art');try{a=ids.includes(a)?a:localStorage.getItem('marble3-art')}catch{}document.documentElement.dataset.art=ids.includes(a)?a:'prism'})()`;
 
 const description =
-  'Wasmotion is a lightweight 3D game engine for small web games: TypeScript on Three.js, with Bullet physics compiled to WebAssembly.';
+  'Marble3 is a lightweight 3D game engine for small web games: TypeScript on Three.js, with Bullet physics compiled to WebAssembly.';
 
 export default defineConfig({
-  title: 'Wasmotion',
+  title: 'Marble3',
   description,
   // Dark unless the visitor's browser has a saved choice (the toggle keeps writing it).
   appearance: 'dark',
@@ -27,11 +27,14 @@ export default defineConfig({
   head: [
     ['script', {}, artScript],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
+    ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
     ['meta', { name: 'theme-color', content: '#654ff0' }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:site_name', content: 'Wasmotion' }],
+    ['meta', { property: 'og:site_name', content: 'Marble3' }],
     ['meta', { property: 'og:description', content: description }],
-    ['meta', { name: 'twitter:card', content: 'summary' }],
+    ['meta', { property: 'og:image', content: `${SITE}/og.png` }],
+    ['meta', { property: 'og:image:alt', content: 'Marble3: three glass marbles beside the wordmark' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
   // Play pages (play/[id].md) have no heading to take a title from.
   transformPageData(pageData) {
@@ -52,11 +55,11 @@ export default defineConfig({
     return [
       ['link', { rel: 'canonical', href: url }],
       ['meta', { property: 'og:url', content: url }],
-      ['meta', { property: 'og:title', content: pageData.title ? `${pageData.title} | Wasmotion` : 'Wasmotion' }],
+      ['meta', { property: 'og:title', content: pageData.title ? `${pageData.title} | Marble3` : 'Marble3' }],
     ];
   },
   themeConfig: {
-    siteTitle: '<span class="wm-wasm">Wasm</span><span class="wm-otion">otion</span>',
+    siteTitle: '<span class="m3-word">Marble</span><span class="m3-num">3</span>',
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Tutorial', link: '/tutorials/build-an-fps/', activeMatch: '^/tutorials/' },
@@ -113,7 +116,7 @@ export default defineConfig({
       '/reference/': typedocSidebar,
     },
     search: { provider: 'local' },
-    socialLinks: [{ icon: 'github', link: 'https://github.com/bhirbec/wasmotion' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/bhirbec/marble3' }],
     footer: {
       message:
         'MIT licensed. Physics by <a href="https://github.com/bulletphysics/bullet3">Bullet</a> via <a href="https://github.com/kripken/ammo.js">ammo.js</a> and <a href="https://github.com/bhirbec/bullet-ts">bullet-ts</a>. <a href="/credits">Credits and licences</a>',
@@ -121,7 +124,7 @@ export default defineConfig({
   },
   vite: {
     // VitePress runs Vite 5: the two settings the getting-started guide gives for Vite 7 or older.
-    optimizeDeps: { exclude: ['wasmotion'] },
+    optimizeDeps: { exclude: ['marble3'] },
     build: { target: 'es2022' },
     server: { fs: { allow: ['..', '../..'] } },
     // The linked package (file:..) would otherwise bring its own copy of three.

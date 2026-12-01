@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
-import type { VoxelTerrain } from 'wasmotion/terrain/voxels';
-import { loadTexture } from 'wasmotion/texture';
+import type { VoxelTerrain } from 'marble3/terrain/voxels';
+import { loadTexture } from 'marble3/texture';
 
 /* The blocks: grass over dirt, with stone, coal and iron wherever 3D simplex noise rises above a
    resource's scarcity, the first resource that does winning. A function, so each mount owns (and

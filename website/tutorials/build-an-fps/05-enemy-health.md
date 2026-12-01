@@ -12,7 +12,7 @@ is one of those, with the card as its dark track and a coloured fill drawn over 
 ```ts
 // src/health-bar.ts
 import * as THREE from 'three';
-import { WorldLabel } from 'wasmotion/world-label';
+import { WorldLabel } from 'marble3/world-label';
 
 export class HealthBar {
   private label: WorldLabel;
@@ -59,10 +59,10 @@ changes: add the bar in the constructor, redraw it in `hit()`, turn it to the ca
 ```ts
 // src/enemy.ts
 import * as THREE from 'three';
-import type { FPS } from 'wasmotion';
-import * as bullet from 'wasmotion/bullet';
-import { CharacterEntity } from 'wasmotion/entity';
-import type { Player } from 'wasmotion/player';
+import type { FPS } from 'marble3';
+import * as bullet from 'marble3/bullet';
+import { CharacterEntity } from 'marble3/entity';
+import type { Player } from 'marble3/player';
 
 import { HealthBar } from './health-bar'; // [!code ++]
  // [!code ++]
@@ -126,7 +126,7 @@ The third hit removes enemy and bar together. Walk behind a pillar and the bar d
 the enemy.
 
 In the full example the bar is the same class
-([`health-bar.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/health-bar.ts)),
+([`health-bar.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/health-bar.ts)),
 sized from each kind's radius so a boss carries a bigger bar; with 150 hit points, the boss's
 goes through red too. One enemy is not much of a fight;
 [chapter 6](/tutorials/build-an-fps/06-waves) sends them in waves.
