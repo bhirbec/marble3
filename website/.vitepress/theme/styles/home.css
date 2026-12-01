@@ -80,6 +80,8 @@
 .m3h-install code::before { content: '$ '; color: var(--vp-c-text-2); }
 .m3h-install button { padding: 5px 9px; border: 1px solid var(--vp-c-divider); border-radius: min(var(--m3-radius-sm), 6px); font: 500 12px/1 var(--m3-font-ui); color: var(--vp-c-text-2); }
 .m3h-install button:hover { border-color: var(--vp-c-text-1); color: var(--vp-c-text-1); }
+.m3h-install button svg { display: none; }
+.m3h-install-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .m3h-facts { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; font: 500 12px/1.4 var(--m3-font-ui); letter-spacing: 0.04em; }
 .m3h-facts dt { display: inline; color: var(--vp-c-text-2); }

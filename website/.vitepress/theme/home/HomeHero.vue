@@ -88,7 +88,15 @@ onUnmounted(() => {
       </div>
       <p class="m3h-install">
         <code>{{ home.install }}</code>
-        <button type="button" :aria-label="`Copy the command: ${home.install}`" @click="copy">{{ copied ? 'Copied' : 'Copy' }}</button>
+        <!-- A word in most styles, an icon in the ones that draw the command as a terminal. -->
+        <button type="button" :class="{ copied }" :aria-label="copied ? 'Copied' : `Copy the command: ${home.install}`" @click="copy">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges">
+            <path v-if="copied" d="M2 9l4 4 8-9" />
+            <path v-else d="M6 4V2h8v9h-3M2 5h9v9H2z" />
+          </svg>
+          <span>{{ copied ? 'Copied' : 'Copy' }}</span>
+        </button>
+        <span class="m3h-install-status" role="status">{{ copied ? 'Copied to the clipboard' : '' }}</span>
       </p>
     </div>
     <dl class="m3h-facts">
