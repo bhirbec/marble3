@@ -1,22 +1,13 @@
 import { ref } from 'vue';
 
-import type { ArtId } from './logos';
+import { ARTS, DEFAULT_ART, type ArtId } from './ids';
 
-/* The five art directions. Light and dark stay VitePress's own toggle; a direction is chosen
-   apart from it, kept in localStorage, and set as <html data-art> (before paint, by the script in
-   config.ts, which must list the same ids). `?art=<id>` shows one without remembering it. */
+/* Which art direction is on, for ArtPicker: the picker is not mounted (theme/index.ts) since the
+   site settled on one style, and is kept for comparing them again. A choice lasts for the page. */
 
-export const ARTS: { id: ArtId; label: string }[] = [
-  { id: 'prism', label: 'Prism' },
-  { id: 'blueprint', label: 'Blueprint' },
-  { id: 'arcade', label: 'Arcade' },
-  { id: 'paper', label: 'Paper' },
-  { id: 'nebula', label: 'Nebula' },
-];
+export { ARTS, type ArtId };
 
-export const STORAGE_KEY = 'marble3-art';
-
-export const art = ref<ArtId>('prism');
+export const art = ref<ArtId>(DEFAULT_ART);
 
 export const syncArt = () => {
   const id = document.documentElement.dataset.art as ArtId | undefined;
@@ -26,9 +17,5 @@ export const syncArt = () => {
 export const chooseArt = (id: ArtId) => {
   art.value = id;
   document.documentElement.dataset.art = id;
-  try {
-    localStorage.setItem(STORAGE_KEY, id);
-  } catch {
-    // Private mode: the choice lasts for the page.
-  }
+  document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', `/brand/${id}.svg`);
 };

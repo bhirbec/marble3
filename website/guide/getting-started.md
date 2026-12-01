@@ -23,7 +23,7 @@ That one package is everything: the physics engine and its WebAssembly binary sh
 and `three` with its type definitions (`@types/three`) installs alongside as a dependency. There
 is no WASM file to copy and nothing to call before you import.
 
-Marble3 is built against **Three.js 0.163**, and your scenes import `three` too (cameras,
+Marble3 is built against **[Three.js](https://threejs.org) 0.163**, and your scenes import `three` too (cameras,
 vectors). npm and yarn hoist the engine's copy, so `import * as THREE from 'three'` works after
 the one command; pnpm keeps dependencies private, hence the extra two there. If you add `three`
 to your own `package.json` with any package manager, use 0.163 so your app and the engine share

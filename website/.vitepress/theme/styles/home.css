@@ -1,0 +1,137 @@
+/* The homepage's skeleton: hero (set pieces, the live stage, the copy, the facts), then what comes
+   in the box, then the markdown sections. Everything here is a plain default; each direction's
+   home-<art>.css composes the same elements its own way. */
+
+.VPHome { margin-bottom: 0 !important; --m3-pad: clamp(20px, 4.4vw, 64px); --m3-max: 1280px; }
+.Layout:has(.VPHome) .VPFooter { border-top: 1px solid var(--vp-c-divider); background: var(--vp-c-bg); }
+
+.m3h {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px var(--m3-pad) 40px;
+  overflow: clip;
+}
+.m3h-set { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.m3h-set i { position: absolute; display: none; }
+/* s6 to s8 stand in for the scene until its first frame (and for good with no WebGL), then go. */
+.m3h-set .s6, .m3h-set .s7, .m3h-set .s8 { transition: opacity 0.3s; }
+.m3h[data-state='live'] .m3h-set :is(.s6, .s7, .s8), .m3h[data-state='still'] .m3h-set :is(.s6, .s7, .s8) { opacity: 0; }
+/* The captions describe the scene in motion: without WebGL, or held still, they would not be true. */
+.m3h[data-state='fallback'] .m3h-caption, .m3h[data-state='still'] .m3h-caption { display: none; }
+
+/* The stage holds the canvas; nothing in it takes the pointer, so the page under it scrolls and clicks. */
+.m3h-stage { position: relative; z-index: 1; height: min(46svh, 420px); pointer-events: none; }
+.m3h-canvas { position: absolute; inset: 0; }
+.m3h-canvas canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.22s ease-out; }
+.m3h[data-state='live'] .m3h-canvas canvas, .m3h[data-state='still'] .m3h-canvas canvas { opacity: 1; }
+.m3h-caption, .m3h-readout {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  margin: 0;
+  font: 500 11px/1.4 var(--m3-font-ui);
+  letter-spacing: 0.04em;
+  color: var(--vp-c-text-2);
+}
+.m3h-caption > span { display: none; }
+:root[data-art='prism'] .m3h-caption-prism,
+:root[data-art='wireframe'] .m3h-caption-wireframe,
+:root[data-art='riso'] .m3h-caption-riso,
+:root[data-art='flat'] .m3h-caption-flat,
+:root[data-art='arcade'] .m3h-caption-arcade { display: inline; }
+.m3h-readout { left: auto; right: 0; font-variant-numeric: tabular-nums; }
+.m3h[data-state='fallback'] .m3h-readout, .m3h[data-state='still'] .m3h-readout { display: none; }
+
+.m3h-copy { position: relative; z-index: 2; min-width: 0; }
+.m3h-over { margin: 0 0 14px; font: 600 12px/1.4 var(--m3-font-ui); letter-spacing: 0.14em; text-transform: uppercase; color: var(--vp-c-text-2); }
+.m3h-title { margin: 0; font-family: var(--m3-font-display); font-weight: var(--m3-display-weight); letter-spacing: var(--m3-display-tracking); color: var(--vp-c-text-1); }
+.m3h-name { display: block; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.1; }
+/* Where the header already carries the name, the heading keeps it for those who do not see the page. */
+:is([data-art='prism'], [data-art='riso'], [data-art='flat']) .m3h-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.m3h-line { display: block; margin-top: 10px; font-size: clamp(40px, 7vw, 96px); line-height: 0.98; text-wrap: balance; }
+.m3h-line em { font-style: normal; }
+.m3h-tag { max-width: 46ch; margin: 22px 0 0; font: 400 clamp(16px, 1.25vw, 19px) / 1.55 var(--m3-font-text); color: var(--vp-c-text-2); text-wrap: pretty; }
+
+/* The libraries named in the copy are links, in the colour of the words round them. */
+.m3h-tag a, .m3h-facts a, .m3f-item p a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.m3h-tag a:hover, .m3h-facts a:hover, .m3f-item p a:hover { color: var(--vp-c-brand-1); }
+.m3h-tag a:focus-visible, .m3h-facts a:focus-visible, .m3f-item p a:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
+.m3h-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.m3-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+.m3-btn.primary { background: var(--vp-button-brand-bg); color: var(--vp-button-brand-text); }
+.m3-btn.primary:hover { background: var(--vp-button-brand-hover-bg); }
+.m3-btn.ghost { border-color: color-mix(in srgb, var(--vp-c-text-1) 35%, transparent); color: var(--vp-c-text-1); }
+.m3-btn.ghost:hover { border-color: var(--vp-c-text-1); }
+.m3-btn:focus-visible, .m3h-install button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 3px; }
+
+.m3h-install { display: inline-flex; align-items: center; gap: 12px; margin: 22px 0 0; font: 500 14px/1 var(--vp-font-family-mono); color: var(--vp-c-text-1); }
+.m3h-install code { font: inherit; padding: 0; background: none; color: inherit; }
+.m3h-install code::before { content: '$ '; color: var(--vp-c-text-2); }
+.m3h-install button { padding: 5px 9px; border: 1px solid var(--vp-c-divider); border-radius: min(var(--m3-radius-sm), 6px); font: 500 12px/1 var(--m3-font-ui); color: var(--vp-c-text-2); }
+.m3h-install button:hover { border-color: var(--vp-c-text-1); color: var(--vp-c-text-1); }
+.m3h-install button svg { display: none; }
+.m3h-install-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.m3h-facts { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; font: 500 12px/1.4 var(--m3-font-ui); letter-spacing: 0.04em; }
+.m3h-facts dt { display: inline; color: var(--vp-c-text-2); }
+.m3h-facts dt::after { content: ' · '; }
+.m3h-facts dd { display: inline; margin: 0; color: var(--vp-c-text-1); }
+
+@media (min-width: 960px) {
+  .m3h {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'copy stage' 'facts stage';
+    align-items: center;
+    gap: 32px 48px;
+    min-height: calc(100svh - var(--vp-nav-height));
+    padding: 40px var(--m3-pad) 48px;
+  }
+  .m3h-copy { grid-area: copy; align-self: end; }
+  .m3h-facts { grid-area: facts; align-self: start; }
+  .m3h-stage { grid-area: stage; height: 100%; min-height: 420px; }
+}
+
+/* In these three the header's two ends stand on the hero's own edges. */
+@media (min-width: 960px) {
+  :is([data-art='prism'], [data-art='wireframe'], [data-art='riso']) .Layout:has(.VPHome) .VPNavBar:not(.has-sidebar) .container { max-width: none; }
+  :is([data-art='prism'], [data-art='wireframe'], [data-art='riso']) .Layout:has(.VPHome) .VPNavBar:not(.has-sidebar) .wrapper { padding: 0 var(--m3-pad); }
+}
+
+/* ---- In the box ---- */
+.m3f { position: relative; padding: clamp(48px, 7vw, 96px) var(--m3-pad); counter-reset: m3f; }
+.m3f-title { margin: 0 0 clamp(28px, 4vw, 48px); font: var(--m3-display-weight) clamp(28px, 3.4vw, 48px) / 1.05 var(--m3-font-display); letter-spacing: var(--m3-display-tracking); text-transform: var(--m3-display-case); color: var(--vp-c-text-1); }
+.m3f-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 48px; margin: 0; padding: 0; list-style: none; }
+.m3f-item { counter-increment: m3f; min-width: 0; }
+.m3f-key { display: none; }
+.m3f-item h3 { margin: 0 0 8px; font: var(--m3-display-weight) 20px/1.25 var(--m3-font-display); letter-spacing: var(--m3-display-tracking); color: var(--vp-c-text-1); }
+.m3f-item p { margin: 0; font: 400 15px/1.6 var(--m3-font-text); color: var(--vp-c-text-2); }
+@media (min-width: 720px) {
+  .m3f-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .m3f-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---- The markdown sections ---- */
+.VPHome .VPHomeContent, .VPHome > .vp-doc.container { max-width: 920px; padding: 0 var(--m3-pad) clamp(56px, 8vw, 104px); }
+.VPHome > .vp-doc.container > div > h2:first-child { margin-top: 0; }
+.VPHome .vp-doc div[class*='language-'] { margin-left: 0; margin-right: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .m3h-canvas canvas, .m3-btn, .m3h-set i { transition: none; }
+}

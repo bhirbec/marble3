@@ -33,7 +33,7 @@ new THREE.TextureLoader(myManager)      // ❌ invisible to it
 ```
 
 Construct all loaders bare and everything — skybox faces, models, textures — reports to one
-place. The manager's counters are cumulative across a page's lifetime (Three never resets
+place. The manager's counters are cumulative across a page's lifetime ([Three](https://threejs.org) never resets
 them); the gate baselines them per world so every world's bar counts from zero.
 
 ## Progress and errors

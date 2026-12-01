@@ -1,0 +1,162 @@
+/* Arcade: a start screen. The title up top with the one command that installs the engine, the game
+   in a screen in the middle, the menu under it with a cursor on the first entry, and the engine's
+   facts as a score line where the screen ends. The pixel faces and the pink and blue offsets are
+   for titles; what is read (the description, the instructions, the command) is set plainly, and
+   the boxes are flat. */
+
+[data-art='arcade'] .m3h {
+  --maze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h11v1h-11zM0 1h1v1h-1zM4 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h3v1h-3zM10 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM2 4h5v1h-5zM8 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h3v1h-3zM6 6h3v1h-3zM10 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM6 7h1v1h-1zM10 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h3v1h-3zM8 8h1v1h-1zM10 8h1v1h-1zM0 9h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM0 10h11v1h-11z'/%3E%3C/svg%3E");
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  min-height: calc(100svh - var(--vp-nav-height));
+  padding: 0 var(--m3-pad) 0;
+  text-align: center;
+}
+/* A CRT's scanlines over the whole screen in dark; the LCD has none. */
+[data-art='arcade'].dark .m3h-set .s1 { display: block; inset: 0; z-index: 5; background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.2) 2px 4px); }
+[data-art='arcade'] .m3h-copy { display: contents; }
+
+[data-art='arcade'] .m3h-over { order: 1; margin: clamp(14px, 3vh, 30px) 0 14px; font: 600 clamp(13px, 1.15vw, 15px) / 1.4 var(--vp-font-family-base); letter-spacing: 0.1em; color: var(--m3-hi-2); }
+[data-art='arcade'] .m3h-title { order: 2; position: relative; z-index: 2; }
+/* The name is the drawn lettering here; its text stays for readers that do not see it. */
+[data-art='arcade'] .m3h-name { display: block; font-size: clamp(40px, min(8.4vw, 12svh), 122px); line-height: 1; }
+[data-art='arcade'] .m3h-letters { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-art='arcade'] .m3h-pixels { display: flex; justify-content: center; filter: drop-shadow(0.055em 0.055em 0 var(--m3-glow-1)) drop-shadow(0.055em 0.055em 0 var(--m3-glow-2)); }
+:root[data-art='arcade'].dark .m3h-pixels .n { fill: var(--m3-gold); }
+[data-art='arcade'] .m3h-line { margin-top: clamp(16px, 2.6vh, 30px); font-size: clamp(13px, 1.9vw, 26px); font-weight: 400; line-height: 1.3; letter-spacing: 0.1em; text-transform: uppercase; }
+[data-art='arcade'] .m3h-line em { color: var(--m3-hi); }
+
+/* The command, under the headline, as a terminal shows it: a title bar, a prompt, the command and
+   a cursor, dark in both modes, with the copy control as an icon at the end of the line. */
+[data-art='arcade'] .m3h-install {
+  --term: #06050f;
+  --term-bar: #1b1739;
+  --term-edge: #3a2f7a;
+  --term-text: #f4f0ff;
+  --term-prompt: #4dff88;
+  order: 3;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  width: min(100%, 540px);
+  margin: clamp(14px, 2.4vh, 26px) 0 0;
+  border: 3px solid var(--term-edge);
+  background: var(--term);
+  color: var(--term-text);
+  font: 500 clamp(15px, 1.5vw, 19px) / 1.4 var(--vp-font-family-mono);
+  text-align: left;
+}
+/* The bar, with its three window buttons as squares. */
+[data-art='arcade'] .m3h-install::before {
+  content: '';
+  flex: 0 0 100%;
+  height: 22px;
+  border-bottom: 3px solid var(--term-edge);
+  background:
+    linear-gradient(var(--term-edge), var(--term-edge)) 10px 50% / 8px 8px no-repeat,
+    linear-gradient(var(--term-edge), var(--term-edge)) 24px 50% / 8px 8px no-repeat,
+    linear-gradient(var(--term-edge), var(--term-edge)) 38px 50% / 8px 8px no-repeat,
+    var(--term-bar);
+}
+[data-art='arcade'] .m3h-install code { flex: 1; min-width: 0; padding: 13px 8px 13px 16px; white-space: nowrap; }
+[data-art='arcade'] .m3h-install code::before { color: var(--term-prompt); }
+[data-art='arcade'] .m3h-install code::after { content: ''; display: inline-block; width: 0.55em; height: 1.05em; margin-left: 6px; vertical-align: text-bottom; background: var(--term-text); animation: m3-blink 1.1s steps(1) infinite; }
+[data-art='arcade'] .m3h-install button { display: grid; place-items: center; width: 40px; height: 40px; margin-right: 6px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--term-text); }
+[data-art='arcade'] .m3h-install button svg { display: block; width: 20px; height: 20px; }
+[data-art='arcade'] .m3h-install button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-art='arcade'] .m3h-install button:hover { background: rgba(255, 255, 255, 0.1); color: var(--term-text); }
+[data-art='arcade'] .m3h-install button.copied { color: var(--term-prompt); }
+[data-art='arcade'] .m3h-install button:focus-visible { outline: 2px solid var(--term-text); outline-offset: -2px; }
+
+/* The screen. */
+[data-art='arcade'] .m3h-stage {
+  order: 4;
+  width: min(100%, 680px, 70svh);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  margin: clamp(18px, 3vh, 32px) 0 clamp(18px, 3vh, 30px);
+  border: 4px solid var(--vp-c-text-1);
+  /* A screen is dark whatever the page is: the maze keeps its colours in light. */
+  background: var(--m3-screen);
+}
+[data-art='arcade'] .m3h-canvas canvas { image-rendering: pixelated; }
+/* The maze as a plan, on the screen until the board is drawn. */
+[data-art='arcade'] .m3h-stage::before {
+  content: '';
+  position: absolute;
+  inset: 16% 0 14%;
+  background: #3a2f7a;
+  -webkit-mask: var(--maze) center / contain no-repeat;
+  mask: var(--maze) center / contain no-repeat;
+  transition: opacity 0.3s;
+}
+[data-art='arcade'] .m3h[data-state='live'] .m3h-stage::before, [data-art='arcade'] .m3h[data-state='still'] .m3h-stage::before { opacity: 0; }
+[data-art='arcade'] .m3h-caption, [data-art='arcade'] .m3h-readout { left: 0; right: 0; padding: 8px 12px; font: 400 clamp(9px, 1.1vw, 12px) / 1.4 var(--m3-font-display); letter-spacing: 0.06em; text-transform: uppercase; text-align: center; color: var(--m3-screen-text); }
+[data-art='arcade'] .m3h-readout { top: 0; bottom: auto; white-space: pre; }
+/* The instruction is read, not displayed: the text face. */
+[data-art='arcade'] .m3h-caption { bottom: 0; font: 500 13px/1.4 var(--vp-font-family-base); letter-spacing: 0; text-transform: none; color: var(--m3-screen-dim); }
+/* With no pointer to tilt with, the board plays itself and says so. */
+@media (pointer: coarse) {
+  [data-art='arcade'] .m3h-caption { visibility: hidden; }
+}
+
+/* The menu: the cursor sits on the first entry and moves to whichever is pointed at or focused. */
+[data-art='arcade'] .m3h-cta { order: 5; justify-content: center; gap: 6px 18px; margin: 0; }
+[data-art='arcade'] .m3h-cta .m3-btn { position: relative; min-height: 44px; padding: 0 34px; border: 0 !important; box-shadow: none; background: none; color: var(--vp-c-text-1); font: 400 clamp(15px, 1.7vw, 22px) / 1 var(--m3-font-display); letter-spacing: 0.06em; }
+[data-art='arcade'] .m3h-cta .m3-btn::before { content: '▶'; position: absolute; left: 4px; font-size: 0.7em; color: var(--m3-hi); opacity: 0; }
+[data-art='arcade'] .m3h-cta .m3-btn.primary::before { opacity: 1; animation: m3-blink 1s steps(1) infinite; }
+[data-art='arcade'] .m3h-cta:has(.m3-btn:hover, .m3-btn:focus-visible) .m3-btn::before { opacity: 0; animation: none; }
+[data-art='arcade'] .m3h-cta .m3-btn:hover::before, [data-art='arcade'] .m3h-cta .m3-btn:focus-visible::before { opacity: 1; }
+[data-art='arcade'] .m3h-cta .m3-btn:hover, [data-art='arcade'] .m3h-cta .m3-btn:focus-visible { color: var(--m3-hi); transform: none; }
+[data-art='arcade'].dark .m3h-cta .m3-btn:hover, [data-art='arcade'].dark .m3h-cta .m3-btn:focus-visible { color: var(--m3-gold); }
+
+[data-art='arcade'] .m3h-tag { order: 6; max-width: 60ch; margin-top: 22px; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5; }
+
+/* The score line: what the engine is made of, closing the screen before what comes in the box. */
+[data-art='arcade'] .m3h-facts {
+  order: 7;
+  align-self: stretch;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-top: clamp(32px, 5vh, 56px);
+  padding: 18px 0;
+  border-top: 3px dashed var(--vp-c-divider);
+  border-bottom: 3px dashed var(--vp-c-divider);
+  font: 400 clamp(11px, 1.05vw, 14px) / 1.5 var(--m3-font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
+}
+[data-art='arcade'] .m3h-facts dt { display: block; color: var(--m3-hi-2); }
+[data-art='arcade'].dark .m3h-facts dt { color: var(--m3-gold); }
+[data-art='arcade'] .m3h-facts dt::after { content: ''; }
+[data-art='arcade'] .m3h-facts dd { display: block; font: 500 14px/1.5 var(--vp-font-family-base); letter-spacing: 0; text-transform: none; }
+
+/* In the box, as an inventory: a slot, its name, a dotted run to what it is. */
+[data-art='arcade'] .m3f { max-width: 1120px; margin: 0 auto; }
+[data-art='arcade'] .m3f-title { font-size: clamp(24px, 3.6vw, 48px); text-align: center; text-shadow: 0.07em 0.07em 0 var(--m3-glow-1); }
+[data-art='arcade'] .m3f-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 64px; }
+[data-art='arcade'] .m3f-item { display: grid; grid-template-columns: auto minmax(24px, 1fr); gap: 4px 10px; align-items: baseline; align-content: start; }
+[data-art='arcade'] .m3f-key { display: block; font: 400 15px/1.4 var(--m3-font-display); text-transform: uppercase; color: var(--m3-hi); }
+[data-art='arcade'].dark .m3f-key { color: var(--m3-gold); }
+[data-art='arcade'] .m3f-key::before { content: '■ '; }
+[data-art='arcade'] .m3f-item::after { content: ''; grid-row: 1; grid-column: 2; align-self: center; border-bottom: 3px dotted var(--vp-c-divider); }
+[data-art='arcade'] .m3f-item h3 { grid-column: 1 / -1; margin: 0; font: 600 21px/1.25 var(--m3-font-ui); letter-spacing: 0; text-transform: none; }
+[data-art='arcade'] .m3f-item p { grid-column: 1 / -1; }
+
+@media (max-width: 719px) {
+  [data-art='arcade'] .m3h-cta { flex-direction: column; align-items: center; }
+  [data-art='arcade'] .m3h-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-art='arcade'] .m3h-stage { aspect-ratio: 1; }
+  [data-art='arcade'] .m3h-name { font-size: 12.2vw; }
+  [data-art='arcade'] .m3f-list { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-art='arcade'] .m3h-cta .m3-btn.primary::before, [data-art='arcade'] .m3h-install code::after { animation: none; }
+}

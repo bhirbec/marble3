@@ -1,0 +1,131 @@
+/* What every page shares: the brand in the header, headings, buttons and code in the chosen
+   direction's voice. Docs prose stays the default text face in every direction, for reading. */
+
+/* ---- The brand: one mark and one treatment of the name per direction. ---- */
+.m3-brand-logo { display: inline-flex; align-items: center; margin-right: 10px; }
+.m3-brand-logo > span { display: none; }
+:root[data-art='prism'] .m3-logo-prism,
+:root[data-art='wireframe'] .m3-logo-wireframe,
+:root[data-art='riso'] .m3-logo-riso,
+:root[data-art='flat'] .m3-logo-flat,
+:root[data-art='arcade'] .m3-logo-arcade { display: inline-flex; }
+.m3-logo { height: 28px; width: 28px; overflow: visible; }
+.m3-brand-pixels, .m3h-pixels { display: none; }
+.m3-pixels { display: block; height: 1em; width: auto; overflow: visible; fill: currentColor; }
+
+.VPNavBarTitle .title {
+  font-family: var(--m3-font-display);
+  font-weight: var(--m3-display-weight);
+  letter-spacing: var(--m3-display-tracking);
+  color: var(--vp-c-text-1);
+}
+:root[data-art='prism'] .VPNavBarTitle .title { font-size: 13px; font-weight: 400; letter-spacing: 0.26em; text-transform: uppercase; }
+:root[data-art='prism'] .m3-num { background: var(--m3-spectrum); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 600; }
+:root[data-art='wireframe'] .VPNavBarTitle .title { font-size: 16px; text-transform: lowercase; }
+:root[data-art='wireframe'] .VPNavBarTitle .title::after { content: ''; width: 0.55em; height: 1.05em; margin-left: 4px; background: var(--vp-c-brand-1); animation: m3-blink 1.1s steps(1) infinite; }
+:root[data-art='wireframe'] .m3-num { color: var(--vp-c-brand-1); }
+:root[data-art='riso'] .VPNavBarTitle .title { font-size: 24px; text-transform: lowercase; text-shadow: 2px 1.5px 0 var(--m3-pink); }
+:root[data-art='riso'].dark .VPNavBarTitle .title { text-shadow: 2px 1.5px 0 var(--m3-blue); }
+:root[data-art='flat'] .VPNavBarTitle .title { font-size: 23px; text-transform: lowercase; }
+:root[data-art='flat'] .m3-num { display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; margin-left: 3px; border-radius: 50%; background: var(--m3-tomato); color: #fff; font-size: 0.8em; }
+/* Arcade's header carries its drawn lettering; the text stays for readers that do not see it. */
+:root[data-art='arcade'] .m3-brand-pixels { display: inline-flex; font-size: 15px; }
+:root[data-art='arcade'] .m3-pixels .n { fill: var(--m3-hi); }
+:root[data-art='arcade'] .VPNavBarTitle .title > span:not(.m3-brand-logo):not(.m3-brand-pixels) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes m3-blink { 50% { opacity: 0; } }
+
+/* ---- Headings, navigation and buttons take the direction's type and corners. ---- */
+.vp-doc h1, .vp-doc h2, .vp-doc h3 {
+  font-family: var(--m3-font-display);
+  font-weight: var(--m3-display-weight);
+  letter-spacing: var(--m3-display-tracking);
+  text-transform: var(--m3-display-case);
+}
+.VPNavBarMenuLink, .VPNavScreenMenuLink, .VPSidebarItem .text, .VPDocFooter .title, .VPDocAsideOutline .outline-title { font-family: var(--m3-font-ui); }
+.VPButton, .m3-btn { border-radius: var(--m3-radius-sm) !important; font-family: var(--m3-font-ui); }
+.vp-doc div[class*='language-'], .vp-doc .custom-block { border-radius: var(--m3-radius); }
+.vp-doc :not(pre) > code { border-radius: min(var(--m3-radius-sm), 4px); }
+.vp-doc a { text-underline-offset: 3px; }
+
+
+:root[data-art='prism'] .vp-doc h1 { font-size: 30px; line-height: 1.2; }
+:root[data-art='prism'] .vp-doc h2 { font-size: 21px; line-height: 1.3; border-top: 0; background: var(--m3-spectrum) top / 100% 1px no-repeat; }
+:root[data-art='prism'] .vp-doc h3 { font-size: 16px; }
+:root[data-art='prism'] .VPNavBarMenuLink { font-size: 11px; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; }
+:root[data-art='prism'] .VPSidebarItem .text, :root[data-art='prism'] .VPNavScreenMenuLink { font-family: var(--vp-font-family-base); }
+
+:root[data-art='wireframe'] .vp-doc h1 { font-size: 26px; color: var(--vp-c-brand-1); }
+:root[data-art='wireframe'] .vp-doc h2 { font-size: 20px; color: var(--vp-c-brand-1); }
+:root[data-art='wireframe'] .vp-doc h3 { font-size: 16px; }
+:root[data-art='wireframe'] .VPNavBarMenuLink { font-size: 13px; text-transform: lowercase; }
+:root[data-art='wireframe'] .VPNavBarMenuLink::before { content: './'; opacity: 0.5; }
+:root[data-art='wireframe'] .VPButton, :root[data-art='wireframe'] .m3-btn { border: 1px solid var(--vp-c-text-1) !important; }
+
+:root[data-art='riso'] .vp-doc h1 { font-size: 46px; line-height: 0.98; }
+:root[data-art='riso'] .vp-doc h2 { font-size: 30px; line-height: 1.05; border-top: 0; background: radial-gradient(circle, var(--m3-pink) 1.2px, transparent 1.6px) top left / 7px 7px repeat-x; }
+:root[data-art='riso'] .vp-doc h3 { font-size: 21px; }
+:root[data-art='riso'] .VPNavBarMenuLink { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+:root[data-art='riso'] .VPButton.brand, :root[data-art='riso'] .m3-btn.primary { box-shadow: 4px 4px 0 var(--m3-pink); }
+:root[data-art='riso'].dark .VPButton.brand, :root[data-art='riso'].dark .m3-btn.primary { box-shadow: 4px 4px 0 var(--m3-blue); }
+
+:root[data-art='flat'] .vp-doc h1 { font-size: 42px; line-height: 1.05; }
+:root[data-art='flat'] .vp-doc h2 { font-size: 30px; line-height: 1.15; border-top: 6px solid var(--vp-c-text-1); }
+:root[data-art='flat'] .vp-doc h3 { font-size: 22px; }
+:root[data-art='flat'] .VPNavBarMenuLink { font-size: 16px; font-weight: 600; }
+:root[data-art='flat'] .VPSidebarItem .text { font-size: 15px; }
+
+/* Docs headings name classes and functions, whose case matters: the pixel face with lower case. */
+:root[data-art='arcade'] .vp-doc h1, :root[data-art='arcade'] .vp-doc h2, :root[data-art='arcade'] .vp-doc h3 { font-family: var(--m3-font-ui); text-transform: none; }
+:root[data-art='arcade'] .vp-doc h1 { font-size: 38px; line-height: 1.15; }
+:root[data-art='arcade'] .vp-doc h2 { font-size: 27px; line-height: 1.25; border-top: 3px dashed var(--vp-c-divider); }
+:root[data-art='arcade'] .vp-doc h3 { font-size: 21px; }
+/* The syntax colours are GitHub's, made for white: on these panels its red, orange and grey measured
+   3.0 to 4.2:1. Light darkens them all (4.8:1 at worst, diff lines included), dark lifts the grey. */
+:root[data-art='arcade']:not(.dark) { --vp-code-lang-color: var(--vp-c-text-2); }
+:root[data-art='arcade']:not(.dark) .vp-code span[style*='--shiki-light'] { color: color-mix(in srgb, var(--shiki-light) 68%, #000); }
+:root[data-art='arcade'].dark .vp-code span[style*='--shiki-dark:#6A737D'] { color: #8b93a8; }
+:root[data-art='arcade'] .VPNavBarMenuLink { font-size: 15px; text-transform: uppercase; letter-spacing: 0.04em; }
+:root[data-art='arcade'] .VPSidebarItem .text { font-size: 15px; }
+:root[data-art='arcade'] .VPButton, :root[data-art='arcade'] .m3-btn { border: 3px solid var(--vp-c-text-1) !important; box-shadow: 4px 4px 0 var(--vp-c-text-1); text-transform: uppercase; }
+:root[data-art='arcade'] .VPButton:active, :root[data-art='arcade'] .m3-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--vp-c-text-1); }
+
+/* ---- The header: the brand on the content's left edge, a wide search in the middle. ---- */
+@media (min-width: 960px) {
+  .VPNavBar:not(.has-sidebar) .container { max-width: 1280px; }
+  .VPNavBar:not(.has-sidebar) .wrapper { padding: 0 40px; }
+  .VPNavBar:not(.has-sidebar) .title { padding: 0; }
+  .VPNavBar:not(.has-sidebar) .content { padding: 0; }
+}
+@media (min-width: 768px) {
+  .VPNavBarSearch { justify-content: center; padding-left: 24px !important; padding-right: 16px; }
+  .VPNavBarSearch .DocSearch-Button {
+    width: clamp(160px, 22vw, 320px);
+    justify-content: space-between;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: var(--m3-radius-sm);
+    background: color-mix(in srgb, var(--vp-c-bg-alt) 70%, transparent);
+    font-family: var(--m3-font-ui);
+  }
+}
+.VPNavBar .divider-line { background-color: var(--vp-c-divider); }
+
+/* A play page is the game: nothing behind it scrolls. */
+html.m3-playing, html.m3-playing body { overflow: hidden; }
+
+/* Sidebar pages sit indented under their section, on a rule. */
+.VPSidebarItem.level-0 > .items {
+  margin-left: 2px;
+  padding-left: 14px;
+  border-left: 1px solid var(--vp-c-divider);
+}
+
+/* A direct link to a section (/examples/#voxel-world) is the browser's own jump: clear the fixed
+   nav and, on phones, the local nav under it. */
+.vp-doc h2[id] { scroll-margin-top: calc(var(--vp-nav-height) + 56px); }
+/* A section's old id, kept so links to it still land there (examples/index.md). */
+.m3-anchor-alias { display: block; scroll-margin-top: calc(var(--vp-nav-height) + 24px); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-art='wireframe'] .VPNavBarTitle .title::after { animation: none; }
+  :root[data-art='arcade'] .VPButton:active, :root[data-art='arcade'] .m3-btn:active { transform: none; }
+}

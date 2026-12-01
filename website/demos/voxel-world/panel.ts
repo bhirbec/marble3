@@ -9,8 +9,8 @@ import type { Resource } from './materials';
    Returns what removes it. */
 export function terrainPanel(terrain: VoxelTerrain, resources: Record<string, Resource>, container: HTMLElement, regenerated: () => void) {
   const gui = new GUI({ title: 'Terrain' });
-  // lil-gui floats top-right, where the play page's bar and its controls note sit.
-  gui.domElement.style.top = '112px';
+  // lil-gui floats top-right, where the play page's bar sits.
+  gui.domElement.style.top = '58px';
   // Open on a phone, it covers the jump button.
   if (matchMedia('(pointer: coarse)').matches) gui.close();
   container.appendChild(gui.domElement);
