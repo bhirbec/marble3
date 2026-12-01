@@ -20,7 +20,7 @@ its canvas to the window.
 
 ## The arena
 
-A floor and a grid of pillars, and a sky that three.js draws with a shader, so there is no image to
+A floor and a grid of pillars, and a sky that [three.js](https://threejs.org) draws with a shader, so there is no image to
 load:
 
 ```ts
@@ -58,7 +58,7 @@ export const buildArena = (fps: FPS) => {
 };
 ```
 
-`Box` is a mesh and a Bullet body of the same size. A `mass` of 0 makes the body static: nothing
+`Box` is a mesh and a [Bullet](https://github.com/bulletphysics/bullet3) body of the same size. A `mass` of 0 makes the body static: nothing
 moves it, and everything that has a body collides with it. That is all the collision the arena
 needs: the player of chapter 2 and the enemies of chapter 3 stand on the floor and walk around
 the pillars without another line.

@@ -234,20 +234,20 @@
   --m3-l1: #8ea2ff; --m3-l2: #ff6a4d;
 }
 
-/* ---- Arcade: a start screen. Dark is a CRT, light a four-shade LCD; pixel type. ---- */
+/* ---- Arcade: a start screen. Pixel titles with pink and blue offsets, a game screen and a
+   terminal that are dark in both modes; light is the same family on a neutral page. ---- */
 :root[data-art='arcade'] {
-  --vp-c-bg: #e0f8cf;
-  --vp-c-bg-alt: #d2edbe;
-  --vp-c-bg-soft: #c4e2ae;
-  --vp-c-bg-elv: #eafbdd;
-  --vp-c-divider: #86c06c;
-  --vp-c-text-1: #071821;
-  --vp-c-text-2: #2a5c47;
-  --vp-c-brand-1: #235a40;
-  --vp-c-brand-2: #306850;
-  --vp-c-brand-3: #071821;
-  --vp-c-brand-soft: rgba(48, 104, 80, 0.16);
-  --m3-on-brand: #e0f8cf;
+  --vp-c-bg: #f8f7fc;
+  --vp-c-bg-alt: #efedf7;
+  --vp-c-bg-soft: #e4e1f0;
+  --vp-c-bg-elv: #ffffff;
+  --vp-c-divider: #cbc4e8;
+  --vp-c-text-1: #17132e;
+  --vp-c-text-2: #4d466b;
+  --vp-c-brand-1: #b3125a;
+  --vp-c-brand-2: #a01050;
+  --vp-c-brand-3: #c9145f;
+  --vp-c-brand-soft: rgba(201, 20, 95, 0.12);
   --m3-font-display: 'Silkscreen', 'Courier New', monospace;
   --m3-font-ui: 'Pixelify Sans', 'Courier New', monospace;
   /* The display face's bold closes its M into an H: regular only. */
@@ -258,11 +258,17 @@
   --m3-radius-sm: 0px;
   --m3-border-width: 3px;
   --m3-card-border: var(--vp-c-text-1);
-  --m3-hi: #306850;
-  --m3-hi-2: #86c06c;
-  --m3-s1: #e0f8cf; --m3-s2: #86c06c; --m3-s3: #306850; --m3-s4: #071821; --m3-s5: #86c06c; --m3-s6: #306850;
-  --m3-shadow: #071821;
-  --m3-l1: #306850; --m3-l2: #e0f8cf; --m3-l3: #071821;
+  /* hi and hi-2 are accents text can be set in; glow-1 and glow-2 the title's two offsets. */
+  --m3-hi: #c9145f;
+  --m3-hi-2: #086f90;
+  --m3-glow-1: #ff3d8b;
+  --m3-glow-2: #22c5e8;
+  --m3-screen: #120f28;
+  --m3-screen-text: #f4f0ff;
+  --m3-screen-dim: #b3a9d9;
+  --m3-s1: #0c0a1c; --m3-s2: #3a2f7a; --m3-s3: #3de0ff; --m3-s4: #f4f0ff; --m3-s5: #ff3d8b; --m3-s6: #ffe14d;
+  --m3-shadow: #17132e;
+  --m3-l1: #ff3d8b; --m3-l2: #ffffff; --m3-l3: #a3124f;
 }
 :root[data-art='arcade'].dark {
   --vp-c-bg: #0c0a1c;
@@ -279,7 +285,8 @@
   --m3-on-brand: #1a0613;
   --m3-hi: #ff3d8b;
   --m3-hi-2: #3de0ff;
-  --m3-s1: #0c0a1c; --m3-s2: #3a2f7a; --m3-s3: #3de0ff; --m3-s4: #f4f0ff; --m3-s5: #ff3d8b; --m3-s6: #ffe14d;
+  --m3-gold: #ffe14d;
+  --m3-glow-2: #3de0ff;
   --m3-shadow: #000000;
   --m3-l1: #ff3d8b; --m3-l2: #f4f0ff; --m3-l3: #7a1650;
 }

@@ -13,7 +13,7 @@ author. Copy two things into your app's `public/` folder:
 - [`sci-fi-gun.glb`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/assets/guns/sci-fi-gun.glb)
   from the example's `assets/guns/`;
 - `node_modules/three/examples/jsm/libs/draco/`, as `public/draco/`: the model's geometry is
-  Draco-compressed, and this is three.js's decoder for it.
+  Draco-compressed, and this is [three.js](https://threejs.org)'s decoder for it.
 
 ```ts
 // src/gun.ts
@@ -151,7 +151,7 @@ export class Combat extends GraphicEntity {
 }
 ```
 
-A shot is `raycastFromCamera`: a Bullet ray from the middle of the screen, along the view. It
+A shot is `raycastFromCamera`: a [Bullet](https://github.com/bulletphysics/bullet3) ray from the middle of the screen, along the view. It
 returns the closest body it hits, with the id of the entity that body belongs to, and
 `fps.entities` turns the id back into the entity. A pillar or the floor comes back too; the
 `instanceof Enemy` check is what makes those misses.

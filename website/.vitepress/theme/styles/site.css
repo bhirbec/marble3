@@ -79,6 +79,11 @@
 :root[data-art='arcade'] .vp-doc h1 { font-size: 38px; line-height: 1.15; }
 :root[data-art='arcade'] .vp-doc h2 { font-size: 27px; line-height: 1.25; border-top: 3px dashed var(--vp-c-divider); }
 :root[data-art='arcade'] .vp-doc h3 { font-size: 21px; }
+/* The syntax colours are GitHub's, made for white: on these panels its red, orange and grey measured
+   3.0 to 4.2:1. Light darkens them all (4.8:1 at worst, diff lines included), dark lifts the grey. */
+:root[data-art='arcade']:not(.dark) { --vp-code-lang-color: var(--vp-c-text-2); }
+:root[data-art='arcade']:not(.dark) .vp-code span[style*='--shiki-light'] { color: color-mix(in srgb, var(--shiki-light) 68%, #000); }
+:root[data-art='arcade'].dark .vp-code span[style*='--shiki-dark:#6A737D'] { color: #8b93a8; }
 :root[data-art='arcade'] .VPNavBarMenuLink { font-size: 15px; text-transform: uppercase; letter-spacing: 0.04em; }
 :root[data-art='arcade'] .VPSidebarItem .text { font-size: 15px; }
 :root[data-art='arcade'] .VPButton, :root[data-art='arcade'] .m3-btn { border: 3px solid var(--vp-c-text-1) !important; box-shadow: 4px 4px 0 var(--vp-c-text-1); text-transform: uppercase; }

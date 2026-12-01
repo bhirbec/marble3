@@ -1,12 +1,11 @@
-import { AmbientLight, BoxGeometry, Color, CylinderGeometry, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, NearestFilter, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderTarget } from 'three';
+import { AmbientLight, BoxGeometry, CylinderGeometry, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, NearestFilter, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderTarget } from 'three';
 
 import type { HeroContext, HeroScene, Phys } from '../core';
 import { Bin, fitDistance } from '../kit';
 
 /* Arcade: a tilt maze. The board leans where the pointer is and the ball rolls downhill to the
    coins; left alone, it plays itself (an attract mode). Drawn small and scaled up without
-   smoothing, then cut to a few colours with an ordered dither: four LCD greens in light, a CRT's
-   in dark. */
+   smoothing, then cut to a few colours with an ordered dither, as a CRT would show it. */
 
 const MAZE = [
   '###########',
@@ -52,14 +51,12 @@ const screen = () =>
     depthTest: false,
     depthWrite: false,
     transparent: true,
-    uniforms: { src: { value: null }, low: { value: new Vector2(1, 1) }, scale: { value: 1 }, lcd: { value: 0 }, ramp: { value: [new Color(), new Color(), new Color(), new Color()] } },
+    uniforms: { src: { value: null }, low: { value: new Vector2(1, 1) }, scale: { value: 1 } },
     vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `
       uniform sampler2D src;
       uniform vec2 low;
       uniform float scale;
-      uniform float lcd;
-      uniform vec3 ramp[4];
       float bayer(vec2 p) {
         int x = int(mod(p.x, 4.0));
         int y = int(mod(p.y, 4.0));
@@ -72,16 +69,9 @@ const screen = () =>
         vec4 t = texture2D(src, (pixel + 0.5) / low);
         if (t.a < 0.5) discard;
         float d = bayer(pixel) - 0.5;
-        // Cut in display values, where the steps look even.
+        // Cut to four steps a channel in display values, where the steps look even.
         vec3 shown = pow(t.rgb, vec3(1.0 / 2.2));
-        vec3 colour;
-        if (lcd > 0.5) {
-          // Four greens: light to dark, by brightness.
-          float l = dot(shown, vec3(0.299, 0.587, 0.114)) + d * 0.16;
-          colour = l > 0.75 ? ramp[0] : l > 0.5 ? ramp[1] : l > 0.25 ? ramp[2] : ramp[3];
-        } else {
-          colour = pow(floor(shown * 3.0 + 0.5 + d * 0.4) / 3.0, vec3(2.2));
-        }
+        vec3 colour = pow(floor(shown * 3.0 + 0.5 + d * 0.4) / 3.0, vec3(2.2));
         gl_FragColor = vec4(colour, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -140,14 +130,10 @@ export const mount = (ctx: HeroContext): HeroScene => {
   const flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
   const paint = () => {
-    const lcd = !ctx.dark();
-    glass.uniforms.lcd.value = lcd ? 1 : 0;
-    (glass.uniforms.ramp.value as Color[]).forEach((c, i) => c.set(ctx.css(`--m3-s${i + 1}`, '#306850')));
-    // On the LCD only brightness survives; on the CRT the colours do.
-    tone.floor.color.set(lcd ? '#e6e6e6' : ctx.css('--m3-s2', '#3a2f7a'));
-    tone.wall.color.set(lcd ? '#7a7a7a' : ctx.css('--m3-s3', '#3de0ff'));
-    tone.ball.color.set(lcd ? '#101010' : ctx.css('--m3-s4', '#f4f0ff'));
-    tone.coin.color.set(lcd ? '#3c3c3c' : ctx.css('--m3-s6', '#ffe14d'));
+    tone.floor.color.set(ctx.css('--m3-s2', '#3a2f7a'));
+    tone.wall.color.set(ctx.css('--m3-s3', '#3de0ff'));
+    tone.ball.color.set(ctx.css('--m3-s4', '#f4f0ff'));
+    tone.coin.color.set(ctx.css('--m3-s6', '#ffe14d'));
   };
   paint();
 

@@ -39,7 +39,7 @@ export class Enemy extends CharacterEntity {
 }
 ```
 
-- `shape` is the body Bullet simulates, a sphere; `geometry` is what you see, an icosahedron the
+- `shape` is the body [Bullet](https://github.com/bulletphysics/bullet3) simulates, a sphere; `geometry` is what you see, an icosahedron the
   same size.
 - A `mass` of 4 is heavy enough that walking into it barely shoves it.
 - `update` runs every frame. It steers on the floor plane only (`y` stays 0, gravity does the

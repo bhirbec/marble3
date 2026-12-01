@@ -1,10 +1,9 @@
 import { ref } from 'vue';
 
-import { ARTS, DEFAULT_ART, STORAGE_KEY, type ArtId } from './ids';
+import { ARTS, DEFAULT_ART, type ArtId } from './ids';
 
-/* Which art direction is on. Light and dark stay VitePress's own toggle; a direction is chosen
-   apart from it, kept in localStorage, and set as <html data-art>. `?art=<id>` shows one without
-   remembering it. */
+/* Which art direction is on, for ArtPicker: the picker is not mounted (theme/index.ts) since the
+   site settled on one style, and is kept for comparing them again. A choice lasts for the page. */
 
 export { ARTS, type ArtId };
 
@@ -19,9 +18,4 @@ export const chooseArt = (id: ArtId) => {
   art.value = id;
   document.documentElement.dataset.art = id;
   document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', `/brand/${id}.svg`);
-  try {
-    localStorage.setItem(STORAGE_KEY, id);
-  } catch {
-    // Private mode: the choice lasts for the page.
-  }
 };

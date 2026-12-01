@@ -1,6 +1,6 @@
 # Physics
 
-Marble3 uses [Bullet](https://pybullet.org/wordpress/) compiled to WASM, through a copy of
+Marble3 uses [Bullet](https://pybullet.org) compiled to WASM, through a copy of
 [bullet-ts](https://github.com/bhirbec/bullet-ts) that ships inside the package. The engine hides
 the ceremony but not the world: `fps.world` is a real `btDiscreteDynamicsWorld` you can reach for
 anything the wrappers don't cover.
@@ -8,11 +8,11 @@ anything the wrappers don't cover.
 ## The world
 
 `new FPS()` builds the world (dispatcher, broadphase, solver, ghost-pair callback, gravity
-10 down) and disposes all of it in `dispose()`. WASM memory is manual — every Bullet object
+10 down) and disposes all of it in `dispose()`. WASM memory is manual — every [Bullet](https://github.com/bulletphysics/bullet3) object
 the engine creates, it also frees; if you construct raw `bullet.*` objects yourself, freeing
 them is on you (`bullet.destroy`).
 
-The raw Bullet API is the `marble3/bullet` subpath — the same instance the engine runs, so its
+The raw [Bullet](https://github.com/bulletphysics/bullet3) API is the `marble3/bullet` subpath — the same instance the engine runs, so its
 objects can go straight into `fps.world`:
 
 ```ts
@@ -53,7 +53,7 @@ such as streamed terrain, comes back without an `entityId`.
 fps.registerCollisionCallback(a, b, (a, b) => { /* touched */ });
 ```
 
-Checked once per frame against Bullet's contact manifolds: the callback runs on every frame
+Checked once per frame against [Bullet](https://github.com/bulletphysics/bullet3)'s contact manifolds: the callback runs on every frame
 the two entities touch, not only the first. With no callbacks registered the scan is skipped
 entirely.
 

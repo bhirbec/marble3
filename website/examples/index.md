@@ -96,9 +96,9 @@ Things to notice:
 
 - An enemy is a `CharacterEntity`, the same body and controller as the player: each frame it
   sets a walk direction at you, and the controller does the rest.
-- A shot is `raycastFromCamera`: a Bullet ray from the crosshair, whose hit names the entity it
+- A shot is `raycastFromCamera`: a [Bullet](https://github.com/bulletphysics/bullet3) ray from the crosshair, whose hit names the entity it
   struck. The gun model is parented to the camera and has no body, so it never blocks the ray.
-- The guns are glTF models, Draco-compressed; `GLTFLoader` decodes them with three.js's own
+- The guns are glTF models, Draco-compressed; `GLTFLoader` decodes them with [three.js](https://threejs.org)'s own
   decoder, bundled like any other asset.
 
 ## Board scene {#board-scene}

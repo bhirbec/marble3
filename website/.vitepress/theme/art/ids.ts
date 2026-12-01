@@ -1,5 +1,6 @@
-/* The five art directions, as plain data: the picker, the logos and the head script in config.ts
-   (which sets <html data-art> before first paint) all read this list. */
+/* The site's style is Arcade. The four other art directions stay in the code, and `?art=<id>`
+   shows one for that visit (the head script in config.ts reads this list), but nothing on the
+   page offers the choice and none is remembered. */
 
 export const ARTS = [
   { id: 'prism', label: 'Prism' },
@@ -11,5 +12,4 @@ export const ARTS = [
 
 export type ArtId = (typeof ARTS)[number]['id'];
 
-export const DEFAULT_ART: ArtId = 'prism';
-export const STORAGE_KEY = 'marble3-art';
+export const DEFAULT_ART: ArtId = 'arcade';

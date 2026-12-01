@@ -4,7 +4,7 @@ layout: home
 home:
   over: A lightweight 3D game engine
   text: Small <em>3D</em> games <span>for the web</span>
-  tagline: A lightweight 3D game engine for people making small browser games. Write TypeScript on Three.js; Bullet physics runs as WebAssembly. An FPS player with desktop and touch controls, voxel terrain and a DOM HUD come in the box.
+  tagline: A lightweight 3D game engine for people making small browser games. Write TypeScript on <a href="https://threejs.org" target="_blank" rel="noreferrer">Three.js</a>; <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> physics runs as WebAssembly. An FPS player with desktop and touch controls, voxel terrain and a DOM HUD come in the box.
   install: npm install marble3
   actions:
     - text: Get started
@@ -17,9 +17,9 @@ home:
     - k: Language
       v: TypeScript
     - k: Rendering
-      v: Three.js
+      v: <a href="https://threejs.org" target="_blank" rel="noreferrer">Three.js</a>
     - k: Physics
-      v: Bullet, WebAssembly
+      v: <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a>, WebAssembly
     - k: Licence
       v: MIT
   # What each art direction's live scene is, under it.
@@ -37,7 +37,7 @@ cards:
     details: new FPS(), add entities, start(player) — you get back a container element. Mount it anywhere; disposeGame(el) tears everything down, physics included.
   - key: physics
     title: Bullet physics in WebAssembly
-    details: Dynamic bodies, a velocity-based character controller, raycasts and collision callbacks, on the Bullet engine compiled to WASM. Box, Sphere, convex hulls and static meshes.
+    details: Dynamic bodies, a velocity-based character controller, raycasts and collision callbacks, on the <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> engine compiled to WASM. Box, Sphere, convex hulls and static meshes.
   - key: input
     title: Desktop and touch, same game
     details: Pointer-lock WASD on desktop; a stick, swipe-look and jump button on phones. The Player picks the right controller by itself.
@@ -49,7 +49,7 @@ cards:
     details: Slot-based screen chrome — score lines, bars, hints, banners, buttons, dialogs — plain DOM, styled inline, disposed with the game.
   - key: package
     title: Small on purpose
-    details: About 4k lines of TypeScript and one npm package — Three.js installs with it and the Bullet WebAssembly ships inside it. No CSS files, no assets to copy.
+    details: About 4k lines of TypeScript and one npm package — <a href="https://threejs.org" target="_blank" rel="noreferrer">Three.js</a> installs with it and the <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> WebAssembly ships inside it. No CSS files, no assets to copy.
 ---
 
 ## A game in one function
@@ -103,4 +103,4 @@ the real `btDiscreteDynamicsWorld` for anything the wrappers don't cover. See
 [Physics](/guide/physics).
 
 bullet-ts is a fork of [giniedp/ammojs-typed](https://github.com/giniedp/ammojs-typed) (MIT);
-Bullet and ammo.js are under the zlib license. Marble3 itself is MIT.
+[Bullet](https://github.com/bulletphysics/bullet3) and ammo.js are under the zlib license. Marble3 itself is MIT.

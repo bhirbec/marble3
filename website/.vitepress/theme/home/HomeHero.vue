@@ -82,7 +82,7 @@ onUnmounted(() => {
         <span class="m3h-name"><span class="m3h-letters"><span class="m3-word">Marble</span><span class="m3-num">3</span></span><span class="m3h-pixels" v-html="PIXEL_WORDMARK" /></span>
         <span class="m3h-line" v-html="home.text" />
       </h1>
-      <p class="m3h-tag">{{ home.tagline }}</p>
+      <p class="m3h-tag" v-html="home.tagline" />
       <div class="m3h-cta">
         <a v-for="(a, i) in home.actions" :key="a.link" :class="['m3-btn', i === 0 ? 'primary' : 'ghost']" :href="withBase(a.link)">{{ a.text }}</a>
       </div>
@@ -100,7 +100,7 @@ onUnmounted(() => {
       </p>
     </div>
     <dl class="m3h-facts">
-      <div v-for="f in home.facts" :key="f.k"><dt>{{ f.k }}</dt><dd>{{ f.v }}</dd></div>
+      <div v-for="f in home.facts" :key="f.k"><dt>{{ f.k }}</dt><dd v-html="f.v" /></div>
     </dl>
   </header>
 </template>

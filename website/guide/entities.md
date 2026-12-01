@@ -21,7 +21,7 @@ props, a video screen.
 
 ## PhysicEntity
 
-Adds a rigid body. You supply the collision `shape` (a Bullet shape) and optionally a
+Adds a rigid body. You supply the collision `shape` (a [Bullet](https://github.com/bulletphysics/bullet3) shape) and optionally a
 `geometry` for the visual — or omit the geometry and add your own visuals to `three`.
 
 ```ts
@@ -31,7 +31,7 @@ new PhysicEntity({ shape, geometry })           // mass 1 (default) → dynamic
 
 `entity.position = new THREE.Vector3(…)` places body and mesh together. The engine stamps
 the entity's `id` onto its collision shape, which is how raycasts and collision callbacks
-map a Bullet hit back to your object.
+map a [Bullet](https://github.com/bulletphysics/bullet3) hit back to your object.
 
 ### Ready-made primitives
 
@@ -59,15 +59,15 @@ Rolling or bouncing balls on a triangulated surface such as terrain want `smooth
 new StaticMesh(terrain, undefined, { smoothEdges: true })  // or a fold angle in degrees; true is 45
 ```
 
-Bullet collides a body over one triangle with its neighbours' shared edges too, at a tilted
+[Bullet](https://github.com/bulletphysics/bullet3) collides a body over one triangle with its neighbours' shared edges too, at a tilted
 normal, so a ball crossing a flat mesh is kicked sideways or hops. With `smoothEdges`, a contact on
 an edge or vertex where the faces meet within the angle is moved onto the face under the body's
 centre (normal, and for a `Sphere` both contact points). Edges the mesh ends at and sharper folds
-keep Bullet's contact. It uses the WASM instance's one contact-added callback.
+keep [Bullet](https://github.com/bulletphysics/bullet3)'s contact. It uses the WASM instance's one contact-added callback.
 
 ## CharacterEntity
 
-A dynamic body set up the way Bullet's manual recommends for characters: angular factor 0
+A dynamic body set up the way [Bullet](https://github.com/bulletphysics/bullet3)'s manual recommends for characters: angular factor 0
 (can't tip over), no friction or damping, never sleeps — driven by a
 [CharacterController](/guide/physics#character-controller) that sets its velocity each frame.
 Subclass it for NPCs; `Player` is exactly that plus input and a camera.

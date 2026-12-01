@@ -2,12 +2,13 @@ import { defineConfig } from 'vitepress';
 
 import typedocSidebar from '../reference/typedoc-sidebar.json';
 import { MOVED } from '../tutorials/build-an-fps/[moved].paths';
-import { ARTS, DEFAULT_ART, STORAGE_KEY } from './theme/art/ids';
+import { ARTS, DEFAULT_ART } from './theme/art/ids';
 import { RENAMED } from './theme/gallery/entries';
 
 const SITE = 'https://marble3.dev';
-// Sets <html data-art>, and the tab's icon to match, before first paint.
-const artScript = `(()=>{const ids=${JSON.stringify(ARTS.map((a) => a.id))};let a=new URLSearchParams(location.search).get('art');try{a=ids.includes(a)?a:localStorage.getItem('${STORAGE_KEY}')}catch{}a=ids.includes(a)?a:'${DEFAULT_ART}';document.documentElement.dataset.art=a;document.querySelector('link[rel="icon"]').href='/brand/'+a+'.svg'})()`;
+// Sets <html data-art>, and the tab's icon to match, before first paint. A style saved by the
+// picker the site used to show is not read: a returning visitor gets the site's style too.
+const artScript = `(()=>{const ids=${JSON.stringify(ARTS.map((a) => a.id))};const q=new URLSearchParams(location.search).get('art');const a=ids.includes(q)?q:'${DEFAULT_ART}';document.documentElement.dataset.art=a;document.querySelector('link[rel="icon"]').href='/brand/'+a+'.svg'})()`;
 
 const description =
   'Marble3 is a lightweight 3D game engine for small web games: TypeScript on Three.js, with Bullet physics compiled to WebAssembly.';
@@ -73,12 +74,12 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `/brand/${DEFAULT_ART}.svg` }],
     ['script', {}, artScript],
     ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
-    ['meta', { name: 'theme-color', content: '#060607' }],
+    ['meta', { name: 'theme-color', content: '#0c0a1c' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Marble3' }],
     ['meta', { property: 'og:description', content: description }],
     ['meta', { property: 'og:image', content: `${SITE}/og.png` }],
-    ['meta', { property: 'og:image:alt', content: 'Marble3: a glass marble splitting a ray of light, beside the name' }],
+    ['meta', { property: 'og:image:alt', content: 'Marble3 in pixel lettering beside a pixel marble: small 3D games for the web' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
   // Play pages (play/[id].md) have no heading to take a title from.
@@ -150,7 +151,7 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: 'https://github.com/bhirbec/marble3' }],
     footer: {
       message:
-        'MIT licensed. Physics by <a href="https://github.com/bulletphysics/bullet3">Bullet</a> via <a href="https://github.com/kripken/ammo.js">ammo.js</a> and <a href="https://github.com/bhirbec/bullet-ts">bullet-ts</a>. <a href="/credits">Credits and licences</a>',
+        'MIT licensed. Physics by <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> via <a href="https://github.com/kripken/ammo.js" target="_blank" rel="noreferrer">ammo.js</a> and <a href="https://github.com/bhirbec/bullet-ts" target="_blank" rel="noreferrer">bullet-ts</a>. <a href="/credits">Credits and licences</a>',
     },
   },
   vite: {

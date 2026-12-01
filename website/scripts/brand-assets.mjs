@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 
 import { ARTS, DEFAULT_ART } from '../.vitepress/theme/art/ids.ts';
 import { MARKS } from '../.vitepress/theme/art/logos.ts';
+import { PIXEL_WORDMARK } from '../.vitepress/theme/art/pixels.ts';
 
 const tokens = fs.readFileSync('.vitepress/theme/styles/tokens.css', 'utf8');
 // A favicon cannot read the page's variables: copy each direction's logo colours into its file.
@@ -23,10 +24,12 @@ for (const { id } of ARTS) fs.writeFileSync(`public/brand/${id}.svg`, svg(id) + 
 fs.writeFileSync('public/logo.svg', svg(DEFAULT_ART) + '\n');
 
 // The social card and the touch icon are the default direction's, on its dark ground.
-const font = new URL('../node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2', import.meta.url);
+// A page set from a string cannot load a file: the font goes in as data.
+const font = `data:font/woff2;base64,${fs.readFileSync('node_modules/@fontsource-variable/pixelify-sans/files/pixelify-sans-latin-wght-normal.woff2').toString('base64')}`;
 const page = (w, h, body) =>
-  `<html><head><style>@font-face{font-family:Unbounded;font-weight:200 900;src:url(${font})}</style></head>` +
-  `<body style="margin:0;width:${w}px;height:${h}px;display:flex;align-items:center;justify-content:center;gap:64px;background:#060607;color:#f2f2f0;font-family:Unbounded,system-ui,sans-serif">${body}</body></html>`;
+  `<html><head><style>@font-face{font-family:Pixelify;font-weight:400 700;src:url(${font})}` +
+  `.m3-pixels{display:block;width:600px;fill:#f4f0ff;filter:drop-shadow(5px 5px 0 #ff3d8b) drop-shadow(-3px -3px 0 #3de0ff)}.m3-pixels .n{fill:#ffe14d}</style></head>` +
+  `<body style="margin:0;width:${w}px;height:${h}px;display:flex;align-items:center;justify-content:center;gap:72px;background:#0c0a1c;color:#b3a9d9;font-family:Pixelify,monospace">${body}</body></html>`;
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const shoot = async (file, w, h, body) => {
   const context = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: 'dark' });
@@ -41,8 +44,6 @@ await shoot(
   'public/og.png',
   1200,
   630,
-  svg(DEFAULT_ART, 250) +
-    '<div><div style="font-size:74px;font-weight:300;letter-spacing:0.2em">MARBLE<span style="font-weight:600;background:linear-gradient(90deg,#ff4d6d,#ffd166,#4cc9f0);-webkit-background-clip:text;-webkit-text-fill-color:transparent">3</span></div>' +
-    '<div style="font-size:30px;font-weight:300;color:#a3a3ab;margin-top:22px;letter-spacing:-0.01em">Small 3D games for the web</div></div>',
+  svg(DEFAULT_ART, 230) + `<div>${PIXEL_WORDMARK}<div style="font-size:38px;margin-top:44px">Small 3D games for the web</div></div>`,
 );
 await browser.close();

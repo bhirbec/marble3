@@ -2,7 +2,6 @@ import DefaultTheme from 'vitepress/theme';
 import type { Theme } from 'vitepress';
 import { h } from 'vue';
 
-import ArtPicker from './art/ArtPicker.vue';
 import BrandLogo from './art/BrandLogo.vue';
 import ExampleStage from './gallery/ExampleStage.vue';
 import PlayView from './gallery/PlayView.vue';
@@ -23,8 +22,6 @@ export default {
   Layout: () =>
     h(DefaultTheme.Layout, null, {
       'nav-bar-title-before': () => h(BrandLogo),
-      'nav-bar-content-after': () => h(ArtPicker),
-      'nav-screen-content-after': () => h(ArtPicker, { screen: true }),
       'home-hero-before': () => [h(HomeHero), h(HomeFeatures)],
     }),
   enhanceApp({ app }) {

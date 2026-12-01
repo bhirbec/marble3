@@ -55,6 +55,10 @@
 .m3h-line em { font-style: normal; }
 .m3h-tag { max-width: 46ch; margin: 22px 0 0; font: 400 clamp(16px, 1.25vw, 19px) / 1.55 var(--m3-font-text); color: var(--vp-c-text-2); text-wrap: pretty; }
 
+/* The libraries named in the copy are links, in the colour of the words round them. */
+.m3h-tag a, .m3h-facts a, .m3f-item p a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.m3h-tag a:hover, .m3h-facts a:hover, .m3f-item p a:hover { color: var(--vp-c-brand-1); }
+.m3h-tag a:focus-visible, .m3h-facts a:focus-visible, .m3f-item p a:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
 .m3h-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .m3-btn {
   display: inline-flex;

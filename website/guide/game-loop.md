@@ -26,7 +26,7 @@ attached. Orbit controls exist but you decide whether they're enabled.
 
 ## FPS — physics worlds
 
-`new FPS()` creates a Bullet dynamics world and arms the [loading screen](/guide/loading-and-assets)
+`new FPS()` creates a [Bullet](https://github.com/bulletphysics/bullet3) dynamics world and arms the [loading screen](/guide/loading-and-assets)
 before any of your code can request an asset. Then:
 
 - `fps.add(entity)` / `fps.remove(entity)` — put entities in and out of the scene **and** the
@@ -57,6 +57,6 @@ per-frame logic goes in an entity's `update()`.
 ## Teardown
 
 `disposeGame(rootEl)` looks up the game behind a container element (or any wrapper that
-contains one) and disposes it: stops the loop, removes every entity, frees the Bullet world
+contains one) and disposes it: stops the loop, removes every entity, frees the [Bullet](https://github.com/bulletphysics/bullet3) world
 and the WASM objects it owns. It is idempotent. Always call it when unmounting — the render
 loop does not stop on its own.
