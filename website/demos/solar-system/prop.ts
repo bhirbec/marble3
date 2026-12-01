@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-import type { FPS } from 'wasmotion';
-import { StaticMesh } from 'wasmotion/entity/static-mesh';
-import type { Interactable } from 'wasmotion/cursor';
-import type { Player } from 'wasmotion/player';
-import { BillboardLabel, outlinedTextTexture } from 'wasmotion/billboard';
+import type { FPS } from 'marble3';
+import { StaticMesh } from 'marble3/entity/static-mesh';
+import type { Interactable } from 'marble3/cursor';
+import type { Player } from 'marble3/player';
+import { BillboardLabel, outlinedTextTexture } from 'marble3/billboard';
 
 import type { Spacecraft } from './bodies';
 

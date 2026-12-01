@@ -27,8 +27,8 @@ load:
 // src/arena.ts
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
-import type { FPS } from 'wasmotion';
-import { Box } from 'wasmotion/object';
+import type { FPS } from 'marble3';
+import { Box } from 'marble3/object';
 
 export const sunset = () => {
   const sky = new Sky();
@@ -64,7 +64,7 @@ needs: the player of chapter 2 and the enemies of chapter 3 stand on the floor a
 the pillars without another line.
 
 The full example draws the same boxes with a tiled shader material
-([`terrain.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/terrain.ts))
+([`terrain.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/terrain.ts))
 and sinks a few more under the floor; the plain grey here keeps the chapter short.
 
 ## A first look
@@ -72,8 +72,8 @@ and sinks a few more under the floor; the plain grey here keeps the chapter shor
 ```ts
 // src/game.ts
 import * as THREE from 'three';
-import { FPS } from 'wasmotion';
-import { defaultLights } from 'wasmotion/lights';
+import { FPS } from 'marble3';
+import { defaultLights } from 'marble3/lights';
 
 import { buildArena, sunset } from './arena';
 

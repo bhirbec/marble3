@@ -2,7 +2,7 @@
 layout: home
 
 hero:
-  name: <span class="wm-wasm">Wasm</span><span class="wm-otion">otion</span>
+  name: <span class="m3-word">Marble</span><span class="m3-num">3</span>
   text: Small 3D games for the web
   tagline: A lightweight 3D game engine for people making small browser games. Write TypeScript on Three.js; Bullet physics runs as WebAssembly. An FPS player with desktop and touch controls, voxel terrain and a DOM HUD come in the box.
   actions:
@@ -41,11 +41,11 @@ cards:
 
 ```ts
 import * as THREE from 'three';
-import { FPS } from 'wasmotion';
-import { Player } from 'wasmotion/player';
-import { Box } from 'wasmotion/object';
-import { Grid } from 'wasmotion/terrain/grid';
-import { defaultLights } from 'wasmotion/lights';
+import { FPS } from 'marble3';
+import { Player } from 'marble3/player';
+import { Box } from 'marble3/object';
+import { Grid } from 'marble3/terrain/grid';
+import { defaultLights } from 'marble3/lights';
 
 export const createGame = (): HTMLElement => {
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 4000);
@@ -61,7 +61,7 @@ export const createGame = (): HTMLElement => {
 };
 ```
 
-Install it with `npm install wasmotion` (or `yarn add wasmotion`); the
+Install it with `npm install marble3` (or `yarn add marble3`); the
 [getting-started guide](/guide/getting-started) covers the setup, including the two Vite
 settings that projects on Vite 7 or older need.
 
@@ -76,16 +76,16 @@ The [Asteroid world](/examples/#asteroid-world) example, running on the engine r
 
 [Bullet](https://github.com/bulletphysics/bullet3) is the C++ physics engine;
 [ammo.js](https://github.com/kripken/ammo.js) compiles it to WebAssembly with Emscripten.
-Wasmotion gets it through **[bullet-ts](https://github.com/bhirbec/bullet-ts)**, its companion
+Marble3 gets it through **[bullet-ts](https://github.com/bhirbec/bullet-ts)**, its companion
 project, maintained by the same author: the ammo.js WASM build packaged as one typed ESM namespace
-that boots its WASM with a top-level `await`, so it is ready before any importer runs. Wasmotion
-ships a copy of it inside the package, as `wasmotion/bullet` — there is nothing else to install
+that boots its WASM with a top-level `await`, so it is ready before any importer runs. Marble3
+ships a copy of it inside the package, as `marble3/bullet` — there is nothing else to install
 or initialise.
 
-On top of that, Wasmotion builds and frees the dynamics world, turns entities into rigid bodies,
+On top of that, Marble3 builds and frees the dynamics world, turns entities into rigid bodies,
 and adds the character controller, raycasts and collision callbacks — while `fps.world` stays
 the real `btDiscreteDynamicsWorld` for anything the wrappers don't cover. See
 [Physics](/guide/physics).
 
 bullet-ts is a fork of [giniedp/ammojs-typed](https://github.com/giniedp/ammojs-typed) (MIT);
-Bullet and ammo.js are under the zlib license. Wasmotion itself is MIT.
+Bullet and ammo.js are under the zlib license. Marble3 itself is MIT.

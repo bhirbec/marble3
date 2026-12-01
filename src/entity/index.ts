@@ -1,4 +1,4 @@
-// Barrel for `wasmotion/entity`.
+// Barrel for `marble3/entity`.
 export { GraphicEntity } from './graphic';
 export { PhysicEntity } from './physic';
 export { CharacterEntity } from './character';

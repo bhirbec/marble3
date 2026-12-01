@@ -1,17 +1,10 @@
-/* Isometric boxes drawn as SVG paths, for the logos and the feature icons. A box sits at [x, y, z]
+/* Isometric boxes drawn as SVG paths, for the feature icons. A box sits at [x, y, z]
    with y up; the viewer looks down the (-1, -1, -1) diagonal, so each box shows its top, its +z
    face (left on screen) and its +x face (right), and boxes are painted far to near. */
 
 export type Vec = [number, number, number];
 export type Face = 'top' | 'left' | 'right';
 export type Box = { at: Vec; size?: Vec; accent?: boolean };
-
-/** Seven cubes, a 2×2×2 block missing its near top corner, and that eighth cube lifting away: the
-    old hero's cube cluster, set in motion. */
-export const CLUSTER: Box[] = [
-  ...([[0, 0, 0], [1, 0, 0], [0, 0, 1], [1, 0, 1], [0, 1, 0], [1, 1, 0], [0, 1, 1]] as Vec[]).map((at) => ({ at })),
-  { at: [1.9, 2.6, 0.2], size: [0.62, 0.62, 0.62], accent: true },
-];
 
 const C = Math.cos(Math.PI / 6);
 

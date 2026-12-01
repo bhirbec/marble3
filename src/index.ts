@@ -417,7 +417,7 @@ export class FPS extends BaseGame {
 // ---------------------------------------------------------------------------------------
 // Root barrel: the whole public surface, so a consumer can import everything from the
 // package root without knowing the file layout. The per-module deep imports
-// ('wasmotion/player', 'wasmotion/entity', …) keep working and stay the primary style here.
+// ('marble3/player', 'marble3/entity', …) keep working and stay the primary style here.
 export * from './backdrop';
 export * from './billboard';
 export * from './bubble';

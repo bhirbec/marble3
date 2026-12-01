@@ -10,7 +10,7 @@ The model is the example's “Sci-fi Gun” by
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you may ship it, crediting its
 author. Copy two things into your app's `public/` folder:
 
-- [`sci-fi-gun.glb`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/assets/guns/sci-fi-gun.glb)
+- [`sci-fi-gun.glb`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/assets/guns/sci-fi-gun.glb)
   from the example's `assets/guns/`;
 - `node_modules/three/examples/jsm/libs/draco/`, as `public/draco/`: the model's geometry is
   Draco-compressed, and this is three.js's decoder for it.
@@ -52,10 +52,10 @@ Give the enemy three hit points, and a flash when one lands:
 ```ts
 // src/enemy.ts
 import * as THREE from 'three';
-import type { FPS } from 'wasmotion';
-import * as bullet from 'wasmotion/bullet';
-import { CharacterEntity } from 'wasmotion/entity';
-import type { Player } from 'wasmotion/player';
+import type { FPS } from 'marble3';
+import * as bullet from 'marble3/bullet';
+import { CharacterEntity } from 'marble3/entity';
+import type { Player } from 'marble3/player';
 
 export class Enemy extends CharacterEntity {
   hp = 3; // [!code ++]
@@ -106,10 +106,10 @@ listens for clicks:
 ```ts
 // src/combat.ts
 import * as THREE from 'three';
-import type { FPS } from 'wasmotion';
-import { GraphicEntity } from 'wasmotion/entity';
-import { raycastFromCamera } from 'wasmotion/physics';
-import type { Player } from 'wasmotion/player';
+import type { FPS } from 'marble3';
+import { GraphicEntity } from 'marble3/entity';
+import { raycastFromCamera } from 'marble3/physics';
+import type { Player } from 'marble3/player';
 
 import { Enemy } from './enemy';
 import { loadGun } from './gun';
@@ -161,10 +161,10 @@ returns the closest body it hits, with the id of the entity that body belongs to
 ```ts
 // src/game.ts
 import * as THREE from 'three';
-import { FPS } from 'wasmotion';
-import { LookAtCursor } from 'wasmotion/cursor';
-import { defaultLights } from 'wasmotion/lights';
-import { Player } from 'wasmotion/player';
+import { FPS } from 'marble3';
+import { LookAtCursor } from 'marble3/cursor';
+import { defaultLights } from 'marble3/lights';
+import { Player } from 'marble3/player';
 
 import { buildArena, sunset } from './arena';
 import { Enemy } from './enemy'; // [!code --]
@@ -201,7 +201,7 @@ third hit removes it. A click on a pillar, the floor or the sky does nothing.
 
 The full example fires on hold as well as click, with a rate per gun, and draws a tracer and a
 spark where each shot lands
-([`combat.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/combat.ts),
-[`shot-effects.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/shot-effects.ts)).
+([`combat.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/combat.ts),
+[`shot-effects.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/shot-effects.ts)).
 Three hits are hard to count by flashes alone; [chapter 5](/tutorials/build-an-fps/05-enemy-health)
 puts a health bar over the enemy.

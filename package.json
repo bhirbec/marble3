@@ -1,6 +1,6 @@
 {
-  "name": "wasmotion",
-  "version": "0.3.0",
+  "name": "marble3",
+  "version": "0.4.0",
   "description": "A small TypeScript 3D game engine for the browser: Three.js rendering, Bullet physics in WebAssembly (bundled), an FPS player with desktop + touch controls, voxel terrain, and a DOM HUD.",
   "keywords": [
     "game-engine",
@@ -16,13 +16,13 @@
   "type": "module",
   "license": "MIT",
   "author": "Benoit Hirbec",
-  "homepage": "https://wasmotion.com",
+  "homepage": "https://marble3.dev",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bhirbec/wasmotion.git"
+    "url": "git+https://github.com/bhirbec/marble3.git"
   },
   "bugs": {
-    "url": "https://github.com/bhirbec/wasmotion/issues"
+    "url": "https://github.com/bhirbec/marble3/issues"
   },
   "sideEffects": [
     "./dist/bullet/*.js"

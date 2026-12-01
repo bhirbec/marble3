@@ -52,10 +52,10 @@ enemies, the sci-fi gun, floating health bars and waves. Only the full example h
 | a tiled floor drawn by a shader | a plain grey floor |
 
 [Where to go next](/tutorials/build-an-fps/07-game-loop#where-to-go-next), at the end, points to
-the files in [`website/demos/quick-fps/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/quick-fps)
+the files in [`website/demos/quick-fps/`](https://github.com/bhirbec/marble3/tree/main/website/demos/quick-fps)
 that add each of these.
 
 ## Before you start
 
-Follow [Getting started](/guide/getting-started) first: a Vite app with `wasmotion` installed and
+Follow [Getting started](/guide/getting-started) first: a Vite app with `marble3` installed and
 the two Vite settings in place. Then go to [chapter 1](/tutorials/build-an-fps/01-world).

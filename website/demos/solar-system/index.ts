@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 
-import { FPS } from 'wasmotion';
-import { btStaticPlaneShape, btVector3, destroy } from 'wasmotion/bullet';
-import { LookAtCursor } from 'wasmotion/cursor';
-import { PhysicEntity } from 'wasmotion/entity';
-import { defaultLights } from 'wasmotion/lights';
+import { FPS } from 'marble3';
+import { btStaticPlaneShape, btVector3, destroy } from 'marble3/bullet';
+import { LookAtCursor } from 'marble3/cursor';
+import { PhysicEntity } from 'marble3/entity';
+import { defaultLights } from 'marble3/lights';
 
 import { playerAtCamera, type MountExample } from '../example';
 import { BODIES, SPACECRAFT, WORLD, type Body, type Spacecraft } from './bodies';

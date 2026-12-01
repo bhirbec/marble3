@@ -46,49 +46,49 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="wm-universe" :data-state="state" aria-hidden="true">
-    <div ref="stage" class="wm-universe-stage" />
-    <div class="wm-universe-scrim" />
+  <div class="m3-universe" :data-state="state" aria-hidden="true">
+    <div ref="stage" class="m3-universe-stage" />
+    <div class="m3-universe-scrim" />
   </div>
 </template>
 
 <style scoped>
-.wm-universe {
+.m3-universe {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(60% 50% at 78% 38%, color-mix(in srgb, var(--wm-cube-1) 22%, transparent), transparent),
-    radial-gradient(50% 40% at 20% 85%, color-mix(in srgb, var(--wm-cube-3) 16%, transparent), transparent),
-    var(--wm-scene-bg);
+    radial-gradient(60% 50% at 78% 38%, color-mix(in srgb, var(--m3-cube-1) 22%, transparent), transparent),
+    radial-gradient(50% 40% at 20% 85%, color-mix(in srgb, var(--m3-cube-3) 16%, transparent), transparent),
+    var(--m3-scene-bg);
 }
-.wm-universe-stage {
+.m3-universe-stage {
   position: absolute;
   inset: 0;
   opacity: 0;
   transition: opacity 900ms ease 200ms;
 }
-[data-state='live'] .wm-universe-stage,
-[data-state='still'] .wm-universe-stage { opacity: 1; }
+[data-state='live'] .m3-universe-stage,
+[data-state='still'] .m3-universe-stage { opacity: 1; }
 
 /* The hero text sits left (wide) or on top (narrow): the page colour there, the world beyond. */
-.wm-universe-scrim {
+.m3-universe-scrim {
   position: absolute;
   inset: 0;
   background:
     linear-gradient(to bottom, var(--vp-c-bg) 0, transparent 120px),
-    linear-gradient(to right, color-mix(in srgb, var(--vp-c-bg) var(--wm-scrim), transparent) 26%, transparent 62%);
+    linear-gradient(to right, color-mix(in srgb, var(--vp-c-bg) var(--m3-scrim), transparent) 26%, transparent 62%);
 }
 @media (max-width: 959px) {
-  .wm-universe-scrim {
+  .m3-universe-scrim {
     background:
-      linear-gradient(to bottom, var(--vp-c-bg) 0, color-mix(in srgb, var(--vp-c-bg) var(--wm-scrim), transparent) 90px 400px, color-mix(in srgb, var(--vp-c-bg) 40%, transparent) 75%);
+      linear-gradient(to bottom, var(--vp-c-bg) 0, color-mix(in srgb, var(--vp-c-bg) var(--m3-scrim), transparent) 90px 400px, color-mix(in srgb, var(--vp-c-bg) 40%, transparent) 75%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wm-universe-stage { transition: none; }
+  .m3-universe-stage { transition: none; }
 }
 </style>

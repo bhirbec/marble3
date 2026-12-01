@@ -1,7 +1,7 @@
 import { bounds, project, quads, type Box } from './iso';
 
 /* The feature cards' small isometric objects, drawn like the logo so each style restyles them
-   (--wm-icon-* in custom.css). */
+   (--m3-icon-* in custom.css). */
 
 const S = 10;
 
@@ -13,7 +13,7 @@ const icon = (boxes: Box[], extra = '', room: Box[] = []) => {
   const body = quads(boxes, S)
     .map((q) => `<path class="${q.face[0]}${q.box.accent ? ' a' : ''}" d="${q.d}"/>`)
     .join('');
-  return `<svg class="wm-icon" viewBox="${ox.toFixed(1)} ${oy.toFixed(1)} ${side.toFixed(1)} ${side.toFixed(1)}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g stroke-width="0.7" stroke-linejoin="round">${body}${extra}</g></svg>`;
+  return `<svg class="m3-icon" viewBox="${ox.toFixed(1)} ${oy.toFixed(1)} ${side.toFixed(1)} ${side.toFixed(1)}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g stroke-width="0.7" stroke-linejoin="round">${body}${extra}</g></svg>`;
 };
 
 const ball = (at: [number, number, number], r: number) => {

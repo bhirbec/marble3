@@ -67,21 +67,21 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="root" class="wm-stage" :data-status="status">
-    <div ref="screen" class="wm-stage-screen" />
+  <div ref="root" class="m3-stage" :data-status="status">
+    <div ref="screen" class="m3-stage-screen" />
     <!-- The whole scene opens the game too; the visible, focusable control is the Play button. -->
-    <a class="wm-stage-cover" :href="playUrl" tabindex="-1" aria-hidden="true" />
-    <div v-if="status !== 'ready'" class="wm-stage-status" role="status">
+    <a class="m3-stage-cover" :href="playUrl" tabindex="-1" aria-hidden="true" />
+    <div v-if="status !== 'ready'" class="m3-stage-status" role="status">
       <template v-if="status === 'nowebgl'">This example needs WebGL, which this browser has turned off.</template>
       <template v-else-if="status === 'error'">This example failed to start.</template>
-      <template v-else><span class="wm-stage-spinner" aria-hidden="true" />Building the world…</template>
+      <template v-else><span class="m3-stage-spinner" aria-hidden="true" />Building the world…</template>
     </div>
-    <div class="wm-stage-actions">
-      <a class="wm-play" :href="playUrl" :aria-label="`Play ${entry?.title ?? id}`">
+    <div class="m3-stage-actions">
+      <a class="m3-play" :href="playUrl" :aria-label="`Play ${entry?.title ?? id}`">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
         Play
       </a>
-      <a v-if="tutorialUrl" class="wm-play wm-tutorial" :href="tutorialUrl" :aria-label="`Tutorial: build ${entry?.title ?? id}`">
+      <a v-if="tutorialUrl" class="m3-play m3-tutorial" :href="tutorialUrl" :aria-label="`Tutorial: build ${entry?.title ?? id}`">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zm16 0h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
         Tutorial
       </a>
@@ -91,36 +91,36 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.wm-stage {
+.m3-stage {
   position: relative;
   width: 100%;
   margin: 16px 0;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: var(--wm-border-width) solid var(--wm-card-border);
-  border-radius: var(--wm-radius);
+  border: var(--m3-border-width) solid var(--m3-card-border);
+  border-radius: var(--m3-radius);
   background: #05060c;
-  box-shadow: var(--wm-card-shadow);
+  box-shadow: var(--m3-card-shadow);
 }
 @media (max-width: 639px) {
-  .wm-stage { aspect-ratio: 4 / 3; }
+  .m3-stage { aspect-ratio: 4 / 3; }
 }
 /* The scene is only a picture of the game here: clicks go to the link over it. */
-.wm-stage-screen { position: absolute; inset: 0; pointer-events: none; }
-.wm-stage-cover { position: absolute; inset: 0; cursor: pointer; }
-.wm-stage-actions {
+.m3-stage-screen { position: absolute; inset: 0; pointer-events: none; }
+.m3-stage-cover { position: absolute; inset: 0; cursor: pointer; }
+.m3-stage-actions {
   position: absolute;
   left: 14px;
   bottom: 14px;
   display: flex;
   gap: 10px;
 }
-.wm-play {
+.m3-play {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 9px 18px 9px 14px;
-  border-radius: var(--wm-radius-sm);
+  border-radius: var(--m3-radius-sm);
   background: var(--vp-button-brand-bg);
   box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.6);
   color: var(--vp-button-brand-text) !important;
@@ -128,12 +128,12 @@ onUnmounted(() => {
   text-decoration: none !important;
   transition: background 0.2s, transform 0.2s;
 }
-.wm-play:hover { background: var(--vp-button-brand-hover-bg); transform: translateY(-1px); }
-.wm-play:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px var(--vp-c-brand-1); }
-.wm-play svg { width: 16px; height: 16px; }
-.wm-tutorial { background: rgba(10, 12, 22, 0.78); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff !important; }
-.wm-tutorial:hover { background: rgba(10, 12, 22, 0.92); }
-.wm-stage-status {
+.m3-play:hover { background: var(--vp-button-brand-hover-bg); transform: translateY(-1px); }
+.m3-play:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px var(--vp-c-brand-1); }
+.m3-play svg { width: 16px; height: 16px; }
+.m3-tutorial { background: rgba(10, 12, 22, 0.78); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff !important; }
+.m3-tutorial:hover { background: rgba(10, 12, 22, 0.92); }
+.m3-stage-status {
   position: absolute;
   inset: 0;
   display: flex;
@@ -146,18 +146,18 @@ onUnmounted(() => {
   text-align: center;
   pointer-events: none;
 }
-.wm-stage-spinner {
+.m3-stage-spinner {
   width: 16px;
   height: 16px;
   border: 2px solid rgba(255, 255, 255, 0.25);
   border-top-color: #fff;
   border-radius: 50%;
-  animation: wm-spin 0.9s linear infinite;
+  animation: m3-spin 0.9s linear infinite;
 }
-@keyframes wm-spin { to { transform: rotate(360deg); } }
+@keyframes m3-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .wm-stage-spinner { animation: none; }
-  .wm-play { transition: none; }
-  .wm-play:hover { transform: none; }
+  .m3-stage-spinner { animation: none; }
+  .m3-play { transition: none; }
+  .m3-play:hover { transform: none; }
 }
 </style>

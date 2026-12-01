@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
-import type { BaseGame, FPS } from 'wasmotion';
-import { Player, type PlayerOptions } from 'wasmotion/player';
+import type { BaseGame, FPS } from 'marble3';
+import { Player, type PlayerOptions } from 'marble3/player';
 
 // Player puts the camera 1.1 above its capsule's centre (player.ts, eyeOffset).
 const EYE_ABOVE_CENTRE = 1.1;

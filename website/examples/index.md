@@ -1,18 +1,18 @@
 # Examples
 
 Every preview on this page is **the real engine, running in the page**: the site consumes
-`wasmotion` as an npm package the way your app would, and nothing is a video. Previews start on
+`marble3` as an npm package the way your app would, and nothing is a video. Previews start on
 their own as you scroll to them and pause when you scroll away (two draw at a time, one on a
 phone). **Play**, on each preview, opens the game on a page of its own: the whole window, with
 the controls in your hands.
 
 Each example is one directory under
-[`website/demos/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos) exporting `mount`,
-the small contract this page embeds; its [README](https://github.com/bhirbec/wasmotion/blob/main/website/demos/README.md)
+[`website/demos/`](https://github.com/bhirbec/marble3/tree/main/website/demos) exporting `mount`,
+the small contract this page embeds; its [README](https://github.com/bhirbec/marble3/blob/main/website/demos/README.md)
 explains it. At its core every one is still the engine's whole integration story: build a world,
 `start()` it, mount the element it returns.
 
-<span id="block-world" class="wm-anchor-alias"></span>
+<span id="block-world" class="m3-anchor-alias"></span>
 
 ## Voxel world {#voxel-world}
 
@@ -23,7 +23,7 @@ Grass blocks hanging at every height up to 210 under a pale blue sky, over a flo
 and **R** brings you back. The **Terrain** panel reshapes it: width, seed, the terrain noise, and
 each ore's scarcity and scale.
 
-**Source:** [`website/demos/voxel-world/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/voxel-world): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/voxel-world/index.ts) (the world), [`materials.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/voxel-world/materials.ts) (the blocks and ore veins), [`panel.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/voxel-world/panel.ts) (the terrain panel), [`credits.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/voxel-world/credits.ts) (whose textures they are); the six block tiles in [`assets/blocks/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/voxel-world/assets/blocks).
+**Source:** [`website/demos/voxel-world/`](https://github.com/bhirbec/marble3/tree/main/website/demos/voxel-world): [`index.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/voxel-world/index.ts) (the world), [`materials.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/voxel-world/materials.ts) (the blocks and ore veins), [`panel.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/voxel-world/panel.ts) (the terrain panel), [`credits.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/voxel-world/credits.ts) (whose textures they are); the six block tiles in [`assets/blocks/`](https://github.com/bhirbec/marble3/tree/main/website/demos/voxel-world/assets/blocks).
 
 Things to notice:
 
@@ -45,7 +45,7 @@ Way, the Moon circling Earth, a satellite circling with it, and Voyager 1 far ou
 planets. Nothing is to scale — distances follow the square root of the real ones — so every planet
 is a walk away. Press **Play**, walk out to one, aim and click for its facts.
 
-**Source:** [`website/demos/solar-system/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/solar-system): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/index.ts) (the world), [`bodies.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/bodies.ts) (the planets, spacecraft and their facts), [`planet.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/planet.ts) (a planet), [`prop.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/prop.ts) (a spacecraft model), [`info-card.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/info-card.ts) (the facts card), [`credits.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/solar-system/credits.ts) (whose assets these are); textures, sky and models in [`assets/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/solar-system/assets).
+**Source:** [`website/demos/solar-system/`](https://github.com/bhirbec/marble3/tree/main/website/demos/solar-system): [`index.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/index.ts) (the world), [`bodies.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/bodies.ts) (the planets, spacecraft and their facts), [`planet.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/planet.ts) (a planet), [`prop.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/prop.ts) (a spacecraft model), [`info-card.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/info-card.ts) (the facts card), [`credits.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/credits.ts) (whose assets these are); textures, sky and models in [`assets/`](https://github.com/bhirbec/marble3/tree/main/website/demos/solar-system/assets).
 
 
 Things to notice:
@@ -65,7 +65,7 @@ A field of grey voxel rubble under the Milky Way, the sky slowly wheeling overhe
 of diamonds tumbling onto the rock. Press **Play**, walk over one or aim at it and click to pick it
 up. Every fifth find doubles your speed, and when the field is empty another shower falls.
 
-**Source:** [`website/demos/asteroid-world/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/asteroid-world): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/index.ts) (the world), [`diamond.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/diamond.ts) (a diamond), [`materials.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/materials.ts) (the rubble), [`credits.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/asteroid-world/credits.ts) (whose sky it is); the sky in [`assets/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/asteroid-world/assets).
+**Source:** [`website/demos/asteroid-world/`](https://github.com/bhirbec/marble3/tree/main/website/demos/asteroid-world): [`index.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-world/index.ts) (the world), [`diamond.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-world/diamond.ts) (a diamond), [`materials.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-world/materials.ts) (the rubble), [`credits.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-world/credits.ts) (whose sky it is); the sky in [`assets/`](https://github.com/bhirbec/marble3/tree/main/website/demos/asteroid-world/assets).
 
 
 Things to notice:
@@ -88,7 +88,7 @@ rocket launcher and a laser. Clear a wave and you heal; a bigger one follows. **
 the preview, opens [Build an FPS](/tutorials/build-an-fps/), which builds a smaller version of
 this game in seven chapters.
 
-**Source:** [`website/demos/quick-fps/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/quick-fps): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/index.ts) (the world), [`terrain.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/terrain.ts) (the arena), [`combat.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/combat.ts) (shooting and waves), [`enemy.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/enemy.ts) and [`flying-enemy.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/flying-enemy.ts) (the enemies), [`weapon.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/weapon.ts) (the guns), [`hud.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/hud.ts) (the screen), [`credits.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/quick-fps/credits.ts) (whose guns they are); the models in [`assets/guns/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/quick-fps/assets/guns).
+**Source:** [`website/demos/quick-fps/`](https://github.com/bhirbec/marble3/tree/main/website/demos/quick-fps): [`index.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/index.ts) (the world), [`terrain.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/terrain.ts) (the arena), [`combat.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/combat.ts) (shooting and waves), [`enemy.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/enemy.ts) and [`flying-enemy.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/flying-enemy.ts) (the enemies), [`weapon.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/weapon.ts) (the guns), [`hud.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/hud.ts) (the screen), [`credits.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/credits.ts) (whose guns they are); the models in [`assets/guns/`](https://github.com/bhirbec/marble3/tree/main/website/demos/quick-fps/assets/guns).
 
 Things to notice:
 
@@ -107,7 +107,7 @@ The board-game recipe: a `Game` looked at from above and the slot-based HUD doin
 a score line up top, a blinking hint, a button below the board, and a dialog when you win. Press
 **Play** to score.
 
-**Source:** [`website/demos/board-scene/`](https://github.com/bhirbec/wasmotion/tree/main/website/demos/board-scene): [`index.ts`](https://github.com/bhirbec/wasmotion/blob/main/website/demos/board-scene/index.ts) (the whole game).
+**Source:** [`website/demos/board-scene/`](https://github.com/bhirbec/marble3/tree/main/website/demos/board-scene): [`index.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/board-scene/index.ts) (the whole game).
 
 
 Things to notice:

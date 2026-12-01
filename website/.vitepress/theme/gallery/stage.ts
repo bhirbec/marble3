@@ -1,4 +1,4 @@
-import { disposeGame, type FPS } from 'wasmotion';
+import { disposeGame, type FPS } from 'marble3';
 
 import type { ExampleWorld, MountExample } from '../../../demos/example';
 import { enlist, oneAtATime, rebalance } from './budget';

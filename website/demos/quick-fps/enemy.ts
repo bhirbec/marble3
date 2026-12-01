@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import * as bullet from 'wasmotion/bullet';
+import * as bullet from 'marble3/bullet';
 
-import { CharacterEntity } from 'wasmotion/entity';
+import { CharacterEntity } from 'marble3/entity';
 import { HealthBar } from './health-bar';
-import type { FPS } from 'wasmotion';
-import type { Player } from 'wasmotion/player';
+import type { FPS } from 'marble3';
+import type { Player } from 'marble3/player';
 
 const RED_HP = 3; // the baseline; other kinds are multiples of this
 

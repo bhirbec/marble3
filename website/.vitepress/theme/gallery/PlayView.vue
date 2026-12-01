@@ -41,7 +41,7 @@ onMounted(async () => {
   touch.value = matchMedia('(pointer: coarse)').matches;
   canFull.value = !!document.fullscreenEnabled;
   document.addEventListener('fullscreenchange', syncFull);
-  document.documentElement.classList.add('wm-playing');
+  document.documentElement.classList.add('m3-playing');
   if (!hasWebGL()) { status.value = 'nowebgl'; return; }
   try {
     const [{ mountStage }, mount] = await Promise.all([import('./stage'), loadExample(props.id)]);
@@ -60,43 +60,43 @@ onUnmounted(() => {
   gone = true;
   stage?.dispose();
   document.removeEventListener('fullscreenchange', syncFull);
-  document.documentElement.classList.remove('wm-playing');
+  document.documentElement.classList.remove('m3-playing');
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 });
 </script>
 
 <template>
-  <main class="wm-play-view">
-    <div ref="screen" class="wm-play-screen" />
-    <div v-if="status !== 'ready'" class="wm-play-status" role="status">
+  <main class="m3-play-view">
+    <div ref="screen" class="m3-play-screen" />
+    <div v-if="status !== 'ready'" class="m3-play-status" role="status">
       <template v-if="status === 'nowebgl'">This game needs WebGL, which this browser has turned off.</template>
       <template v-else-if="status === 'error'">This game failed to start.</template>
       <template v-else>Building the world…</template>
     </div>
-    <header class="wm-play-bar">
-      <a class="wm-play-btn" :href="withBase(`/examples/#${id}`)">
+    <header class="m3-play-bar">
+      <a class="m3-play-btn" :href="withBase(`/examples/#${id}`)">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         Back
       </a>
       <h1>{{ entry?.title ?? id }}</h1>
-      <button v-if="canFull" type="button" class="wm-play-btn" :aria-pressed="isFull" @click="toggleFull">
+      <button v-if="canFull" type="button" class="m3-play-btn" :aria-pressed="isFull" @click="toggleFull">
         {{ isFull ? 'Exit full screen' : 'Full screen' }}
       </button>
     </header>
     <CreditsButton v-if="status === 'ready'" :id="id" />
-    <p v-if="status === 'ready' && entry" class="wm-play-help">{{ touch ? entry.controls.touch : entry.controls.desktop }}</p>
+    <p v-if="status === 'ready' && entry" class="m3-play-help">{{ touch ? entry.controls.touch : entry.controls.desktop }}</p>
   </main>
 </template>
 
 <style scoped>
-.wm-play-view {
+.m3-play-view {
   position: fixed;
   inset: 0;
   background: #05060c;
   color: #fff;
 }
-.wm-play-screen { position: absolute; inset: 0; }
-.wm-play-status {
+.m3-play-screen { position: absolute; inset: 0; }
+.m3-play-status {
   position: absolute;
   inset: 0;
   display: grid;
@@ -104,7 +104,7 @@ onUnmounted(() => {
   font-size: 15px;
   color: #d9dbea;
 }
-.wm-play-bar {
+.m3-play-bar {
   position: absolute;
   top: 12px;
   left: 12px;
@@ -115,22 +115,22 @@ onUnmounted(() => {
   gap: 12px;
   pointer-events: none;
 }
-.wm-play-bar > * { pointer-events: auto; }
-.wm-play-bar h1 {
+.m3-play-bar > * { pointer-events: auto; }
+.m3-play-bar h1 {
   margin: 0 auto 0 4px;
-  font: 600 15px/1 var(--wm-font-display);
-  letter-spacing: var(--wm-display-tracking);
+  font: 600 15px/1 var(--m3-font-display);
+  letter-spacing: var(--m3-display-tracking);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
   pointer-events: none;
 }
-.wm-play-btn {
+.m3-play-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 34px;
   padding: 0 12px;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: var(--wm-radius-sm);
+  border-radius: var(--m3-radius-sm);
   background: rgba(10, 12, 22, 0.75);
   color: #fff;
   font: 600 13px/1 var(--vp-font-family-base);
@@ -138,11 +138,11 @@ onUnmounted(() => {
   cursor: pointer;
   backdrop-filter: blur(6px);
 }
-.wm-play-btn:hover { background: rgba(10, 12, 22, 0.95); }
-.wm-play-btn:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
-.wm-play-btn svg { width: 16px; height: 16px; }
+.m3-play-btn:hover { background: rgba(10, 12, 22, 0.95); }
+.m3-play-btn:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
+.m3-play-btn svg { width: 16px; height: 16px; }
 /* The engine's HUD starts under the bar (stage.ts); the controls note sits at the right, then fades. */
-.wm-play-help {
+.m3-play-help {
   position: absolute;
   top: 56px;
   right: 12px;
@@ -156,10 +156,10 @@ onUnmounted(() => {
   line-height: 1.35;
   text-align: right;
   pointer-events: none;
-  animation: wm-fade 8s forwards;
+  animation: m3-fade 8s forwards;
 }
-@keyframes wm-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes m3-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
-  .wm-play-help { animation-duration: 0.01s; animation-delay: 8s; }
+  .m3-play-help { animation-duration: 0.01s; animation-delay: 8s; }
 }
 </style>

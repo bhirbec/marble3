@@ -5,10 +5,10 @@ Swap the fixed camera for someone who can walk, and give them a crosshair.
 ```ts
 // src/game.ts
 import * as THREE from 'three';
-import { FPS } from 'wasmotion';
-import { LookAtCursor } from 'wasmotion/cursor'; // [!code ++]
-import { defaultLights } from 'wasmotion/lights';
-import { Player } from 'wasmotion/player'; // [!code ++]
+import { FPS } from 'marble3';
+import { LookAtCursor } from 'marble3/cursor'; // [!code ++]
+import { defaultLights } from 'marble3/lights';
+import { Player } from 'marble3/player'; // [!code ++]
 
 import { buildArena, sunset } from './arena';
 

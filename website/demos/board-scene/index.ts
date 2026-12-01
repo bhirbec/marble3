@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
-import { Game } from 'wasmotion';
-import { defaultLights } from 'wasmotion/lights';
-import { stageBackdrop } from 'wasmotion/backdrop';
+import { Game } from 'marble3';
+import { defaultLights } from 'marble3/lights';
+import { stageBackdrop } from 'marble3/backdrop';
 
 import type { MountExample } from '../example';
 

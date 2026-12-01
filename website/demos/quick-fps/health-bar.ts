@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import { WorldLabel } from 'wasmotion/world-label';
+import { WorldLabel } from 'marble3/world-label';
 
 /* A floating health bar that hovers over an enemy: a billboard WorldLabel (faces the camera and is
    occluded by walls) whose dark body is the track and whose coloured fill tracks a 0..1 fraction

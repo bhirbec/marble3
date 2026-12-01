@@ -1,5 +1,5 @@
 {
-  "name": "wasmotion-website",
+  "name": "marble3-website",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "wasmotion": "file:..",
+    "marble3": "file:..",
     "three": "^0.163.0"
   },
   "devDependencies": {

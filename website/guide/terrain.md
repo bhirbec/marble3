@@ -1,6 +1,6 @@
 # Voxel terrain
 
-`VoxelTerrain` (from `wasmotion/terrain/voxels`) generates a blocky heightfield from
+`VoxelTerrain` (from `marble3/terrain/voxels`) generates a blocky heightfield from
 simplex noise and keeps its physics affordable by **streaming bodies around moving
 entities** instead of materializing a rigid body per block.
 
@@ -56,5 +56,5 @@ a live visualization of the physics working set, useful for debugging and tests.
 
 ## Grid
 
-`Grid` (from `wasmotion/terrain/grid`) is the trivial cousin: a flat static plane with a
+`Grid` (from `marble3/terrain/grid`) is the trivial cousin: a flat static plane with a
 `GridHelper`, the right floor for demos and playgrounds.
