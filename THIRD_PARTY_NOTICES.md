@@ -1,14 +1,14 @@
 # Third-party notices
 
-The published package embeds a copy of **bullet-ts** in `dist/bullet/` — its ESM entry, type
+The published package embeds a copy of **ammo-ts** in `dist/bullet/` — its ESM entry, type
 definitions, the ammo.js Emscripten glue (`ammo.wasm.js`) and the WebAssembly binary
-(`ammo.wasm.wasm`) — copied unmodified from https://github.com/bhirbec/bullet-ts at the version
+(`ammo.wasm.wasm`) — copied unmodified from https://github.com/bhirbec/ammo-ts at the version
 pinned in this repository's `package.json` (`scripts/embed-bullet.mjs`). Three.js is not
 embedded; it is an ordinary dependency.
 
-## bullet-ts
+## ammo-ts
 
-https://github.com/bhirbec/bullet-ts — fork of https://github.com/giniedp/ammojs-typed.
+https://github.com/bhirbec/ammo-ts — fork of https://github.com/giniedp/ammojs-typed.
 MIT License; the full text is in `dist/bullet/LICENSE.md`.
 
 > Copyright (c) 2023 Alexander Gräfenstein

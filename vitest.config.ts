@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 // Two projects:
-//  - unit: node + jsdom. Everything that needs no WebGLRenderer, physics included: bullet-ts
+//  - unit: node + jsdom. Everything that needs no WebGLRenderer, physics included: ammo-ts
 //    loads its WASM under node once tests/unit/setup.mjs has run.
 //  - browser: real chromium via playwright, for the code paths that construct a
 //    WebGLRenderer (BaseGame/Game/FPS) — jsdom has no WebGL context.
@@ -14,7 +14,7 @@ export default defineConfig({
           environment: 'jsdom',
           include: ['tests/unit/**/*.test.ts'],
           setupFiles: ['tests/unit/setup.mjs'],
-          // The embedded bullet-ts (src/bullet) must be imported by node itself: vite-node's module
+          // The embedded ammo-ts (src/bullet) must be imported by node itself: vite-node's module
           // wrapper defines `module`, which sends the Emscripten glue down its CommonJS export path.
           server: { deps: { external: [/\/src\/bullet\//] } },
         },

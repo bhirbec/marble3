@@ -40,7 +40,7 @@ export function createWorld() {
 
 export type World = ReturnType<typeof createWorld>;
 
-/* bullet-ts exposes no body count, so count through the world's own add/remove. */
+/* ammo-ts exposes no body count, so count through the world's own add/remove. */
 export function countBodies(world: World['world']) {
   const counts = { live: 0, added: 0 };
   const add = world.addRigidBody.bind(world);

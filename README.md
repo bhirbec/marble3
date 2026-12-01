@@ -38,7 +38,7 @@ npm install marble3      # or: yarn add marble3
 ```
 
 One package: `three` and `@types/three` (0.163) install with it, and the physics — a copy of
-[bullet-ts](https://github.com/bhirbec/bullet-ts) with its WebAssembly binary — ships inside it
+[ammo-ts](https://github.com/bhirbec/ammo-ts) with its WebAssembly binary — ships inside it
 as `dist/bullet/` (also importable as `marble3/bullet`). Importing the engine loads the WASM
 through a top-level `await`; there is no init call and no file to copy.
 
@@ -71,7 +71,7 @@ every subpath is the same. wasmotion.com no longer serves the site.
 
 | Path | What |
 | --- | --- |
-| `src/` | the engine (published as `dist/` + `src/`); `src/bullet/` is the generated bullet-ts copy |
+| `src/` | the engine (published as `dist/` + `src/`); `src/bullet/` is the generated ammo-ts copy |
 | `tests/unit/` | vitest, node + jsdom — what needs no WebGL: physics, entities, player and controls, cursors, terrain streaming, HUD |
 | `tests/browser/` | vitest browser mode (chromium) — the `FPS`/`Game` loop and lifecycle, canvas labels, more physics and terrain |
 | `website/` | VitePress docs site with live demos, deployed to GitHub Pages at marble3.dev |
@@ -110,7 +110,7 @@ repository's source and never needs the registry, published or not.
 
 ## Publishing to npm
 
-`npm run build` copies the pinned `bullet-ts` devDependency into `src/bullet/` (gitignored, for
+`npm run build` copies the pinned `ammo-ts` devDependency into `src/bullet/` (gitignored, for
 typecheck and tests) and `dist/bullet/` (published); `THIRD_PARTY_NOTICES.md` carries its
 licenses. To release:
 

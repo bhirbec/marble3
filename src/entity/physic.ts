@@ -14,7 +14,7 @@ const scratchVec = new bullet.btVector3(0, 0, 0);
 
 /**
  * A collision shape that carries the id of the entity owning it, so a ray or contact hit can be
- * resolved back to that entity. bullet-ts adds the two methods to every shape at runtime.
+ * resolved back to that entity. ammo-ts adds the two methods to every shape at runtime.
  */
 export type EntityShape = bullet.btCollisionShape & {
   getEntityId(): string;

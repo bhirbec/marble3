@@ -19,7 +19,7 @@ home:
     - k: Rendering
       v: <a href="https://threejs.org" target="_blank" rel="noreferrer">Three.js</a>
     - k: Physics
-      v: <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a>, WebAssembly
+      v: <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> via <a href="https://github.com/kripken/ammo.js" target="_blank" rel="noreferrer">Ammo.js</a> + <a href="https://github.com/bhirbec/ammo-ts" target="_blank" rel="noreferrer">ammo-ts</a>
     - k: Licence
       v: MIT
   # What each art direction's live scene is, under it.
@@ -37,7 +37,7 @@ cards:
     details: new FPS(), add entities, start(player) — you get back a container element. Mount it anywhere; disposeGame(el) tears everything down, physics included.
   - key: physics
     title: Bullet physics in WebAssembly
-    details: Dynamic bodies, a velocity-based character controller, raycasts and collision callbacks, on the <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> engine compiled to WASM. Box, Sphere, convex hulls and static meshes.
+    details: Dynamic bodies, a velocity-based character controller, raycasts and collision callbacks, on the <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> engine, compiled to WASM by <a href="https://github.com/kripken/ammo.js" target="_blank" rel="noreferrer">Ammo.js</a> and typed by <a href="https://github.com/bhirbec/ammo-ts" target="_blank" rel="noreferrer">ammo-ts</a>. Box, Sphere, convex hulls and static meshes.
   - key: input
     title: Desktop and touch, same game
     details: Pointer-lock WASD on desktop; a stick, swipe-look and jump button on phones. The Player picks the right controller by itself.
@@ -87,20 +87,20 @@ The [Asteroid world](/examples/#asteroid-world) example, running on the engine r
 
 <ExampleStage id="asteroid-world" />
 
-## Physics: Bullet, compiled to WebAssembly
+## Physics: Bullet, through Ammo.js and ammo-ts
 
-[Bullet](https://github.com/bulletphysics/bullet3) is the C++ physics engine;
-[ammo.js](https://github.com/kripken/ammo.js) compiles it to WebAssembly with Emscripten.
-Marble3 gets it through **[bullet-ts](https://github.com/bhirbec/bullet-ts)**, its companion
-project, maintained by the same author: the ammo.js WASM build packaged as one typed ESM namespace
-that boots its WASM with a top-level `await`, so it is ready before any importer runs. Marble3
-ships a copy of it inside the package, as `marble3/bullet` — there is nothing else to install
-or initialise.
+Marble3's physics engine is [Bullet](https://github.com/bulletphysics/bullet3), the C++ engine.
+It reaches the browser through [Ammo.js](https://github.com/kripken/ammo.js), which compiles Bullet
+to WebAssembly with Emscripten, and reaches TypeScript through
+**[ammo-ts](https://github.com/bhirbec/ammo-ts)**, its companion project by the same author:
+TypeScript bindings for Ammo.js, packaged as one typed ESM namespace that boots the WASM with a
+top-level `await`, so it is ready before any importer runs. Marble3 ships a copy of ammo-ts inside
+the package, as `marble3/bullet` — there is nothing else to install or initialise.
 
 On top of that, Marble3 builds and frees the dynamics world, turns entities into rigid bodies,
 and adds the character controller, raycasts and collision callbacks — while `fps.world` stays
 the real `btDiscreteDynamicsWorld` for anything the wrappers don't cover. See
 [Physics](/guide/physics).
 
-bullet-ts is a fork of [giniedp/ammojs-typed](https://github.com/giniedp/ammojs-typed) (MIT);
-[Bullet](https://github.com/bulletphysics/bullet3) and ammo.js are under the zlib license. Marble3 itself is MIT.
+ammo-ts is a fork of [giniedp/ammojs-typed](https://github.com/giniedp/ammojs-typed) (MIT);
+[Bullet](https://github.com/bulletphysics/bullet3) and Ammo.js are under the zlib license. Marble3 itself is MIT.
