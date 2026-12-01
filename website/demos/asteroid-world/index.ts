@@ -2,7 +2,6 @@ import * as THREE from 'three';
 
 import { FPS } from 'marble3';
 import { LookAtCursor } from 'marble3/cursor';
-import { GraphicEntity } from 'marble3/entity';
 import { defaultLights } from 'marble3/lights';
 import type { Player } from 'marble3/player';
 import { VoxelTerrain } from 'marble3/terrain/voxels';
@@ -10,6 +9,7 @@ import { VoxelTerrain } from 'marble3/terrain/voxels';
 import { playerAtCamera, type MountExample } from '../example';
 import { Diamond } from './diamond';
 import { rubble } from './materials';
+import { MilkyWay } from './sky';
 
 /* Asteroid world: a field of grey voxel rubble under the Milky Way, the sky slowly wheeling
    overhead, and cut diamonds to collect. Every fifth find doubles your speed. */
@@ -19,36 +19,13 @@ const SIZE = 128;
 const WAVE = 12;
 const TOUR_RADIUS = 34;
 
-const sky = import.meta.glob<string>('./assets/milkyway/*.webp', { eager: true, query: '?url', import: 'default' });
-const milkyWay = () => {
-  const faces = ['left', 'right', 'up', 'down', 'front', 'back'].map((f) => sky[`./assets/milkyway/${f}.webp`]);
-  const cube = new THREE.CubeTextureLoader().load(faces);
-  cube.colorSpace = THREE.SRGBColorSpace;
-  return cube;
-};
-
-/** The sky: tipped over a third of a turn, then drifting slowly round every axis. */
-class WheelingSky extends GraphicEntity {
-  constructor(private scene: THREE.Scene) {
-    super();
-    scene.backgroundRotation.set(Math.PI / 3, 0, 0);
-  }
-
-  update(delta = 0) {
-    const r = this.scene.backgroundRotation;
-    const step = Math.min(delta, 0.1) * 0.005;
-    r.set(r.x + step, r.y + step, r.z + step);
-  }
-}
-
 export const mount: MountExample = () => {
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 4000);
   const fps = new FPS();
-  const background = milkyWay();
-  fps.scene.background = background;
-  fps.scene.environment = background; // what the diamonds' facets reflect
+  const sky = new MilkyWay();
+  fps.add(sky);
+  fps.scene.environment = sky.texture; // what the diamonds' facets reflect
   fps.scene.add(defaultLights());
-  fps.add(new WheelingSky(fps.scene));
 
   // VoxelTerrain's own noise defaults, streamed around everything that moves.
   const materials = rubble();
@@ -132,7 +109,6 @@ export const mount: MountExample = () => {
     dispose() {
       // The terrain leaves its materials to their owner.
       clearTimeout(bannerTimer);
-      background.dispose();
       for (const m of Object.values(materials.types)) m.dispose();
     },
   };

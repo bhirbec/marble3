@@ -2,14 +2,59 @@ import { defineConfig } from 'vitepress';
 
 import typedocSidebar from '../reference/typedoc-sidebar.json';
 import { MOVED } from '../tutorials/build-an-fps/[moved].paths';
+import { ARTS, DEFAULT_ART, STORAGE_KEY } from './theme/art/ids';
 import { RENAMED } from './theme/gallery/entries';
 
 const SITE = 'https://marble3.dev';
-// Sets <html data-art> before first paint (theme/art/directions.ts owns the list and the key).
-const artScript = `(()=>{const ids=['prism','blueprint','arcade','paper','nebula'];let a=new URLSearchParams(location.search).get('art');try{a=ids.includes(a)?a:localStorage.getItem('marble3-art')}catch{}document.documentElement.dataset.art=ids.includes(a)?a:'prism'})()`;
+// Sets <html data-art>, and the tab's icon to match, before first paint.
+const artScript = `(()=>{const ids=${JSON.stringify(ARTS.map((a) => a.id))};let a=new URLSearchParams(location.search).get('art');try{a=ids.includes(a)?a:localStorage.getItem('${STORAGE_KEY}')}catch{}a=ids.includes(a)?a:'${DEFAULT_ART}';document.documentElement.dataset.art=a;document.querySelector('link[rel="icon"]').href='/brand/'+a+'.svg'})()`;
 
 const description =
   'Marble3 is a lightweight 3D game engine for small web games: TypeScript on Three.js, with Bullet physics compiled to WebAssembly.';
+
+
+type Head = [string, Record<string, string>, string?][];
+
+/* The homepage's first 3D frame needs four chunks the page itself only asks for once it has
+   hydrated: fetch them alongside it. Which scene is the visitor's saved style, known only in the
+   browser, so a script adds that one. VitePress hands transformHead no chunk names, so a plugin
+   notes them as the client bundle is written. */
+const HERO_CHUNKS = ['core', 'kit', 'three.module', ...ARTS.map((a) => a.id)];
+const heroChunks: Record<string, string> = {};
+const noteHeroChunks = {
+  name: 'm3-hero-chunks',
+  generateBundle(options: { dir?: string }, bundle: Record<string, { type: string; name?: string; fileName: string }>) {
+    if (options.dir?.includes('.temp')) return; // the server bundle
+    for (const chunk of Object.values(bundle)) {
+      if (chunk.type === 'chunk' && chunk.name && HERO_CHUNKS.includes(chunk.name)) heroChunks[chunk.name] = `/${chunk.fileName}`;
+    }
+  },
+};
+const heroPreloads = (): Head => {
+  const scenes = Object.fromEntries(ARTS.map((a) => [a.id, heroChunks[a.id]]));
+  return [
+    ...['core', 'kit', 'three.module'].flatMap((name): Head => (heroChunks[name] ? [['link', { rel: 'modulepreload', href: heroChunks[name] }]] : [])),
+    ['script', {}, `(()=>{const s=${JSON.stringify(scenes)}[document.documentElement.dataset.art];if(s){const l=document.createElement('link');l.rel='modulepreload';l.href=s;document.head.append(l)}})()`],
+  ];
+};
+
+const pageLinks = (pageData: { relativePath: string; title: string; params?: Record<string, string> }): Head => {
+  const moved = pageData.params?.movedTo;
+  if (moved) {
+    return [
+      ['meta', { 'http-equiv': 'refresh', content: `0; url=${moved}` }],
+      ['meta', { name: 'robots', content: 'noindex' }],
+      ['link', { rel: 'canonical', href: `${SITE}${moved}` }],
+    ];
+  }
+  const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '');
+  const url = `${SITE}/${path}`;
+  return [
+    ['link', { rel: 'canonical', href: url }],
+    ['meta', { property: 'og:url', content: url }],
+    ['meta', { property: 'og:title', content: pageData.title ? `${pageData.title} | Marble3` : 'Marble3' }],
+  ];
+};
 
 export default defineConfig({
   title: 'Marble3',
@@ -25,15 +70,15 @@ export default defineConfig({
       items.filter((i) => !i.url.startsWith('404') && !/^examples\/.+/.test(i.url) && !Object.keys(RENAMED).some((id) => i.url === `play/${id}`) && !Object.keys(MOVED).some((id) => i.url === `tutorials/build-an-fps/${id}`)),
   },
   head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `/brand/${DEFAULT_ART}.svg` }],
     ['script', {}, artScript],
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
     ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
-    ['meta', { name: 'theme-color', content: '#654ff0' }],
+    ['meta', { name: 'theme-color', content: '#060607' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Marble3' }],
     ['meta', { property: 'og:description', content: description }],
     ['meta', { property: 'og:image', content: `${SITE}/og.png` }],
-    ['meta', { property: 'og:image:alt', content: 'Marble3: three glass marbles beside the wordmark' }],
+    ['meta', { property: 'og:image:alt', content: 'Marble3: a glass marble splitting a ray of light, beside the name' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
   // Play pages (play/[id].md) have no heading to take a title from.
@@ -42,21 +87,7 @@ export default defineConfig({
   },
   transformHead({ pageData }) {
     if (pageData.relativePath === '404.md') return [];
-    const moved = pageData.params?.movedTo;
-    if (moved) {
-      return [
-        ['meta', { 'http-equiv': 'refresh', content: `0; url=${moved}` }],
-        ['meta', { name: 'robots', content: 'noindex' }],
-        ['link', { rel: 'canonical', href: `${SITE}${moved}` }],
-      ];
-    }
-    const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '');
-    const url = `${SITE}/${path}`;
-    return [
-      ['link', { rel: 'canonical', href: url }],
-      ['meta', { property: 'og:url', content: url }],
-      ['meta', { property: 'og:title', content: pageData.title ? `${pageData.title} | Marble3` : 'Marble3' }],
-    ];
+    return [...(pageData.relativePath === 'index.md' ? heroPreloads() : []), ...pageLinks(pageData)];
   },
   themeConfig: {
     siteTitle: '<span class="m3-word">Marble</span><span class="m3-num">3</span>',
@@ -123,6 +154,7 @@ export default defineConfig({
     },
   },
   vite: {
+    plugins: [noteHeroChunks],
     // VitePress runs Vite 5: the two settings the getting-started guide gives for Vite 7 or older.
     optimizeDeps: { exclude: ['marble3'] },
     build: { target: 'es2022' },

@@ -45,7 +45,7 @@ Way, the Moon circling Earth, a satellite circling with it, and Voyager 1 far ou
 planets. Nothing is to scale — distances follow the square root of the real ones — so every planet
 is a walk away. Press **Play**, walk out to one, aim and click for its facts.
 
-**Source:** [`website/demos/solar-system/`](https://github.com/bhirbec/marble3/tree/main/website/demos/solar-system): [`index.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/index.ts) (the world), [`bodies.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/bodies.ts) (the planets, spacecraft and their facts), [`planet.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/planet.ts) (a planet), [`prop.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/prop.ts) (a spacecraft model), [`info-card.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/info-card.ts) (the facts card), [`credits.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/credits.ts) (whose assets these are); textures, sky and models in [`assets/`](https://github.com/bhirbec/marble3/tree/main/website/demos/solar-system/assets).
+**Source:** [`website/demos/solar-system/`](https://github.com/bhirbec/marble3/tree/main/website/demos/solar-system): [`index.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/index.ts) (the world), [`bodies.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/bodies.ts) (the planets, spacecraft and their facts), [`planet.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/planet.ts) (a planet), [`prop.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/prop.ts) (a spacecraft model), [`info-card.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/info-card.ts) (the facts card), [`sky.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/sky.ts) (the sky), [`credits.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/solar-system/credits.ts) (whose assets these are); textures, sky and models in [`assets/`](https://github.com/bhirbec/marble3/tree/main/website/demos/solar-system/assets).
 
 
 Things to notice:
@@ -65,7 +65,7 @@ A field of grey voxel rubble under the Milky Way, the sky slowly wheeling overhe
 of diamonds tumbling onto the rock. Press **Play**, walk over one or aim at it and click to pick it
 up. Every fifth find doubles your speed, and when the field is empty another shower falls.
 
-**Source:** [`website/demos/asteroid-world/`](https://github.com/bhirbec/marble3/tree/main/website/demos/asteroid-world): [`index.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-world/index.ts) (the world), [`diamond.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-world/diamond.ts) (a diamond), [`materials.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-world/materials.ts) (the rubble), [`credits.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-world/credits.ts) (whose sky it is); the sky in [`assets/`](https://github.com/bhirbec/marble3/tree/main/website/demos/asteroid-world/assets).
+**Source:** [`website/demos/asteroid-world/`](https://github.com/bhirbec/marble3/tree/main/website/demos/asteroid-world): [`index.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-world/index.ts) (the world), [`diamond.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-world/diamond.ts) (a diamond), [`materials.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-world/materials.ts) (the rubble), [`sky.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-world/sky.ts) (the sky), [`credits.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-world/credits.ts) (whose sky it is); the sky in [`assets/`](https://github.com/bhirbec/marble3/tree/main/website/demos/asteroid-world/assets).
 
 
 Things to notice:
@@ -75,7 +75,9 @@ Things to notice:
   over it or clicking it.
 - The terrain streams collision bodies around every moving body, the diamonds included, so they
   land on it like the player does.
-- The sky is the scene's cube-texture background, turned with `scene.backgroundRotation`.
+- The sky is an entity of its own: a box round the camera whose shader shows the Milky Way
+  photograph without re-encoding it to sRGB, so the sky is black rather than grey, and turns it a
+  little every frame.
 
 ## Quick FPS {#quick-fps}
 

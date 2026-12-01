@@ -1,0 +1,323 @@
+/* Six art directions (html[data-art], theme/art/ids.ts), each in light and dark (VitePress's
+   .dark). A direction is the tokens below plus its homepage layout (home-<art>.css); components
+   read only the tokens. Text pairs keep at least 4.5:1 on their surface, and so does
+   --vp-c-brand-1 on --vp-c-bg. --m3-s* colour the hero scene, --m3-l* the logo. */
+
+:root {
+  --m3-font-display: var(--vp-font-family-base);
+  --m3-font-ui: var(--vp-font-family-base);
+  --m3-font-text: var(--vp-font-family-base);
+  --m3-display-weight: 700;
+  --m3-display-tracking: -0.01em;
+  --m3-display-case: none;
+  --m3-radius: 12px;
+  --m3-radius-sm: 8px;
+  --m3-border-width: 1px;
+  --m3-card-border: var(--vp-c-divider);
+  --m3-card-shadow: none;
+  --m3-on-brand: #fff;
+  --vp-button-brand-bg: var(--vp-c-brand-3);
+  --vp-button-brand-hover-bg: var(--vp-c-brand-2);
+  --vp-button-brand-active-bg: var(--vp-c-brand-2);
+  --vp-button-brand-text: var(--m3-on-brand);
+  --vp-button-brand-hover-text: var(--m3-on-brand);
+  --vp-button-brand-active-text: var(--m3-on-brand);
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-hover-border: transparent;
+  --vp-nav-bg-color: var(--vp-c-bg);
+  --vp-sidebar-bg-color: var(--vp-c-bg-alt);
+  --vp-c-gutter: var(--vp-c-divider);
+  --vp-c-border: var(--vp-c-divider);
+  --vp-c-text-3: color-mix(in srgb, var(--vp-c-text-2) 70%, var(--vp-c-bg));
+  --vp-c-default-soft: color-mix(in srgb, var(--vp-c-text-1) 8%, transparent);
+  --vp-code-block-bg: var(--vp-c-bg-alt);
+  --vp-code-bg: color-mix(in srgb, var(--vp-c-text-1) 7%, transparent);
+  --vp-code-color: var(--vp-c-text-1);
+  --vp-code-copy-code-bg: var(--vp-c-bg-soft);
+  --vp-code-copy-code-hover-bg: var(--vp-c-bg);
+  --vp-code-block-divider-color: var(--vp-c-divider);
+  --vp-local-search-bg: var(--vp-c-bg);
+  --vp-local-search-result-bg: var(--vp-c-bg);
+  --vp-local-search-result-border: var(--vp-c-divider);
+  --vp-local-search-result-selected-bg: var(--vp-c-bg);
+  --vp-local-search-result-selected-border: var(--vp-c-brand-1);
+  --vp-local-search-highlight-bg: var(--vp-c-brand-1);
+  --vp-local-search-highlight-text: var(--vp-c-bg);
+  --vp-button-alt-bg: var(--vp-c-default-soft);
+  --vp-button-alt-hover-bg: color-mix(in srgb, var(--vp-c-text-1) 14%, transparent);
+  --vp-button-alt-text: var(--vp-c-text-1);
+  --vp-button-alt-hover-text: var(--vp-c-text-1);
+}
+
+/* ---- Atelier: a sculptor's gallery. Plaster, veined stone and bronze; a display serif. ---- */
+:root[data-art='atelier'] {
+  --vp-c-bg: #f3f0e9;
+  --vp-c-bg-alt: #ebe7dd;
+  --vp-c-bg-soft: #e5e0d4;
+  --vp-c-bg-elv: #fbf9f4;
+  --vp-c-divider: #d3ccbc;
+  --vp-c-text-1: #1c1a17;
+  --vp-c-text-2: #57514a;
+  --vp-c-brand-1: #7a4e12;
+  --vp-c-brand-2: #93601a;
+  --vp-c-brand-3: #7a4e12;
+  --vp-c-brand-soft: rgba(122, 78, 18, 0.12);
+  --m3-font-display: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --m3-display-weight: 400;
+  --m3-display-tracking: -0.01em;
+  --m3-radius: 2px;
+  --m3-radius-sm: 2px;
+  --m3-s1: #f4f1ea; --m3-s2: #a9a59c; --m3-s3: #26231f; --m3-s4: #b98a3e; --m3-s5: #e9e4d8; --m3-s6: #ffffff;
+  --m3-shadow: #3a3020;
+  --m3-l1: #fbf9f4; --m3-l2: #8f897c; --m3-l3: #1c1a17;
+}
+:root[data-art='atelier'].dark {
+  --vp-c-bg: #121110;
+  --vp-c-bg-alt: #171614;
+  --vp-c-bg-soft: #201e1b;
+  --vp-c-bg-elv: #1b1917;
+  --vp-c-divider: #37332d;
+  --vp-c-text-1: #efeae0;
+  --vp-c-text-2: #b5ad9f;
+  --vp-c-brand-1: #dcb26a;
+  --vp-c-brand-2: #a87a30;
+  --vp-c-brand-3: #8a6222;
+  --vp-c-brand-soft: rgba(220, 178, 106, 0.14);
+  --m3-s1: #1d1c1a; --m3-s2: #6a665e; --m3-s3: #f1ede4; --m3-s4: #d9aa5c; --m3-s5: #2a2825; --m3-s6: #3a3733;
+  --m3-shadow: #000000;
+  --m3-l1: #26231f; --m3-l2: #cfc9bb; --m3-l3: #efeae0;
+}
+
+/* ---- Prism: a film title. Black stage, glass, one line of spectrum; wide light capitals. ---- */
+:root[data-art='prism'] {
+  --vp-c-bg: #f7f7f5;
+  --vp-c-bg-alt: #efefec;
+  --vp-c-bg-soft: #e7e7e3;
+  --vp-c-bg-elv: #ffffff;
+  --vp-c-divider: #d7d7d2;
+  --vp-c-text-1: #0b0b0c;
+  --vp-c-text-2: #55555c;
+  --vp-c-brand-1: #1456c8;
+  --vp-c-brand-2: #2a2a2e;
+  --vp-c-brand-3: #0b0b0c;
+  --vp-c-brand-soft: rgba(20, 86, 200, 0.1);
+  --m3-on-brand: #f7f7f5;
+  --m3-font-display: 'Unbounded', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --m3-font-ui: 'Unbounded', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --m3-display-weight: 300;
+  --m3-display-tracking: -0.02em;
+  --m3-radius: 18px;
+  --m3-radius-sm: 999px;
+  --m3-spectrum: linear-gradient(90deg, #ff4d6d, #ff9e40, #ffd166, #5fe3a1, #4cc9f0, #7b61ff);
+  --m3-s1: #ff4d6d; --m3-s2: #ffb23e; --m3-s3: #2fbfe6; --m3-s4: #7b61ff; --m3-s5: #f7f7f5; --m3-s6: #0b0b0c;
+  --m3-shadow: #1a1a22;
+  --m3-l1: #e8334f; --m3-l2: #d98a00; --m3-l3: #1f8fd0; --m3-l4: #0b0b0c;
+}
+:root[data-art='prism'].dark {
+  --vp-c-bg: #060607;
+  --vp-c-bg-alt: #0b0b0d;
+  --vp-c-bg-soft: #141417;
+  --vp-c-bg-elv: #101013;
+  --vp-c-divider: #27272d;
+  --vp-c-text-1: #f2f2f0;
+  --vp-c-text-2: #a3a3ab;
+  --vp-c-brand-1: #8fd3ff;
+  --vp-c-brand-2: #d6d6d2;
+  --vp-c-brand-3: #f2f2f0;
+  --vp-c-brand-soft: rgba(143, 211, 255, 0.14);
+  --m3-on-brand: #060607;
+  --m3-s5: #060607; --m3-s6: #f2f2f0;
+  --m3-shadow: #000000;
+  --m3-l1: #ff5d73; --m3-l2: #ffd166; --m3-l3: #5cc8ff; --m3-l4: #f2f2f0;
+}
+
+/* ---- Wireframe: the engine seen from inside. A man page beside a debug view; all monospace. ---- */
+:root[data-art='wireframe'] {
+  --vp-c-bg: #f6f5ef;
+  --vp-c-bg-alt: #eeede5;
+  --vp-c-bg-soft: #e6e5db;
+  --vp-c-bg-elv: #fcfbf7;
+  --vp-c-divider: #cdcbbd;
+  --vp-c-text-1: #14161a;
+  --vp-c-text-2: #50545c;
+  --vp-c-brand-1: #1348c4;
+  --vp-c-brand-2: #33373f;
+  --vp-c-brand-3: #14161a;
+  --vp-c-brand-soft: rgba(19, 72, 196, 0.1);
+  --m3-on-brand: #f6f5ef;
+  --m3-font-display: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --m3-font-ui: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --m3-font-text: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --vp-font-family-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --m3-display-weight: 700;
+  --m3-display-tracking: -0.02em;
+  --m3-radius: 0px;
+  --m3-radius-sm: 0px;
+  --m3-s1: #14161a; --m3-s2: #1348c4; --m3-s3: #d2222d; --m3-s4: #8a8d94; --m3-s5: #c9c7b9; --m3-s6: #0e8a4a;
+  --m3-shadow: #14161a;
+  --m3-l1: #14161a; --m3-l2: #d2222d;
+}
+:root[data-art='wireframe'].dark {
+  --vp-c-bg: #0a0f0d;
+  --vp-c-bg-alt: #0e1512;
+  --vp-c-bg-soft: #151e1a;
+  --vp-c-bg-elv: #111915;
+  --vp-c-divider: #25362e;
+  --vp-c-text-1: #d9f5e4;
+  --vp-c-text-2: #8fb3a0;
+  --vp-c-brand-1: #6dffb0;
+  --vp-c-brand-2: #a6ffd0;
+  --vp-c-brand-3: #6dffb0;
+  --vp-c-brand-soft: rgba(109, 255, 176, 0.12);
+  --m3-on-brand: #06110b;
+  --m3-s1: #6dffb0; --m3-s2: #5cd0ff; --m3-s3: #ff5c7a; --m3-s4: #4c6a5c; --m3-s5: #1c2a24; --m3-s6: #ffe66d;
+  --m3-shadow: #000000;
+  --m3-l1: #6dffb0; --m3-l2: #ff5c7a;
+}
+
+/* ---- Riso: a two-ink zine. Newsprint, fluorescent pink over blue, halftone dots. ---- */
+:root[data-art='riso'] {
+  --vp-c-bg: #f2ebdc;
+  --vp-c-bg-alt: #eae2d0;
+  --vp-c-bg-soft: #e2d9c4;
+  --vp-c-bg-elv: #f8f3e7;
+  --vp-c-divider: #cdc2a8;
+  --vp-c-text-1: #1b2456;
+  --vp-c-text-2: #4a5380;
+  --vp-c-brand-1: #c4105c;
+  --vp-c-brand-2: #1c33b8;
+  --vp-c-brand-3: #2440d9;
+  --vp-c-brand-soft: rgba(255, 72, 176, 0.16);
+  --m3-font-display: 'Bricolage Grotesque', 'Arial Narrow', 'Helvetica Neue', system-ui, sans-serif;
+  --m3-font-ui: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --m3-display-weight: 800;
+  --m3-display-tracking: -0.035em;
+  --m3-radius: 0px;
+  --m3-radius-sm: 0px;
+  --m3-pink: #ff48b0;
+  --m3-blue: #2440d9;
+  --m3-yellow: #ffd91a;
+  --m3-blend: multiply;
+  --m3-s1: #2440d9; --m3-s2: #ff48b0; --m3-s3: #ffffff;
+  --m3-shadow: #2440d9;
+  --m3-l1: #ff48b0; --m3-l2: #2f6bff; --m3-l3: #ffd91a; --m3-l-blend: multiply;
+}
+:root[data-art='riso'].dark {
+  --vp-c-bg: #151419;
+  --vp-c-bg-alt: #1b1a21;
+  --vp-c-bg-soft: #24232c;
+  --vp-c-bg-elv: #1f1e26;
+  --vp-c-divider: #3b3947;
+  --vp-c-text-1: #f4ecdc;
+  --vp-c-text-2: #b9b2c4;
+  --vp-c-brand-1: #ff7cc6;
+  --vp-c-brand-2: #ff7cc6;
+  --vp-c-brand-3: #ff48b0;
+  --vp-c-brand-soft: rgba(255, 72, 176, 0.18);
+  --m3-on-brand: #1a0714;
+  --m3-pink: #ff48b0;
+  --m3-blue: #3fd0ff;
+  --m3-yellow: #ffe45c;
+  --m3-blend: screen;
+  --m3-s1: #3fd0ff; --m3-s2: #ff48b0; --m3-s3: #000000;
+  --m3-shadow: #3fd0ff;
+  --m3-l1: #ff48b0; --m3-l2: #3fd0ff; --m3-l3: #ffe45c; --m3-l-blend: screen;
+}
+
+/* ---- Flat: colour blocks and geometry, no gradient and no shadow that is not a shape. ---- */
+:root[data-art='flat'] {
+  --vp-c-bg: #fbf8f1;
+  --vp-c-bg-alt: #f3eee3;
+  --vp-c-bg-soft: #ebe5d7;
+  --vp-c-bg-elv: #ffffff;
+  --vp-c-divider: #ddd6c5;
+  --vp-c-text-1: #14151a;
+  --vp-c-text-2: #4e5058;
+  --vp-c-brand-1: #1f3fd6;
+  --vp-c-brand-2: #1731b0;
+  --vp-c-brand-3: #1f3fd6;
+  --vp-c-brand-soft: rgba(31, 63, 214, 0.1);
+  --m3-font-display: 'Jost', Futura, 'Century Gothic', 'Avenir Next', system-ui, sans-serif;
+  --m3-font-ui: 'Jost', Futura, 'Century Gothic', 'Avenir Next', system-ui, sans-serif;
+  --m3-font-text: 'Jost', Futura, 'Century Gothic', 'Avenir Next', system-ui, sans-serif;
+  --m3-display-weight: 700;
+  --m3-display-tracking: -0.025em;
+  --m3-radius: 0px;
+  --m3-radius-sm: 999px;
+  --m3-cobalt: #1f3fd6;
+  --m3-tomato: #f04a2c;
+  --m3-sun: #ffc531;
+  --m3-mint: #12b28a;
+  --m3-ink: #14151a;
+  --m3-s1: #1f3fd6; --m3-s2: #f04a2c; --m3-s3: #ffc531; --m3-s4: #12b28a; --m3-s5: #14151a; --m3-s6: #ffffff;
+  --m3-shadow: #14151a;
+  --m3-l1: #1f3fd6; --m3-l2: #f04a2c;
+}
+:root[data-art='flat'].dark {
+  --vp-c-bg: #10121c;
+  --vp-c-bg-alt: #151827;
+  --vp-c-bg-soft: #1d2134;
+  --vp-c-bg-elv: #181b2b;
+  --vp-c-divider: #2d3252;
+  --vp-c-text-1: #f4f1ea;
+  --vp-c-text-2: #b0b3c6;
+  --vp-c-brand-1: #8ea2ff;
+  --vp-c-brand-2: #5673ff;
+  --vp-c-brand-3: #3b5bff;
+  --vp-c-brand-soft: rgba(142, 162, 255, 0.14);
+  --m3-cobalt: #3b5bff;
+  --m3-ink: #05060b;
+  --m3-s1: #3b5bff; --m3-s5: #f4f1ea; --m3-s6: #05060b;
+  --m3-shadow: #000000;
+  --m3-l1: #8ea2ff; --m3-l2: #ff6a4d;
+}
+
+/* ---- Arcade: a start screen. Dark is a CRT, light a four-shade LCD; pixel type. ---- */
+:root[data-art='arcade'] {
+  --vp-c-bg: #e0f8cf;
+  --vp-c-bg-alt: #d2edbe;
+  --vp-c-bg-soft: #c4e2ae;
+  --vp-c-bg-elv: #eafbdd;
+  --vp-c-divider: #86c06c;
+  --vp-c-text-1: #071821;
+  --vp-c-text-2: #2a5c47;
+  --vp-c-brand-1: #235a40;
+  --vp-c-brand-2: #306850;
+  --vp-c-brand-3: #071821;
+  --vp-c-brand-soft: rgba(48, 104, 80, 0.16);
+  --m3-on-brand: #e0f8cf;
+  --m3-font-display: 'Silkscreen', 'Courier New', monospace;
+  --m3-font-ui: 'Pixelify Sans', 'Courier New', monospace;
+  --m3-font-text: 'Pixelify Sans', 'Courier New', monospace;
+  --m3-display-weight: 700;
+  --m3-display-tracking: 0;
+  --m3-display-case: uppercase;
+  --m3-radius: 0px;
+  --m3-radius-sm: 0px;
+  --m3-border-width: 3px;
+  --m3-card-border: var(--vp-c-text-1);
+  --m3-hi: #306850;
+  --m3-hi-2: #86c06c;
+  --m3-s1: #e0f8cf; --m3-s2: #86c06c; --m3-s3: #306850; --m3-s4: #071821; --m3-s5: #86c06c; --m3-s6: #306850;
+  --m3-shadow: #071821;
+  --m3-l1: #306850; --m3-l2: #e0f8cf; --m3-l3: #071821;
+}
+:root[data-art='arcade'].dark {
+  --vp-c-bg: #0c0a1c;
+  --vp-c-bg-alt: #120f28;
+  --vp-c-bg-soft: #1b1739;
+  --vp-c-bg-elv: #15122e;
+  --vp-c-divider: #3a2f7a;
+  --vp-c-text-1: #f4f0ff;
+  --vp-c-text-2: #b3a9d9;
+  --vp-c-brand-1: #ffe14d;
+  --vp-c-brand-2: #ff6aa6;
+  --vp-c-brand-3: #ff3d8b;
+  --vp-c-brand-soft: rgba(255, 61, 139, 0.18);
+  --m3-on-brand: #1a0613;
+  --m3-hi: #ff3d8b;
+  --m3-hi-2: #3de0ff;
+  --m3-s1: #0c0a1c; --m3-s2: #3a2f7a; --m3-s3: #3de0ff; --m3-s4: #f4f0ff; --m3-s5: #ff3d8b; --m3-s6: #ffe14d;
+  --m3-shadow: #000000;
+  --m3-l1: #ff3d8b; --m3-l2: #f4f0ff; --m3-l3: #7a1650;
+}

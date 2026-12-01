@@ -24,8 +24,7 @@ Each example's **Credits** button, at the bottom right of its preview and of its
 its own; the works are kept in the example's own `assets/` folder and recorded in its `credits.ts`.
 The Milky Way's credit also stays on screen beside the sky, as ESO asks.
 
-- **Planet textures** in the [Solar system](/examples/#solar-system) example and behind the
-  homepage: Sun, Mercury, Venus, Earth, Moon, Mars, Jupiter, Saturn and its ring, Uranus and
+- **Planet textures** in the [Solar system](/examples/#solar-system) example: Sun, Mercury, Venus, Earth, Moon, Mars, Jupiter, Saturn and its ring, Uranus and
   Neptune, by [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: resized to 1024 × 512 and
   converted to WebP.
@@ -51,10 +50,20 @@ The Milky Way's credit also stays on screen beside the sky, as ESO asks.
   [Draco](https://github.com/google/draco) decoder, shipped with three.js,
   [Apache 2.0](https://github.com/google/draco/blob/main/LICENSE). Its floor tile is the
   Marble3 author's, under MIT.
-- **Everything else is drawn by code at start-up**: the diamonds, the Quick FPS sunset (three.js's sky shader) and the homepage's starfields. The night skybox in the guide was generated for this site.
+- **Everything else is drawn by code at start-up**: the diamonds, the Quick FPS sunset (three.js's sky shader) and the homepage's six scenes, marble veins and halftone included. The night skybox in the guide was generated for this site.
 
 ## On the site
 
-- Built with [VitePress](https://vitepress.dev) (MIT). The logos and icons are this site's own,
-  drawn as isometric cubes in `website/.vitepress/theme/art/`. No web fonts are downloaded beyond
-  the Inter that VitePress bundles (SIL Open Font License 1.1).
+- Built with [VitePress](https://vitepress.dev) (MIT). The six logos are this site's own, one per
+  style, drawn in `website/.vitepress/theme/art/`.
+- **Typefaces**, one or two per style, each under the
+  [SIL Open Font License 1.1](https://openfontlicense.org) and bundled from
+  [Fontsource](https://fontsource.org):
+  [Instrument Serif](https://github.com/Instrument/instrument-serif) (© 2022 The Instrument Serif Project Authors),
+  [Unbounded](https://github.com/googlefonts/unbounded) (© 2022 The Unbounded Project Authors),
+  [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (© 2020 The JetBrains Mono Project Authors),
+  [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (© 2022 The Bricolage Grotesque Project Authors),
+  [Jost](https://github.com/indestructible-type/Jost) (© 2020 The Jost Project Authors),
+  [Silkscreen](https://github.com/googlefonts/silkscreen) (© 2001 The Silkscreen Project Authors) and
+  [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) (© 2021 The Pixelify Sans Project Authors).
+  The text face is the Inter that VitePress bundles, under the same licence.

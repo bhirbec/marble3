@@ -1,0 +1,93 @@
+/* Riso: a zine spread off a two-drum duplicator. Everything is one of two inks on stock, laid a
+   little out of true: the headline with its second plate slipped, shapes overprinting each other,
+   and the scene itself printed over them in halftone (the canvas is blended into the page, so
+   where its dots cross the pink disc the inks mix as they would on paper). */
+
+[data-art='riso'] .VPHome {
+  /* Paper tooth. */
+  --m3-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E");
+  background-image: var(--m3-grain);
+}
+[data-art='riso'] .m3h {
+  display: block;
+  /* The hero is one sheet: what is blended inside it mixes with this stock. */
+  background: var(--m3-grain) var(--vp-c-bg);
+  min-height: calc(100svh - var(--vp-nav-height));
+  padding: clamp(20px, 4vh, 44px) var(--m3-pad) 28px;
+}
+/* s1 the pink disc, s2 a slab of the second ink, s3 a field of dots, s4 the printer's marks. */
+[data-art='riso'] .m3h-set i { mix-blend-mode: var(--m3-blend); }
+[data-art='riso'] .m3h-set .s1 { display: block; right: 5vw; top: 9vh; width: min(44vw, 74vh); aspect-ratio: 1; border-radius: 50%; background: var(--m3-pink); }
+[data-art='riso'] .m3h-set .s2 { display: block; left: -3vw; bottom: 21vh; width: 31vw; height: 9vh; background: var(--m3-yellow); rotate: -4deg; }
+[data-art='riso'] .m3h-set .s3 { display: block; right: 0; bottom: 0; width: 46vw; height: 22vh; background: radial-gradient(circle, var(--m3-blue) 1.7px, transparent 2.1px) 0 0 / 9px 9px; mask-image: linear-gradient(to top left, #000, transparent 72%); -webkit-mask-image: linear-gradient(to top left, #000, transparent 72%); }
+[data-art='riso'] .m3h-set .s4 { display: block; right: 14px; top: 12px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--vp-c-text-1); background: linear-gradient(var(--vp-c-text-1), var(--vp-c-text-1)) center / 34px 1.5px no-repeat, linear-gradient(var(--vp-c-text-1), var(--vp-c-text-1)) center / 1.5px 34px no-repeat; mix-blend-mode: normal; }
+[data-art='riso'] .m3h-set .s5 { display: block; left: var(--m3-pad); bottom: 12px; width: 132px; height: 10px; background: linear-gradient(90deg, var(--m3-pink) 0 25%, var(--m3-blue) 0 50%, var(--m3-yellow) 0 75%, var(--vp-c-text-1) 0); mix-blend-mode: normal; }
+
+/* A row of dominoes in the first ink, until the press prints the real ones. */
+[data-art='riso'] .m3h-set .s6 { display: block; left: 44%; top: 56%; width: 42vw; height: 13vh; background: repeating-linear-gradient(100deg, var(--m3-blue) 0 13px, transparent 13px 38px); rotate: -7deg; }
+[data-art='riso'] .m3h-stage { position: absolute; z-index: auto; inset: 16% 0 0 26%; height: auto; min-height: 0; }
+[data-art='riso'] .m3h-canvas { mix-blend-mode: var(--m3-blend); }
+[data-art='riso'] .m3h-caption, [data-art='riso'] .m3h-readout { font: 500 11px/1.4 var(--m3-font-ui); letter-spacing: 0.02em; text-transform: uppercase; color: var(--vp-c-text-1); }
+[data-art='riso'] .m3h-caption { left: auto; right: var(--m3-pad); bottom: 30px; padding: 4px 8px; background: var(--m3-yellow); color: #1b2456; rotate: -2deg; }
+[data-art='riso'] .m3h-readout { right: var(--m3-pad); bottom: 8px; }
+
+[data-art='riso'] .m3h-copy { z-index: auto; max-width: none; }
+[data-art='riso'] .m3h-over { display: inline-block; margin: 0 0 clamp(8px, 2vh, 18px); padding: 5px 10px; background: var(--vp-c-text-1); color: var(--vp-c-bg); font: 600 11px/1.3 var(--m3-font-ui); letter-spacing: 0.08em; rotate: -2.5deg; }
+[data-art='riso'] .m3h-line {
+  width: fit-content;
+  margin: 0;
+  font-size: clamp(58px, 11.4vw, 200px);
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+  text-transform: lowercase;
+  text-wrap: nowrap;
+  rotate: -3deg;
+  transform-origin: left top;
+  /* The second plate, slipped. */
+  text-shadow: 0.045em 0.035em 0 var(--m3-pink);
+  mix-blend-mode: var(--m3-blend);
+}
+[data-art='riso'] .m3h-line span { display: block; }
+[data-art='riso'] .m3h-line em { text-transform: none; color: #e5248f; text-shadow: 0.045em 0.035em 0 var(--m3-blue); }
+[data-art='riso'].dark .m3h-line { text-shadow: 0.045em 0.035em 0 var(--m3-blue); }
+[data-art='riso'].dark .m3h-line em { color: var(--m3-pink); text-shadow: 0.045em 0.035em 0 var(--m3-yellow); }
+[data-art='riso'] .m3h-tag { max-width: 34ch; margin-top: clamp(34px, 9vh, 96px); font: 500 15px/1.55 var(--vp-font-family-base); color: var(--vp-c-text-1); }
+[data-art='riso'] .m3h-cta { margin-top: 22px; }
+[data-art='riso'] .m3-btn { min-height: 46px; padding: 0 18px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+[data-art='riso'] .m3-btn.ghost { border: 2px solid var(--vp-c-text-1); background: var(--vp-c-bg); }
+[data-art='riso'] .m3-btn.ghost:hover { background: var(--m3-yellow); color: #1b2456; }
+[data-art='riso'] .m3h-install { margin-top: 20px; font-size: 13px; }
+[data-art='riso'] .m3h-facts { position: absolute; left: calc(var(--m3-pad) + 160px); bottom: 10px; gap: 2px 22px; font: 500 11px/1.4 var(--m3-font-ui); letter-spacing: 0.02em; text-transform: uppercase; }
+
+/* In the box: the contents page. Numerals in the second ink, with the entry printed over them. */
+[data-art='riso'] .m3f { padding-top: clamp(56px, 8vw, 112px); }
+[data-art='riso'] .m3f-title { width: fit-content; font-size: clamp(56px, 9vw, 150px); line-height: 0.82; text-transform: lowercase; rotate: -2deg; text-shadow: 0.04em 0.035em 0 var(--m3-yellow); }
+[data-art='riso'] .m3f-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 5vw, 72px) clamp(32px, 7vw, 120px); }
+[data-art='riso'] .m3f-item { position: relative; padding: clamp(34px, 4.6vw, 70px) 0 0 clamp(34px, 4.4vw, 70px); }
+[data-art='riso'] .m3f-item:nth-child(even) { translate: 0 clamp(24px, 4vw, 64px); }
+[data-art='riso'] .m3f-item:nth-child(3n + 1) { rotate: -0.8deg; }
+[data-art='riso'] .m3f-item:nth-child(3n + 2) { rotate: 0.7deg; }
+[data-art='riso'] .m3f-item::before { content: counter(m3f); position: absolute; left: 0; top: 0; z-index: -1; font: 800 clamp(110px, 15vw, 230px) / 0.74 var(--m3-font-display); letter-spacing: -0.06em; color: var(--m3-pink); }
+[data-art='riso'] .m3f-item:nth-child(3n)::before { color: var(--m3-yellow); }
+[data-art='riso'] .m3f-item h3 { margin: 0 0 10px; font-size: clamp(26px, 3vw, 44px); line-height: 0.98; mix-blend-mode: var(--m3-blend); }
+[data-art='riso'] .m3f-item p { max-width: 44ch; font: 500 15px/1.55 var(--vp-font-family-base); color: var(--vp-c-text-1); }
+
+[data-art='riso'] .VPHome > .vp-doc.container { padding-top: clamp(72px, 10vw, 140px); }
+
+@media (max-width: 959px) {
+  [data-art='riso'] .m3h { min-height: 0; padding-bottom: 56px; }
+  [data-art='riso'] .m3h-set .s1 { right: -12vw; top: 24vw; width: 78vw; }
+  [data-art='riso'] .m3h-set .s2 { display: none; }
+  [data-art='riso'] .m3h-set .s6 { left: 12%; top: 22vw; width: 70vw; height: 54px; }
+  [data-art='riso'] .m3h-set .s3 { width: 80vw; height: 120px; }
+  [data-art='riso'] .m3h-stage { position: relative; inset: auto; width: calc(100% + 2 * var(--m3-pad)); margin: -4vw calc(-1 * var(--m3-pad)) 0; height: min(74vw, 44svh); }
+  [data-art='riso'] .m3h-copy { display: contents; }
+  [data-art='riso'] .m3h-over, [data-art='riso'] .m3h-title { position: relative; z-index: 2; }
+  [data-art='riso'] .m3h-line { font-size: clamp(44px, 12.4vw, 120px); }
+  [data-art='riso'] .m3h-tag { margin-top: 14px; }
+  [data-art='riso'] .m3h-caption { right: 16px; bottom: 4px; }
+  [data-art='riso'] .m3h-readout { display: none; }
+  [data-art='riso'] .m3h-facts { position: static; margin-top: 26px; }
+  [data-art='riso'] .m3f-list { grid-template-columns: 1fr; gap: 36px; }
+  [data-art='riso'] .m3f-item:nth-child(even) { translate: none; }
+}

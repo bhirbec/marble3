@@ -11,18 +11,11 @@ import { BODIES, SPACECRAFT, WORLD, type Body, type Spacecraft } from './bodies'
 import { InfoCard, type CardContent } from './info-card';
 import { Planet } from './planet';
 import { loadSpacecraft } from './prop';
+import { MilkyWay } from './sky';
 
 /* A walkable Solar System: the Sun and the planets orbit on yellow rings under the Milky Way, a
    satellite circles Earth and Voyager 1 drifts past Neptune's side of the sky. Walk out to any of
    them, aim and click for its facts. */
-
-const sky = import.meta.glob<string>('./assets/milkyway/*.webp', { eager: true, query: '?url', import: 'default' });
-const milkyWay = () => {
-  const faces = ['left', 'right', 'up', 'down', 'front', 'back'].map((f) => sky[`./assets/milkyway/${f}.webp`]);
-  const cube = new THREE.CubeTextureLoader().load(faces);
-  cube.colorSpace = THREE.SRGBColorSpace;
-  return cube;
-};
 
 // A yellow circle at the planet's height, centred on the Sun.
 const orbitRing = (radius: number) =>
@@ -36,8 +29,7 @@ const orbitRing = (radius: number) =>
 export const mount: MountExample = () => {
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, WORLD.far);
   const fps = new FPS();
-  const background = milkyWay();
-  fps.scene.background = background;
+  fps.add(new MilkyWay());
   fps.scene.add(defaultLights());
   const sun = new THREE.PointLight(WORLD.sunLight.color, WORLD.sunLight.intensity, 0, 0); // no falloff
   fps.scene.add(sun);
@@ -106,7 +98,6 @@ export const mount: MountExample = () => {
     }),
     dispose() {
       gone = true;
-      background.dispose();
       for (const r of rings) {
         r.geometry.dispose();
         (r.material as THREE.Material).dispose();

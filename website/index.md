@@ -1,38 +1,54 @@
 ---
 layout: home
 
-hero:
-  name: <span class="m3-word">Marble</span><span class="m3-num">3</span>
-  text: Small 3D games for the web
+home:
+  over: A lightweight 3D game engine
+  text: Small <em>3D</em> games <span>for the web</span>
   tagline: A lightweight 3D game engine for people making small browser games. Write TypeScript on Three.js; Bullet physics runs as WebAssembly. An FPS player with desktop and touch controls, voxel terrain and a DOM HUD come in the box.
+  install: npm install marble3
   actions:
-    - theme: brand
-      text: Get started
+    - text: Get started
       link: /guide/getting-started
-    - theme: alt
-      text: Examples
+    - text: Examples
       link: /examples/
-    - theme: alt
-      text: Build an FPS →
+    - text: Build an FPS →
       link: /tutorials/build-an-fps/
+  facts:
+    - k: Language
+      v: TypeScript
+    - k: Rendering
+      v: Three.js
+    - k: Physics
+      v: Bullet, WebAssembly
+    - k: Licence
+      v: MIT
+  # What each art direction's live scene is, under it.
+  scenes:
+    atelier: The well. Stone marbles circling a dish, on live physics.
+    prism: The break. Glass marbles at half speed. Click to break again.
+    wireframe: debug draw, live. What the physics engine sees.
+    riso: Chain reaction. Dominoes, printed live in two inks.
+    flat: Three steps. Flat colour, real gravity.
+    arcade: Move the pointer to tilt the board. Collect the coins.
 
+cardsTitle: In the box
 cards:
-  - icon: game
+  - key: game
     title: A game is () => HTMLElement
     details: new FPS(), add entities, start(player) — you get back a container element. Mount it anywhere; disposeGame(el) tears everything down, physics included.
-  - icon: physics
+  - key: physics
     title: Bullet physics in WebAssembly
     details: Dynamic bodies, a velocity-based character controller, raycasts and collision callbacks, on the Bullet engine compiled to WASM. Box, Sphere, convex hulls and static meshes.
-  - icon: input
+  - key: input
     title: Desktop and touch, same game
     details: Pointer-lock WASD on desktop; a stick, swipe-look and jump button on phones. The Player picks the right controller by itself.
-  - icon: terrain
+  - key: terrain
     title: Voxel terrain
     details: Simplex-noise heightmaps with greedy block merging, and physics that streams in around moving entities instead of materializing the whole map.
-  - icon: hud
+  - key: hud
     title: HUD without a framework
     details: Slot-based screen chrome — score lines, bars, hints, banners, buttons, dialogs — plain DOM, styled inline, disposed with the game.
-  - icon: package
+  - key: package
     title: Small on purpose
     details: About 4k lines of TypeScript and one npm package — Three.js installs with it and the Bullet WebAssembly ships inside it. No CSS files, no assets to copy.
 ---
