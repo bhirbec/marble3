@@ -13,20 +13,8 @@ https://github.com/bhirbec/bullet-ts — MIT License; the full text is in `dist/
 
 > Copyright (c) 2026 Benoit Hirbec
 
-`dist/bullet/THIRD_PARTY_NOTICES.md` is Bullet TS's own account of what its files contain.
-
-## ammo.js and ammo-ts
-
-Bullet TS began as a rebuild of ammo.js (https://github.com/kripken/ammo.js, zlib License), used
-through ammo-ts (https://github.com/bhirbec/ammo-ts), a fork of ammojs-typed
-(https://github.com/giniedp/ammojs-typed, MIT License). The release embedded here, 0.2.0, has
-replaced every file adapted from them, but not as a clean-room exercise, so it keeps both
-projects' licence texts as attribution: `dist/bullet/licenses/ammo.js-LICENSE.txt` and
-`ammo.js-AUTHORS.txt`, and `dist/bullet/licenses/ammo-ts-LICENSE.md`.
-
-> Copyright (c) 2011 ammo.js contributors
->
-> Copyright (c) 2023 Alexander Gräfenstein
+`dist/bullet/THIRD_PARTY_NOTICES.md` and `dist/bullet/licenses/` are those of the embedded
+release, 0.2.0, copied unmodified: Bullet TS's own account of what its files contain.
 
 ## Emscripten and the libraries it links
 

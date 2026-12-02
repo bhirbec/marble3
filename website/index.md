@@ -103,5 +103,4 @@ the real `btDiscreteDynamicsWorld` for anything the wrappers don't cover. See
 [Physics](/guide/physics).
 
 [Bullet](https://github.com/bulletphysics/bullet3) is under the zlib license; Bullet TS and Marble3
-are MIT. Bullet TS began as a rebuild of [Ammo.js](https://github.com/kripken/ammo.js), also zlib:
-it keeps a few of its JavaScript names and ships its licence as attribution.
+are MIT.
