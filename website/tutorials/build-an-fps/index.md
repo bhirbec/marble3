@@ -5,6 +5,10 @@
 This is **Quick FPS**, the finished example, running in the page. Press **Play** to try it before
 you build your own.
 
+Quick FPS and this tutorial are inspired by SimonDev's video
+[I Tried Making an FPS Game in JavaScript](https://www.youtube.com/watch?v=3DMZETkPieI).
+SimonDev is not affiliated with Marble3 and has not endorsed it.
+
 ## What you will build
 
 A first-person arena game: you walk an arena of pillars under a low sun, enemies come for you,
