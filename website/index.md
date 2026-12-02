@@ -19,7 +19,7 @@ home:
     - k: Rendering
       v: <a href="https://threejs.org" target="_blank" rel="noreferrer">Three.js</a>
     - k: Physics
-      v: <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> via <a href="https://github.com/bhirbec/bullet-ts" target="_blank" rel="noreferrer">Bullet TS</a>
+      v: <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> via <a href="https://www.npmjs.com/package/bullet-ts" target="_blank" rel="noreferrer">Bullet TS</a>
     - k: Licence
       v: MIT
   # What each art direction's live scene is, under it.
@@ -37,7 +37,7 @@ cards:
     details: new FPS(), add entities, start(player) — you get back a container element. Mount it anywhere; disposeGame(el) tears everything down, physics included.
   - key: physics
     title: Bullet physics in WebAssembly
-    details: Dynamic bodies, a velocity-based character controller, raycasts and collision callbacks, on the <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> engine, compiled to WASM and typed by <a href="https://github.com/bhirbec/bullet-ts" target="_blank" rel="noreferrer">Bullet TS</a>. Box, Sphere, convex hulls and static meshes.
+    details: Dynamic bodies, a velocity-based character controller, raycasts and collision callbacks, on the <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> engine, compiled to WASM and typed by <a href="https://www.npmjs.com/package/bullet-ts" target="_blank" rel="noreferrer">Bullet TS</a>. Box, Sphere, convex hulls and static meshes.
   - key: input
     title: Desktop and touch, same game
     details: Pointer-lock WASD on desktop; a stick, swipe-look and jump button on phones. The Player picks the right controller by itself.
@@ -90,7 +90,7 @@ The [Asteroid world](/examples/#asteroid-world) example, running on the engine r
 ## Physics: Bullet, through Bullet TS
 
 Marble3's physics engine is [Bullet](https://github.com/bulletphysics/bullet3), the C++ engine.
-It reaches the browser and TypeScript through **[Bullet TS](https://github.com/bhirbec/bullet-ts)**,
+It reaches the browser and TypeScript through **[Bullet TS](https://www.npmjs.com/package/bullet-ts)**,
 its companion project by the same author: Bullet's own source compiled to WebAssembly with
 Emscripten, with bindings and TypeScript declarations generated from Bullet's headers, packaged as
 one typed ESM namespace that boots the WASM with a top-level `await`, so it is ready before any

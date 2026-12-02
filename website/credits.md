@@ -10,7 +10,7 @@ their licences ask for.
 ## In the engine
 
 - **Bullet Physics** ([bulletphysics/bullet3](https://github.com/bulletphysics/bullet3)), zlib licence,
-  compiled to WebAssembly by **Bullet TS** ([bhirbec/bullet-ts](https://github.com/bhirbec/bullet-ts)), MIT.
+  compiled to WebAssembly by **Bullet TS** ([bullet-ts on npm](https://www.npmjs.com/package/bullet-ts)), MIT.
   It is built with **Emscripten** ([emscripten.org](https://emscripten.org)), MIT, whose runtime
   and system libraries are part of the binary: musl (MIT) and LLVM's C++ runtime (Apache-2.0 with
   LLVM exceptions). The full texts are in the package: see its

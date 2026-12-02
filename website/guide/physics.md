@@ -1,7 +1,7 @@
 # Physics
 
 Marble3 uses [Bullet](https://github.com/bulletphysics/bullet3), compiled to WASM and typed by
-[Bullet TS](https://github.com/bhirbec/bullet-ts), a copy of which ships inside the package. The engine hides
+[Bullet TS](https://www.npmjs.com/package/bullet-ts), a copy of which ships inside the package. The engine hides
 the ceremony but not the world: `fps.world` is a real `btDiscreteDynamicsWorld` you can reach for
 anything the wrappers don't cover.
 

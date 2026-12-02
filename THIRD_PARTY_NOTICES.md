@@ -9,7 +9,7 @@ ordinary dependency.
 
 ## Bullet TS
 
-https://github.com/bhirbec/bullet-ts — MIT License; the full text is in `dist/bullet/LICENSE`.
+https://www.npmjs.com/package/bullet-ts — MIT License; the full text is in `dist/bullet/LICENSE`.
 
 > Copyright (c) 2026 Benoit Hirbec
 

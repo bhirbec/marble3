@@ -151,7 +151,7 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: 'https://github.com/bhirbec/marble3' }],
     footer: {
       message:
-        'MIT licensed. Physics by <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> via <a href="https://github.com/bhirbec/bullet-ts" target="_blank" rel="noreferrer">Bullet TS</a>. <a href="/credits">Credits and licences</a>',
+        'MIT licensed. Physics by <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> via <a href="https://www.npmjs.com/package/bullet-ts" target="_blank" rel="noreferrer">Bullet TS</a>. <a href="/credits">Credits and licences</a>',
     },
   },
   vite: {

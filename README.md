@@ -38,7 +38,7 @@ npm install marble3      # or: yarn add marble3
 ```
 
 One package: `three` and `@types/three` (0.163) install with it, and the physics — a copy of
-[Bullet TS](https://github.com/bhirbec/bullet-ts) with its WebAssembly binary — ships inside it
+[Bullet TS](https://www.npmjs.com/package/bullet-ts) with its WebAssembly binary — ships inside it
 as `dist/bullet/` (also importable as `marble3/bullet`). Importing the engine loads the WASM
 through a top-level `await`; there is no init call and no file to copy.
 
