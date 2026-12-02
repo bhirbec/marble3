@@ -2,7 +2,7 @@
 // Copies the Bullet TS runtime (ESM entry, types, Emscripten loader, WebAssembly, build manifest
 // and licences) into each directory given, verbatim: `src/bullet` for typecheck/tests, `dist/bullet`
 // for the published package. The pinned devDependency is the only copy Marble3 ships.
-import { cpSync, mkdirSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
@@ -18,6 +18,8 @@ if (targets.length === 0) {
   process.exit(1);
 }
 for (const dir of targets) {
+  // Emptied first: a licence file the package no longer ships must not survive from the last copy.
+  rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   for (const f of FILES) cpSync(join(root, 'dist', f), join(dir, f));
   for (const f of ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses']) cpSync(join(root, f), join(dir, f), { recursive: true });

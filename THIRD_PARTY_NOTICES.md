@@ -9,40 +9,25 @@ ordinary dependency.
 
 ## Bullet TS
 
-https://github.com/bhirbec/bulletts — MIT License; the full text is in `dist/bullet/LICENSE`.
+https://github.com/bhirbec/bullet-ts — MIT License; the full text is in `dist/bullet/LICENSE`.
 
 > Copyright (c) 2026 Benoit Hirbec
 
-Its build is adapted from ammo.js's and its entry generation from ammo-ts
-(https://github.com/bhirbec/ammo-ts, a fork of https://github.com/giniedp/ammojs-typed, MIT
-License, `dist/bullet/licenses/ammo-ts-LICENSE.md`):
+`dist/bullet/THIRD_PARTY_NOTICES.md` is Bullet TS's own account of what its files contain. Its
+first release was built on files adapted from ammo.js and ammo-ts; the build embedded here
+contains none of them, which that file explains.
 
-> Copyright (c) 2023 Alexander Gräfenstein
+## Emscripten and the libraries it links
 
-## ammo.js
+https://emscripten.org — MIT License or University of Illinois/NCSA License, in
+`dist/bullet/licenses/emscripten-LICENSE.txt`.
 
-https://github.com/kripken/ammo.js — zlib License. No ammo.js binary is embedded: Bullet TS's CMake
-build file is an altered version of ammo.js's.
+> Copyright (c) 2010-2014 Emscripten authors
 
-```
-Copyright (c) 2011 ammo.js contributors
-
-This software is provided 'as-is', without any express or implied
-warranty.  In no event will the authors be held liable for any damages
-arising from the use of this software.
-
-Permission is granted to anyone to use this software for any purpose,
-including commercial applications, and to alter it and redistribute it
-freely, subject to the following restrictions:
-
-1. The origin of this software must not be misrepresented; you must not
-   claim that you wrote the original software. If you use this software
-   in a product, an acknowledgment in the product documentation would be
-   appreciated but is not required.
-2. Altered source versions must be plainly marked as such, and must not be
-   misrepresented as being the original software.
-3. This notice may not be removed or altered from any source distribution.
-```
+`bullet.js` is written by Emscripten and holds its runtime support code. `bullet.wasm` also holds
+what Emscripten linked from its system libraries: musl (MIT License, `musl-COPYRIGHT.txt`, ©
+2005-2020 Rich Felker, et al.), LLVM's libc++, libc++abi and compiler-rt (Apache License 2.0 with
+LLVM Exceptions, `llvm-*-LICENSE.txt`) and Doug Lea's allocator (public domain).
 
 ## Bullet Physics
 
