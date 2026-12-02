@@ -57,7 +57,6 @@ The Milky Way's credit also stays on screen beside the sky, as ESO asks.
 - The [Quick FPS](/examples/#quick-fps) example and the [Build an FPS](/tutorials/build-an-fps/)
   tutorial are inspired by SimonDev's video
   [I Tried Making an FPS Game in JavaScript](https://www.youtube.com/watch?v=3DMZETkPieI).
-  SimonDev is not affiliated with Marble3 and has not endorsed it.
 
 ## On the site
 

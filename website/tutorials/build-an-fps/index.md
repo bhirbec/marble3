@@ -7,7 +7,6 @@ you build your own.
 
 Quick FPS and this tutorial are inspired by SimonDev's video
 [I Tried Making an FPS Game in JavaScript](https://www.youtube.com/watch?v=3DMZETkPieI).
-SimonDev is not affiliated with Marble3 and has not endorsed it.
 
 ## What you will build
 
