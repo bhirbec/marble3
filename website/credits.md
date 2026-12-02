@@ -52,6 +52,12 @@ The Milky Way's credit also stays on screen beside the sky, as ESO asks.
   Marble3 author's, under MIT.
 - **Everything else is drawn by code at start-up**: the diamonds, the Quick FPS sunset ([three.js](https://threejs.org)'s sky shader) and the homepage's scene. The night skybox in the guide was generated for this site.
 
+## Inspiration
+
+- The [Quick FPS](/examples/#quick-fps) example and the [Build an FPS](/tutorials/build-an-fps/)
+  tutorial are inspired by SimonDev's video
+  [I Tried Making an FPS Game in JavaScript](https://www.youtube.com/watch?v=3DMZETkPieI).
+
 ## On the site
 
 - Built with [VitePress](https://vitepress.dev) (MIT). The logo is this site's own, drawn in `website/.vitepress/theme/art/`.

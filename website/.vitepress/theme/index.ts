@@ -2,6 +2,7 @@ import DefaultTheme from 'vitepress/theme';
 import type { Theme } from 'vitepress';
 import { h } from 'vue';
 
+import { installAnalytics } from './analytics';
 import BrandLogo from './art/BrandLogo.vue';
 import ExampleStage from './gallery/ExampleStage.vue';
 import PlayView from './gallery/PlayView.vue';
@@ -24,8 +25,9 @@ export default {
       'nav-bar-title-before': () => h(BrandLogo),
       'home-hero-before': () => [h(HomeHero), h(HomeFeatures)],
     }),
-  enhanceApp({ app }) {
+  enhanceApp({ app, router }) {
     app.component('ExampleStage', ExampleStage);
     app.component('PlayView', PlayView);
+    installAnalytics(router);
   },
 } satisfies Theme;
