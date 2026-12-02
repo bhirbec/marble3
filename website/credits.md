@@ -13,7 +13,11 @@ their licences ask for.
   compiled to WebAssembly by **Bullet TS** ([bhirbec/bullet-ts](https://github.com/bhirbec/bullet-ts)), MIT.
   It is built with **Emscripten** ([emscripten.org](https://emscripten.org)), MIT, whose runtime
   and system libraries are part of the binary: musl (MIT) and LLVM's C++ runtime (Apache-2.0 with
-  LLVM exceptions). The full texts are in the package's
+  LLVM exceptions). Bullet TS began as a rebuild of **ammo.js**
+  ([kripken/ammo.js](https://github.com/kripken/ammo.js)), zlib licence, used through ammo-ts, a
+  fork of [giniedp/ammojs-typed](https://github.com/giniedp/ammojs-typed), MIT, © 2023 Alexander
+  Gräfenstein; it has replaced their files and keeps both licences as attribution. The full
+  texts are in the package: see its
   [THIRD_PARTY_NOTICES.md](https://github.com/bhirbec/marble3/blob/main/THIRD_PARTY_NOTICES.md).
 - **three.js** ([mrdoob/three.js](https://github.com/mrdoob/three.js)), MIT, © 2010–2024 three.js
   authors.
