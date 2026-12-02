@@ -2,24 +2,20 @@ import * as THREE from 'three';
 import * as bullet from '../bullet';
 
 import type { FPS } from '../index';
+// For its side effect too: physics.ts gives shapes their entity id methods.
+import '../physics';
+import type { EntityShape } from '../physics';
 import { GraphicEntity } from './graphic';
+
+export type { EntityShape };
 
 // Reused native scratches for construction + placement. Bullet copies what it reads (setOrigin,
 // btDefaultMotionState, the rbInfo inertia) and never holds these, so one shared set is safe — and
-// avoids leaking a btTransform/btVector3 per spawn and a btVector3 per `position` set (Ammo objects
+// avoids leaking a btTransform/btVector3 per spawn and a btVector3 per `position` set (Bullet objects
 // are not GC'd; a `new bullet.X` never freed stays in the WASM heap for the page's lifetime).
 const scratchTransform = new bullet.btTransform();
 const scratchInertia = new bullet.btVector3(0, 0, 0);
 const scratchVec = new bullet.btVector3(0, 0, 0);
-
-/**
- * A collision shape that carries the id of the entity owning it, so a ray or contact hit can be
- * resolved back to that entity. ammo-ts adds the two methods to every shape at runtime.
- */
-export type EntityShape = bullet.btCollisionShape & {
-  getEntityId(): string;
-  setEntityId(id: string): void;
-};
 
 export interface PhysicEntityOptions {
   /** Above 0 the body is dynamic; at 0 it is static and never moves. Default 1. */

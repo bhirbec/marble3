@@ -65,8 +65,7 @@ export class StaticMesh extends PhysicEntity {
    Sharing: nodes that reference the same BufferGeometry at the same scale share ONE baked
    triangle mesh + BVH (the expensive parts); each placement is a compound child carrying
    only a rigid transform. Scale can't ride on the child transform (Bullet child transforms
-   are rotation+translation only, and this Ammo build has no btScaledBvhTriangleMeshShape),
-   so it's baked into the shared vertices and made part of the sharing key — instances
+   are rotation+translation only), so it's baked into the shared vertices and made part of the sharing key — instances
    differing only in position/rotation still collapse to one bake.
 
    Fallback: a node whose world matrix doesn't decompose cleanly into T·R·S (shear from

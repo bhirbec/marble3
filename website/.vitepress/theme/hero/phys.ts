@@ -7,7 +7,7 @@ import { CreatePhysics } from 'marble3/physics';
 
 /* The hero scenes' physics: the engine's own Bullet world and entities, without the FPS class
    around them (its renderer is the window's, with a loading screen and a HUD). Imported after the
-   hero's first frame, since this is what brings the 1.2 MB of Bullet. */
+   hero's first frame, since this is what brings the 1.6 MB of Bullet. */
 
 export { bullet, convexHullShape, PhysicEntity };
 

@@ -1,16 +1,16 @@
 #!/usr/bin/env node
-// Copies the ammo-ts runtime (ESM entry, types, Emscripten glue, WASM) into each directory
-// given, verbatim: `src/bullet` for typecheck/tests, `dist/bullet` for the published package.
-// ammo-ts stays its own project; this pinned devDependency is the only copy Marble3 ships.
-import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+// Copies the Bullet TS runtime (ESM entry, types, Emscripten loader, WebAssembly, build manifest
+// and licences) into each directory given, verbatim: `src/bullet` for typecheck/tests, `dist/bullet`
+// for the published package. The pinned devDependency is the only copy Marble3 ships.
+import { cpSync, mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 
-const FILES = ['index.js', 'index.d.ts', 'ammo.d.ts', 'ammo.wasm.js', 'ammo.wasm.wasm'];
+const FILES = ['index.js', 'index.d.ts', 'bullet.js', 'bullet.d.ts', 'bullet.wasm', 'build-manifest.json'];
 
-// ammo-ts exports no ./package.json, so it is found on disk rather than through require.resolve.
-const root = fileURLToPath(new URL('../node_modules/ammo-ts/', import.meta.url));
-const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const require = createRequire(import.meta.url);
+const root = dirname(require.resolve('bullet-ts/package.json'));
+const manifest = require('bullet-ts/build-manifest.json');
 
 const targets = process.argv.slice(2);
 if (targets.length === 0) {
@@ -19,7 +19,7 @@ if (targets.length === 0) {
 }
 for (const dir of targets) {
   mkdirSync(dir, { recursive: true });
-  for (const f of FILES) copyFileSync(join(root, 'ammo', f), join(dir, f));
-  copyFileSync(join(root, 'LICENSE.md'), join(dir, 'LICENSE.md'));
-  console.log(`ammo-ts ${version} → ${dir}`);
+  for (const f of FILES) cpSync(join(root, 'dist', f), join(dir, f));
+  for (const f of ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses']) cpSync(join(root, f), join(dir, f), { recursive: true });
+  console.log(`bullet-ts ${manifest.package.version} (Bullet ${manifest.bullet.version}, wasm ${manifest.outputs['bullet.wasm'].sha256.slice(0, 12)}) → ${dir}`);
 }

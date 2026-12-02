@@ -1,13 +1,13 @@
 import * as bullet from '../bullet';
 
-/* Bullet 2.82 collides a shape over one triangle of a mesh with its neighbours' shared edges too, at a
+/* Bullet collides a shape over one triangle of a mesh with its neighbours' shared edges too, at a
    normal tilted from the surface (SphereTriangleDetector takes centre − nearest edge point), so a ball
    landing or rolling across a flat mesh is thrown sideways or hops. EdgeSmoother moves a contact on an
    edge or vertex where the faces meet within `maxAngle` onto the face under the other body's centre, as
    if that face were a plane: its normal and, for a sphere, both points (a rolling ball's surface ahead of
    its centre moves into an off-centre contact, so the normal alone still lets it hop). Edges the mesh
    ends at and sharper folds keep Bullet's contact: they are real. Bullet's own remedy,
-   btAdjustInternalEdgeContacts, is not in ammo.js's bindings and moves only the mesh's point. */
+   btAdjustInternalEdgeContacts, is not in Bullet TS's bindings and moves only the mesh's point. */
 
 const CF_CUSTOM_MATERIAL_CALLBACK = 8;
 /** How close to an edge or a vertex, in metres, a contact point counts as on it. */

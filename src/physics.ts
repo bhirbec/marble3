@@ -1,8 +1,6 @@
 import * as THREE from 'three';
 import * as bullet from './bullet';
 
-import type { EntityShape } from './entity';
-
 /** The downward acceleration of every world, in units/s². */
 export const GRAVITY = 10
 
@@ -53,6 +51,21 @@ export const CreatePhysics = (): Physics => {
   return { world, dispose };
 }
 
+/**
+ * A collision shape that carries the id of the entity owning it, so a ray or contact hit can be
+ * resolved back to that entity.
+ */
+export type EntityShape = bullet.btCollisionShape & {
+  getEntityId(): string;
+  setEntityId(id: string): void;
+};
+
+// Bullet has no place for a string on a shape, so the id is kept on the shape's JavaScript
+// wrapper: the bindings hand back the same wrapper every time a body returns its shape.
+const shapes = bullet.btCollisionShape.prototype as EntityShape & { entityId: string };
+shapes.setEntityId = function (id) { this.entityId = id; };
+shapes.getEntityId = function () { return this.entityId; };
+
 /** What a ray hit. */
 export type RayHit = {
   /** The point of impact, in world space. */
@@ -69,7 +82,7 @@ export type RayHit = {
 };
 
 // Reused ray endpoints — raycasts run several times per frame (cursors/laser) but serially,
-// so a shared pair of scratch vectors avoids allocating + freeing two Ammo objects each call.
+// so a shared pair of scratch vectors avoids allocating + freeing two Bullet objects each call.
 const rayOrigin = new bullet.btVector3(0, 0, 0);
 const rayDest = new bullet.btVector3(0, 0, 0);
 

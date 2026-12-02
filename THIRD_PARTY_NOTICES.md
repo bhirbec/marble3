@@ -1,21 +1,28 @@
 # Third-party notices
 
-The published package embeds a copy of **ammo-ts** in `dist/bullet/` — its ESM entry, type
-definitions, the ammo.js Emscripten glue (`ammo.wasm.js`) and the WebAssembly binary
-(`ammo.wasm.wasm`) — copied unmodified from the `ammo-ts` npm package at the version pinned in
-this repository's `package.json` (`scripts/embed-bullet.mjs`). Three.js is not
-embedded; it is an ordinary dependency.
+The published package embeds a copy of **Bullet TS** in `dist/bullet/` — its ESM entry, type
+definitions, the Emscripten loader (`bullet.js`), the WebAssembly binary (`bullet.wasm`) and the
+build manifest that names the Bullet commit it was compiled from — copied unmodified from the
+`bullet-ts` package pinned in this repository's `package.json` (`scripts/embed-bullet.mjs`).
+The licence texts below are also in `dist/bullet/licenses/`. Three.js is not embedded; it is an
+ordinary dependency.
 
-## ammo-ts
+## Bullet TS
 
-https://github.com/bhirbec/ammo-ts — fork of https://github.com/giniedp/ammojs-typed.
-MIT License; the full text is in `dist/bullet/LICENSE.md`.
+https://github.com/bhirbec/bulletts — MIT License; the full text is in `dist/bullet/LICENSE`.
+
+> Copyright (c) 2026 Benoit Hirbec
+
+Its bindings are adapted from ammo.js and its entry generation from ammo-ts
+(https://github.com/bhirbec/ammo-ts, a fork of https://github.com/giniedp/ammojs-typed, MIT
+License, `dist/bullet/licenses/ammo-ts-LICENSE.md`):
 
 > Copyright (c) 2023 Alexander Gräfenstein
 
 ## ammo.js
 
-https://github.com/kripken/ammo.js — zlib License.
+https://github.com/kripken/ammo.js — zlib License. No ammo.js binary is embedded: Bullet TS's binding
+definition and build files are altered versions of ammo.js's.
 
 ```
 Copyright (c) 2011 ammo.js contributors
@@ -39,7 +46,8 @@ freely, subject to the following restrictions:
 
 ## Bullet Physics
 
-https://github.com/bulletphysics/bullet3 — zlib License.
+https://github.com/bulletphysics/bullet3 — zlib License. `bullet.wasm` is Bullet 3.25 compiled, an altered
+version: Bullet TS's two patches add five small methods its bindings need.
 
 ```
 Bullet Continuous Collision Detection and Physics Library
