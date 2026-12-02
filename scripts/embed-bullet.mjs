@@ -6,7 +6,7 @@ import { cpSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
-const FILES = ['index.js', 'index.d.ts', 'bullet.js', 'bullet.d.ts', 'bullet.wasm', 'build-manifest.json'];
+const FILES = ['index.js', 'index.d.ts', 'bullet.js', 'bullet.d.ts', 'bullet.wasm', 'build-manifest.json', 'api-coverage.json'];
 
 const require = createRequire(import.meta.url);
 const root = dirname(require.resolve('bullet-ts/package.json'));

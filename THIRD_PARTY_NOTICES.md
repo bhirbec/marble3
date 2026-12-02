@@ -13,7 +13,7 @@ https://github.com/bhirbec/bulletts — MIT License; the full text is in `dist/b
 
 > Copyright (c) 2026 Benoit Hirbec
 
-Its bindings are adapted from ammo.js and its entry generation from ammo-ts
+Its build is adapted from ammo.js's and its entry generation from ammo-ts
 (https://github.com/bhirbec/ammo-ts, a fork of https://github.com/giniedp/ammojs-typed, MIT
 License, `dist/bullet/licenses/ammo-ts-LICENSE.md`):
 
@@ -21,8 +21,8 @@ License, `dist/bullet/licenses/ammo-ts-LICENSE.md`):
 
 ## ammo.js
 
-https://github.com/kripken/ammo.js — zlib License. No ammo.js binary is embedded: Bullet TS's binding
-definition and build files are altered versions of ammo.js's.
+https://github.com/kripken/ammo.js — zlib License. No ammo.js binary is embedded: Bullet TS's CMake
+build file is an altered version of ammo.js's.
 
 ```
 Copyright (c) 2011 ammo.js contributors
@@ -46,8 +46,8 @@ freely, subject to the following restrictions:
 
 ## Bullet Physics
 
-https://github.com/bulletphysics/bullet3 — zlib License. `bullet.wasm` is Bullet 3.25 compiled, an altered
-version: Bullet TS's two patches add five small methods its bindings need.
+https://github.com/bulletphysics/bullet3 — zlib License. `bullet.wasm` is Bullet 3.25 compiled, unmodified;
+the bindings and declarations are generated from its headers.
 
 ```
 Bullet Continuous Collision Detection and Physics Library

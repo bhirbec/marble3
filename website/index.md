@@ -92,7 +92,7 @@ The [Asteroid world](/examples/#asteroid-world) example, running on the engine r
 Marble3's physics engine is [Bullet](https://github.com/bulletphysics/bullet3), the C++ engine.
 It reaches the browser and TypeScript through **[Bullet TS](https://github.com/bhirbec/bulletts)**,
 its companion project by the same author: Bullet's own source compiled to WebAssembly with
-Emscripten, with TypeScript declarations generated from the same binding definition, packaged as
+Emscripten, with bindings and TypeScript declarations generated from Bullet's headers, packaged as
 one typed ESM namespace that boots the WASM with a top-level `await`, so it is ready before any
 importer runs. Marble3 ships a copy of Bullet TS inside the package, as `marble3/bullet` — there
 is nothing else to install or initialise.
@@ -102,5 +102,5 @@ and adds the character controller, raycasts and collision callbacks — while `f
 the real `btDiscreteDynamicsWorld` for anything the wrappers don't cover. See
 [Physics](/guide/physics).
 
-Bullet TS's bindings are adapted from [Ammo.js](https://github.com/kripken/ammo.js); [Bullet](https://github.com/bulletphysics/bullet3)
+Bullet TS's build started from [Ammo.js](https://github.com/kripken/ammo.js)'s; [Bullet](https://github.com/bulletphysics/bullet3)
 and Ammo.js are under the zlib license. Bullet TS and Marble3 are MIT.

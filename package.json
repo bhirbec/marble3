@@ -212,7 +212,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@vitest/browser": "^3.2.7",
-    "bullet-ts": "0.1.0",
+    "bullet-ts": "file:vendor/bullet-ts-0.1.0-local-cc25968.tgz",
     "eslint": "^9.39.5",
     "jsdom": "^26.1.0",
     "playwright": "^1.62.1",

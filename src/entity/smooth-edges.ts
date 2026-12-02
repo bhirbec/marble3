@@ -9,7 +9,6 @@ import * as bullet from '../bullet';
    ends at and sharper folds keep Bullet's contact: they are real. Bullet's own remedy,
    btAdjustInternalEdgeContacts, is not in Bullet TS's bindings and moves only the mesh's point. */
 
-const CF_CUSTOM_MATERIAL_CALLBACK = 8;
 /** How close to an edge or a vertex, in metres, a contact point counts as on it. */
 const ON = 1e-3;
 
@@ -191,35 +190,30 @@ const scratch = new bullet.btVector3(0, 0, 0);
 const spheres = new Map<number, number>();
 /** Collision object pointer → the smoother of the mesh that body is. */
 const meshes = new Map<number, { body: bullet.btCollisionObject; smoother: EdgeSmoother }>();
-let callback = 0;
-
 export const rememberSphere = (body: bullet.btCollisionObject, radius: number) => spheres.set(bullet.getPointer(body), radius);
 export const forgetSphere = (body: bullet.btCollisionObject) => spheres.delete(bullet.getPointer(body));
 
-function onContactAdded(cpPtr: number, wrap0: number, _part0: number, _index0: number, wrap1: number) {
-  const [w0, w1] = [wrap0, wrap1].map((ptr) => bullet.wrapPointer(ptr, bullet.btCollisionObjectWrapper) as bullet.btCollisionObjectWrapper);
+function onContactAdded(cp: bullet.btManifoldPoint, w0: bullet.btCollisionObjectWrapper, _part0: number, _index0: number, w1: bullet.btCollisionObjectWrapper) {
   const [o0, o1] = [w0, w1].map((w) => w.getCollisionObject());
   const meshIsA = meshes.has(bullet.getPointer(o0));
   const mesh = meshes.get(bullet.getPointer(meshIsA ? o0 : o1));
-  if (!mesh) return 0;
+  if (!mesh) return false;
   const other = meshIsA ? o1 : o0;
-  mesh.smoother.correct(bullet.wrapPointer(cpPtr, bullet.btManifoldPoint), meshIsA, mesh.body, other, spheres.get(bullet.getPointer(other)));
-  return 0;
+  mesh.smoother.correct(cp, meshIsA, mesh.body, other, spheres.get(bullet.getPointer(other)));
+  return false;
 }
 
 /**
  * Turns smoothing on for `body` in `world`. The contact-added callback is one for the whole WASM
  * instance, so this replaces any other a program has set.
  */
-export function smoothEdges(world: bullet.btDiscreteDynamicsWorld, body: bullet.btCollisionObject, smoother: EdgeSmoother) {
-  body.setCollisionFlags(body.getCollisionFlags() | CF_CUSTOM_MATERIAL_CALLBACK);
+export function smoothEdges(_world: bullet.btDiscreteDynamicsWorld, body: bullet.btCollisionObject, smoother: EdgeSmoother) {
+  body.setCollisionFlags(body.getCollisionFlags() | bullet.CF_CUSTOM_MATERIAL_CALLBACK);
   meshes.set(bullet.getPointer(body), { body, smoother });
-  // A WASM function-table slot is never given back, so the callback is made once.
-  if (!callback) callback = bullet.addFunction(onContactAdded, 'iiiiiiii');
-  world.setContactAddedCallback(callback);
+  bullet.setContactAddedCallback(onContactAdded);
 }
 
 export function stopSmoothing(body: bullet.btCollisionObject) {
-  body.setCollisionFlags(body.getCollisionFlags() & ~CF_CUSTOM_MATERIAL_CALLBACK);
+  body.setCollisionFlags(body.getCollisionFlags() & ~bullet.CF_CUSTOM_MATERIAL_CALLBACK);
   meshes.delete(bullet.getPointer(body));
 }

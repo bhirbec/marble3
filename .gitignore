@@ -4,4 +4,5 @@ website/.vitepress/dist/
 website/.vitepress/cache/
 website/reference/
 *.tgz
+!vendor/*.tgz
 src/bullet/

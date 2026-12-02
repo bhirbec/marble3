@@ -57,7 +57,7 @@ Both settings are harmless on Vite 8. `vite build` prints a warning that `node:m
 externalized, imported by `marble3/dist/bullet/bullet.js`: that is the Node.js branch of the
 Emscripten loader, which never runs in a browser.
 
-The physics binary is about 810 KB (325 KB gzipped). A static import makes your module wait for
+The physics binary is about 1.4 MB (525 KB gzipped). A static import makes your module wait for
 it; to draw a loading screen first, import the engine dynamically:
 
 ```ts

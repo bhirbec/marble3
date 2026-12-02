@@ -11,7 +11,7 @@ their licences ask for.
 
 - **Bullet Physics** ([bulletphysics/bullet3](https://github.com/bulletphysics/bullet3)), zlib licence,
   compiled to WebAssembly by **Bullet TS** ([bhirbec/bulletts](https://github.com/bhirbec/bulletts)), MIT.
-  Bullet TS's bindings are adapted from **ammo.js** ([kripken/ammo.js](https://github.com/kripken/ammo.js)),
+  Bullet TS's build is adapted from **ammo.js**'s ([kripken/ammo.js](https://github.com/kripken/ammo.js)),
   zlib licence, and its entry generation from ammo-ts, a fork of
   [giniedp/ammojs-typed](https://github.com/giniedp/ammojs-typed), MIT, © 2023 Alexander
   Gräfenstein. The full texts are in the package's
