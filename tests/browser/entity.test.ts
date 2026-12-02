@@ -4,7 +4,7 @@ import { CreatePhysics, type Physics } from '../../src/physics';
 import { Box } from '../../src/object';
 import { Cleanup, GraphicEntity } from '../../src/entity';
 
-/* ammo-ts exposes no body count, so wrap add/removeRigidBody — the same accounting the
+/* Bullet exposes no body count, so wrap add/removeRigidBody — the same accounting the
    engine-lifecycle browser test uses on a full FPS world. */
 const countBodies = (physics: Physics) => {
   const counts = { live: 0 };

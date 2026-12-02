@@ -9,11 +9,11 @@ their licences ask for.
 
 ## In the engine
 
-- **Bullet Physics** ([bulletphysics/bullet3](https://github.com/bulletphysics/bullet3)) and
-  **ammo.js** ([kripken/ammo.js](https://github.com/kripken/ammo.js)), zlib licence; shipped
-  through **ammo-ts** ([bhirbec/ammo-ts](https://github.com/bhirbec/ammo-ts)), a fork of
-  [giniedp/ammojs-typed](https://github.com/giniedp/ammojs-typed), MIT, © 2023 Alexander
-  Gräfenstein. The full texts are in the package's
+- **Bullet Physics** ([bulletphysics/bullet3](https://github.com/bulletphysics/bullet3)), zlib licence,
+  compiled to WebAssembly by **Bullet TS** ([bullet-ts on npm](https://www.npmjs.com/package/bullet-ts)), MIT.
+  It is built with **Emscripten** ([emscripten.org](https://emscripten.org)), MIT, whose runtime
+  and system libraries are part of the binary: musl (MIT) and LLVM's C++ runtime (Apache-2.0 with
+  LLVM exceptions). The full texts are in the package: see its
   [THIRD_PARTY_NOTICES.md](https://github.com/bhirbec/marble3/blob/main/THIRD_PARTY_NOTICES.md).
 - **three.js** ([mrdoob/three.js](https://github.com/mrdoob/three.js)), MIT, © 2010–2024 three.js
   authors.

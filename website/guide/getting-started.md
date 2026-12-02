@@ -53,11 +53,11 @@ export default defineConfig({
 });
 ```
 
-Both settings are harmless on Vite 8. `vite build` prints warnings about `fs`, `path`, `module`
-and `exports` in `marble3/dist/bullet/ammo.wasm.js`: that is the Node.js branch of the
+Both settings are harmless on Vite 8. `vite build` prints a warning that `node:module` was
+externalized, imported by `marble3/dist/bullet/bullet.js`: that is the Node.js branch of the
 Emscripten loader, which never runs in a browser.
 
-The physics binary is about 750 KB (300 KB gzipped). A static import makes your module wait for
+The physics binary is about 1.4 MB (525 KB gzipped). A static import makes your module wait for
 it; to draw a loading screen first, import the engine dynamically:
 
 ```ts

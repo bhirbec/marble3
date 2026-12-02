@@ -27,7 +27,7 @@ describe('primitive physics bodies', () => {
 
   it('tags its collision shape with the entity id, for raycast/collision resolution', () => {
     const box = new Box();
-    // Read through the body like the raycast/collision paths do: ammo's wrapper cache is
+    // Read through the body like the raycast/collision paths do: the bindings' wrapper cache is
     // per-class, so the id lives on the btCollisionShape view of the shape.
     expect((box.body.getCollisionShape() as EntityShape).getEntityId()).toBe(box.id);
     box.dispose();

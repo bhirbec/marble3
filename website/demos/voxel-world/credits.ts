@@ -13,6 +13,6 @@ export const CREDITS: Credit[] = [
     credit: 'lil-gui by George Michael Brower, shipped with three.js',
     source: 'https://lil-gui.georgealways.com',
     license: 'MIT',
-    licenseUrl: 'https://github.com/georgealways/lil-gui/blob/main/LICENSE',
+    licenseUrl: 'https://github.com/georgealways/lil-gui/blob/main/LICENSE.md',
   },
 ];
