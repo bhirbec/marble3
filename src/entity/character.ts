@@ -56,10 +56,9 @@ export class CharacterEntity extends PhysicEntity {
   }
 
   set position(position: THREE.Vector3) {
-    super.position = position; // writes body world transform + mesh
+    super.position = position; // writes body, motion state and mesh
     this.body.setLinearVelocity(ZERO);
     this.body.setAngularVelocity(ZERO);
-    this.body.getMotionState().setWorldTransform(this.body.getWorldTransform());
     this.body.activate(true);
   }
 

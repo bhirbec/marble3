@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import * as bullet from '../bullet';
 
-import { PhysicEntity } from './physic';
+import { PhysicEntity, type PhysicEntityOptions } from './physic';
 import { EdgeSmoother, smoothEdges, stopSmoothing } from './smooth-edges';
 
-export interface StaticMeshOptions {
+/** `position` and `quaternion` place the whole entity, as those of `PhysicEntityOptions`. */
+export interface StaticMeshOptions extends Pick<PhysicEntityOptions, 'position' | 'quaternion'> {
   /**
    * Makes a ball cross the edges between triangles as it would a smooth surface, where Bullet
    * alone throws it sideways or makes it hop. `true` smooths the edges whose faces meet within
@@ -29,9 +30,9 @@ export class StaticMesh extends PhysicEntity {
   private owned: { shapes: bullet.btCollisionShape[]; meshes: bullet.btTriangleMesh[] };
   private smoother?: EdgeSmoother;
 
-  constructor(root: THREE.Object3D, visual?: THREE.Object3D, { smoothEdges: smooth = false }: StaticMeshOptions = {}) {
+  constructor(root: THREE.Object3D, visual?: THREE.Object3D, { smoothEdges: smooth = false, position, quaternion }: StaticMeshOptions = {}) {
     const built = buildCompoundMeshShape(root);
-    super({ mass: 0, shape: built.shape }); // static; no generated geometry — we supply the mesh as our visual
+    super({ mass: 0, shape: built.shape, position, quaternion }); // static; no generated geometry — we supply the mesh as our visual
     this.owned = built.owned;
     this.triangles = built.triangles;
     this.storedTriangles = built.storedTriangles;
@@ -183,8 +184,7 @@ function buildCompoundMeshShape(root: THREE.Object3D): {
   return { shape: compound, owned, triangles, storedTriangles };
 }
 
-/* Every triangle of the hierarchy as the collision bakes it, in world space: the body's own frame
-   at construction, which is identity. */
+/* Every triangle of the hierarchy as the collision bakes it, in the body's own frame. */
 function worldTriangles(root: THREE.Object3D): number[] {
   const out: number[] = [];
   const v = new THREE.Vector3();

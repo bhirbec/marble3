@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import * as bullet from './bullet';
 
 import { PhysicEntity, PhysicEntityOptions } from './entity';
 import { convexHullShape } from './object';
@@ -19,6 +18,8 @@ export interface CollectibleOptions extends Omit<PhysicEntityOptions, 'shape' | 
   pickup?: PickupMode;
   /** Radius of the default icosahedron; the walk pickup reaches 1.2 units beyond it. Default 0.5. */
   radius?: number;
+  /** Default: a random tilt, so it lands off-balance and settles on a face. */
+  quaternion?: THREE.QuaternionLike;
 }
 
 /**
@@ -44,11 +45,19 @@ export class Collectible extends PhysicEntity {
     // sphere), so the item rests on its actual surface instead of floating on the sphere's
     // larger radius.
     const geometry = rest.geometry ?? new THREE.IcosahedronGeometry(radius);
+    // Random initial tilt. A convex shape dropped straight down onto a flat floor lands on
+    // whatever feature (face/edge/vertex) faces down at spawn. With no tilt an icosahedron
+    // lands squarely on its symmetric bottom *edge* with no sideways torque, so it balances
+    // there and Bullet sleeps it mid-teeter — leaving daylight under the angled faces. A random
+    // tilt makes it land off-balance so it rolls onto a face and rests flush, no special-casing.
+    const quaternion = rest.quaternion ?? new THREE.Quaternion().setFromEuler(
+      new THREE.Euler(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI));
     super({
       ...rest,
       mass: 1, // dynamic — falls under gravity and tumbles to rest on a stable face
       shape: convexHullShape(geometry),
       geometry,
+      quaternion,
     });
     this.item = item;
     this.mode = pickup;
@@ -56,17 +65,6 @@ export class Collectible extends PhysicEntity {
     // PhysicEntity sets a 0.05 collision margin (a skin that inflates the hull); resting on a
     // flat face that margin becomes a thin lit slot between the face and the floor, so trim it.
     this.shape.setMargin(0.0005);
-    // Random initial tilt. A convex shape dropped straight down onto a flat floor lands on
-    // whatever feature (face/edge/vertex) faces down at spawn. With no tilt an icosahedron
-    // lands squarely on its symmetric bottom *edge* with no sideways torque, so it balances
-    // there and Bullet sleeps it mid-teeter — leaving daylight under the angled faces. A random
-    // tilt makes it land off-balance so it rolls onto a face and rests flush, no special-casing.
-    const e = new THREE.Euler(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
-    const q = new THREE.Quaternion().setFromEuler(e);
-    const t = this.body.getWorldTransform();
-    t.setRotation(new bullet.btQuaternion(q.x, q.y, q.z, q.w));
-    this.body.setWorldTransform(t);
-    this.body.getMotionState().setWorldTransform(t);
     if (pickup !== 'walk') this.interactRange = 4; // enable the look-at path
   }
 
