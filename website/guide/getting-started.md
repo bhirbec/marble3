@@ -81,8 +81,7 @@ export const createGame = (): HTMLElement => {
   fps.scene.add(defaultLights());
   fps.add(new Grid(100));          // a static floor
 
-  const box = new Box();           // a dynamic 1×1×1 crate
-  box.position = new THREE.Vector3(0, 5, -4);
+  const box = new Box({ position: new THREE.Vector3(0, 5, -4) }); // a dynamic 1×1×1 crate
   fps.add(box);
 
   const player = new Player({ camera });
