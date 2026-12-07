@@ -36,6 +36,9 @@ export class Sphere extends PhysicEntity {
       geometry: new THREE.SphereGeometry(radius),
     });
     rememberSphere(this.body, radius); // a smoothed mesh puts its contact point under the centre
+    // A sphere has no gyroscopic torque; Bullet 3's default implicit step only adds rounding noise
+    // to its spin, which moved a spinning golf ball's landing 0.45 m against Bullet 2.82 (ticket #1352).
+    this.body.setFlags(this.body.getFlags() & ~bullet.BT_ENABLE_GYROSCOPIC_FORCE_IMPLICIT_BODY);
   }
 
   dispose() {

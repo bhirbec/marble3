@@ -150,3 +150,16 @@ describe('create and destroy cycles', () => {
     }
   });
 });
+
+describe('Sphere spin', () => {
+  it('a spinning sphere in flight keeps its spin axis exactly: no gyroscopic rounding on the other axes', () => {
+    const ball = w.add(new Sphere({ radius: 0.12, mass: 0.046, position: new THREE.Vector3(0, 50, 0) }));
+    const spin = new bullet.btVector3(4, 0, 75);
+    ball.body.setAngularVelocity(spin);
+    bullet.destroy(spin);
+    w.step(240, 1 / 240);
+    const after = ball.body.getAngularVelocity();
+    expect(after.y()).toBe(0);
+    expect(after.z()).toBeCloseTo(75 * 0.8, 3); // PhysicEntity damps spin by 0.2 per second
+  });
+});
