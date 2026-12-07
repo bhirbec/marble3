@@ -1,3 +1,7 @@
+---
+description: "Chapter 5 of the Marble3 FPS tutorial: a health bar that floats over each enemy, always faces the camera, hides behind pillars and empties as it is hit."
+---
+
 # 5. Show enemy health
 
 A health bar over the enemy: it floats above its head, always faces you, hides behind pillars like

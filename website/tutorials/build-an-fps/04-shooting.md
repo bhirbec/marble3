@@ -1,3 +1,7 @@
+---
+description: "Chapter 4 of the Marble3 FPS tutorial: give the player a gun, cast a ray from the crosshair to detect hits, and kill an enemy after three shots."
+---
+
 # 4. Shoot and detect hits
 
 A gun in your hand, a shot that goes where the crosshair is, and an enemy that dies after three

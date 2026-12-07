@@ -1,3 +1,7 @@
+---
+description: "Bullet physics in Marble3: the WebAssembly dynamics world, raycasts, collision callbacks, the character controller and how the world is stepped each frame."
+---
+
 # Physics
 
 Marble3 uses [Bullet](https://github.com/bulletphysics/bullet3), compiled to WASM and typed by

@@ -1,3 +1,7 @@
+---
+description: "Skyboxes, lights, backdrops and scene transitions in Marble3: a six-image skybox, the default sun and ambient light, a lit-stage background and fades through black."
+---
+
 # Skybox and lights
 
 ## Skybox

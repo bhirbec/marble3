@@ -1,3 +1,7 @@
+---
+description: "The entities a Marble3 world is built from: GraphicEntity for visuals, PhysicEntity and its ready-made primitives, StaticMesh, CharacterEntity and Cleanup."
+---
+
 # Entities
 
 Everything placed in a world is an entity. The hierarchy is small:

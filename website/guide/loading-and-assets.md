@@ -1,3 +1,7 @@
+---
+description: "Loading assets in Marble3: the engine ships none, the loading screen holds a world until its textures and models are in, and how to report progress and errors."
+---
+
 # Loading and assets
 
 ## The engine ships no assets

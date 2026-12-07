@@ -1,3 +1,7 @@
+---
+description: "Chapter 1 of the Marble3 FPS tutorial: build the arena, a floor with a grid of solid pillars under an evening sky, seen through a fixed camera."
+---
+
 # 1. Build the arena
 
 The game starts as a place: a floor, a grid of pillars and an evening sky, looked at from above.

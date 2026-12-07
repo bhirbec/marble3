@@ -1,3 +1,7 @@
+---
+description: "Install Marble3 from npm, set up Vite, and build a first browser game in TypeScript: a Three.js scene with a Bullet physics floor, a falling crate and a walking player."
+---
+
 # Getting started
 
 Marble3 is a TypeScript 3D game engine built on [Three.js](https://threejs.org) for rendering and

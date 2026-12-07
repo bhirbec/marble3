@@ -1,3 +1,7 @@
+---
+description: "How a Marble3 game runs: BaseGame, Game for orbit scenes without physics, FPS for physics worlds, the render loop's hooks, and tearing a game down with disposeGame."
+---
+
 # Games and the loop
 
 Three classes, one contract: **a game is a function that returns an `HTMLElement`.**
