@@ -16,6 +16,7 @@ export type { EntityShape };
 const scratchTransform = new bullet.btTransform();
 const scratchInertia = new bullet.btVector3(0, 0, 0);
 const scratchVec = new bullet.btVector3(0, 0, 0);
+const scratchQuat = new bullet.btQuaternion(0, 0, 0, 1);
 
 export interface PhysicEntityOptions {
   /** Above 0 the body is dynamic; at 0 it is static and never moves. Default 1. */
@@ -30,6 +31,14 @@ export interface PhysicEntityOptions {
   castShadow?: boolean;
   /** Default true. */
   receiveShadow?: boolean;
+  /**
+   * Where the body starts. Default: the origin. Give it here, or set `position` before `FPS.add()`:
+   * a body added at the origin and moved afterwards overlaps every other one added there, and
+   * Bullet builds a broadphase pair for each, which grows with the square of the count.
+   */
+  position?: THREE.Vector3Like;
+  /** How the body starts turned. Default: unrotated. */
+  quaternion?: THREE.QuaternionLike;
 }
 
 // A random wireframe material — the placeholder used when a mesh has no material.
@@ -61,6 +70,8 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     material,
     castShadow = true,
     receiveShadow = true,
+    position,
+    quaternion,
   }: PhysicEntityOptions) {
     super();
 
@@ -68,9 +79,19 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     this.shape = shape;
     shape.setMargin(0.05);
 
-    // Identity initial pose (the entity is placed via `position` after add). setIdentity() already
-    // zeroes the origin + sets an identity rotation, so no separate origin/rotation vectors are needed.
+    // The motion state is built from this pose, and the body reads its world and interpolation
+    // transforms from the motion state, so all three start where the caller asked.
     scratchTransform.setIdentity();
+    if (position) {
+      scratchVec.setValue(position.x, position.y, position.z);
+      scratchTransform.setOrigin(scratchVec);
+      this.three.position.copy(position);
+    }
+    if (quaternion) {
+      scratchQuat.setValue(quaternion.x, quaternion.y, quaternion.z, quaternion.w);
+      scratchTransform.setRotation(scratchQuat);
+      this.three.quaternion.copy(quaternion);
+    }
 
     // Only calculate inertia for non-static bodies (mass > 0); static bodies ignore it.
     scratchInertia.setValue(0, 0, 0);
@@ -128,7 +149,7 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
 
   /**
    * Where the body is, as a new vector. Setting it teleports the body and its mesh, and leaves
-   * the body's velocity as it was.
+   * the body's velocity as it was. Many bodies are cheapest placed before `FPS.add()`.
    */
   get position(): THREE.Vector3 {
     const transform = this.body.getWorldTransform();
@@ -141,6 +162,9 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     scratchVec.setValue(position.x, position.y, position.z); // reused — setOrigin copies it
     transform.setOrigin(scratchVec);
     this.body.setWorldTransform(transform);
+    // Without these, a step that runs no substep writes the pre-teleport pose back to the motion state.
+    this.body.setInterpolationWorldTransform(transform);
+    this.body.getMotionState().setWorldTransform(transform);
     this.three.position.copy(position);
   }
 

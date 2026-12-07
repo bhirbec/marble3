@@ -23,8 +23,8 @@ export default class Terrain {
       depth: 100,
       mass: 0,
       material: material,
+      position: new THREE.Vector3(0, -12, 0),
     });
-    ground.position = new THREE.Vector3(0, -12, 0)
     this.entities.push(ground);
 
     for (let x = -2; x <= 2; ++x) {
@@ -35,8 +35,8 @@ export default class Terrain {
           depth: 50,
           mass: 0,
           material: material,
+          position: new THREE.Vector3(x * 50, randRange(-30.0, -10.0), y * 50),
         });
-        box.position = new THREE.Vector3(x * 50, randRange(-30.0, -10.0), y * 50)
         this.entities.push(box)
       }
     }
@@ -52,8 +52,8 @@ export default class Terrain {
           depth: 8,
           mass: 0,
           material: material,
+          position: new THREE.Vector3(i * 20, 1, j * 20),
         });
-        box.position = new THREE.Vector3(i * 20, 1, j * 20);
         this.entities.push(box)
       }
     }

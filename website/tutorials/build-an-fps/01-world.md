@@ -47,15 +47,15 @@ export const sunset = () => {
 export const buildArena = (fps: FPS) => {
   const material = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.6 });
 
-  const floor = new Box({ width: 100, height: 20, depth: 100, mass: 0, material });
-  floor.position = new THREE.Vector3(0, -12, 0); // its top is at y = -2
+  // its top is at y = -2
+  const floor = new Box({ width: 100, height: 20, depth: 100, mass: 0, material, position: new THREE.Vector3(0, -12, 0) });
   fps.add(floor);
 
   for (let i = -3; i <= 3; i++) {
     for (let j = -3; j <= 3; j++) {
       if (i === 0 && j === 0) continue; // keep the middle clear: that's where you start
-      const pillar = new Box({ width: 8, height: 10, depth: 8, mass: 0, material });
-      pillar.position = new THREE.Vector3(i * 20, 1, j * 20);
+      const position = new THREE.Vector3(i * 20, 1, j * 20);
+      const pillar = new Box({ width: 8, height: 10, depth: 8, mass: 0, material, position });
       fps.add(pillar);
     }
   }
@@ -65,7 +65,9 @@ export const buildArena = (fps: FPS) => {
 `Box` is a mesh and a [Bullet](https://github.com/bulletphysics/bullet3) body of the same size. A `mass` of 0 makes the body static: nothing
 moves it, and everything that has a body collides with it. That is all the collision the arena
 needs: the player of chapter 2 and the enemies of chapter 3 stand on the floor and walk around
-the pillars without another line.
+the pillars without another line. Each box gets its `position` as it is built, before
+`fps.add()`: a body added at the origin and moved afterwards overlaps every other one there, which
+Bullet pays for once per pair.
 
 The full example draws the same boxes with a tiled shader material
 ([`terrain.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/quick-fps/terrain.ts))

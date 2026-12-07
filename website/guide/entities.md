@@ -33,7 +33,18 @@ new PhysicEntity({ mass: 0, shape, geometry })  // mass 0 → static
 new PhysicEntity({ shape, geometry })           // mass 1 (default) → dynamic
 ```
 
-`entity.position = new THREE.Vector3(…)` places body and mesh together. The engine stamps
+Give a body its starting pose in the options, or set `position` before `fps.add()`:
+
+```ts
+new Box({ position: new THREE.Vector3(0, 5, -4), quaternion })  // both optional; default origin, unrotated
+```
+
+A body added at the origin and moved afterwards overlaps every other body added there. Bullet
+builds a broadphase pair for each overlap until the next step, so creating many bodies that way
+costs time and WASM memory that grow with the square of the count.
+
+`entity.position = new THREE.Vector3(…)` moves body, motion state and mesh together, at any
+time; the body keeps its velocity. The engine stamps
 the entity's `id` onto its collision shape, which is how raycasts and collision callbacks
 map a [Bullet](https://github.com/bulletphysics/bullet3) hit back to your object.
 

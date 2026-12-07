@@ -30,6 +30,8 @@ export interface PlayerOptions {
   forceTouch?: boolean;
   /** Units per second. Default 6. */
   walkSpeed?: number;
+  /** Where the body starts, as `PhysicEntityOptions.position`. Default: the origin. */
+  position?: THREE.Vector3Like;
 }
 
 // Capsule cylinder segment (total height ≈ HEIGHT + 2*radius). A capsule is the Bullet
@@ -72,6 +74,7 @@ export class Player extends CharacterEntity {
     super({
       shape: new bullet.btCapsuleShape(radius, CAPSULE_HEIGHT),
       walkSpeed: opts.walkSpeed,
+      position: opts.position,
       geometry: new THREE.CapsuleGeometry(radius, CAPSULE_HEIGHT),
       material: new THREE.MeshBasicMaterial({ color: 0xff0000, wireframe: true }),
       castShadow: false,
