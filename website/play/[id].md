@@ -10,4 +10,4 @@ const { params } = useData();
 onMounted(() => { if (params.value.movedTo) location.replace(withBase(params.value.movedTo)); });
 </script>
 
-<ClientOnly><PlayView v-if="!params.movedTo" :id="params.id" /></ClientOnly>
+<PlayView v-if="!params.movedTo" :id="params.id" />

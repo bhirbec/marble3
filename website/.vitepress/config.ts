@@ -1,9 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { defineConfig } from 'vitepress';
 
 import typedocSidebar from '../reference/typedoc-sidebar.json';
 import { MOVED } from '../tutorials/build-an-fps/[moved].paths';
 import { ARTS, DEFAULT_ART } from './theme/art/ids';
 import { RENAMED } from './theme/gallery/entries';
+import { referenceDescription } from './reference-description';
 
 const SITE = 'https://marble3.dev';
 // Sets <html data-art>, and the tab's icon to match, before first paint. A style saved by the
@@ -39,7 +43,12 @@ const heroPreloads = (): Head => {
   ];
 };
 
-const pageLinks = (pageData: { relativePath: string; title: string; params?: Record<string, string> }): Head => {
+// Tells search engines the site's name (developers.google.com/search/docs/appearance/site-names).
+const siteJsonLd: Head = [['script', { type: 'application/ld+json' }, JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Marble3', url: `${SITE}/` })]];
+
+type Page = { relativePath: string; title: string; description: string; frontmatter: Record<string, unknown>; params?: Record<string, string> };
+
+const pageLinks = (pageData: Page): Head => {
   const moved = pageData.params?.movedTo;
   if (moved) {
     return [
@@ -53,7 +62,8 @@ const pageLinks = (pageData: { relativePath: string; title: string; params?: Rec
   return [
     ['link', { rel: 'canonical', href: url }],
     ['meta', { property: 'og:url', content: url }],
-    ['meta', { property: 'og:title', content: pageData.title ? `${pageData.title} | Marble3` : 'Marble3' }],
+    ['meta', { property: 'og:title', content: !pageData.title ? 'Marble3' : pageData.frontmatter.titleTemplate === false ? pageData.title : `${pageData.title} | Marble3` }],
+    ['meta', { property: 'og:description', content: pageData.description || description }],
   ];
 };
 
@@ -64,6 +74,8 @@ export default defineConfig({
   appearance: 'dark',
   // GitHub Pages serves /guide/x from guide/x.html.
   cleanUrls: true,
+  // demos/README.md documents the example contract for contributors, on GitHub; /examples/ is the page.
+  srcExclude: ['demos/**'],
   // Old one-page-per-example URLs, renamed play pages and renamed chapters only redirect now.
   sitemap: {
     hostname: SITE,
@@ -77,18 +89,22 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#0c0a1c' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Marble3' }],
-    ['meta', { property: 'og:description', content: description }],
     ['meta', { property: 'og:image', content: `${SITE}/og.png` }],
     ['meta', { property: 'og:image:alt', content: 'Marble3 in pixel lettering beside a pixel marble: small 3D games for the web' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
   // Play pages (play/[id].md) have no heading to take a title from.
-  transformPageData(pageData) {
+  transformPageData(pageData, { siteConfig }) {
     if (pageData.params?.title) pageData.title = `Play ${pageData.params.title}`;
+    if (pageData.params?.about) pageData.description = pageData.params.about;
+    if (pageData.relativePath.startsWith('reference/') && !pageData.description) {
+      const md = readFileSync(join(siteConfig.srcDir, pageData.relativePath), 'utf8');
+      pageData.description = referenceDescription(pageData.relativePath, md) ?? '';
+    }
   },
   transformHead({ pageData }) {
     if (pageData.relativePath === '404.md') return [];
-    return [...(pageData.relativePath === 'index.md' ? heroPreloads() : []), ...pageLinks(pageData)];
+    return [...(pageData.relativePath === 'index.md' ? [...heroPreloads(), ...siteJsonLd] : []), ...pageLinks(pageData)];
   },
   themeConfig: {
     siteTitle: '<span class="m3-word">Marble</span><span class="m3-num">3</span>',

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /* An example's play page: the whole window is the game, and a thin bar leads back to the example's
-   page. The world waits, frozen, under a small controls panel until Start: that click is what adds
-   the player and takes the pointer. Controls, in the bar, brings the panel back and holds the game
-   meanwhile. Browser full screen is a button (it needs the click); where the browser has none, the
-   page already fills the viewport. */
+   page. It is rendered on the server too, so its title, intro and controls are in the HTML before
+   the game loads. The world waits, frozen, under a small controls panel until Start: that click is
+   what adds the player and takes the pointer. Controls, in the bar, brings the panel back and
+   holds the game meanwhile. Browser full screen is a button (it needs the click); where the browser
+   has none, the page already fills the viewport. */
 import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue';
 import { withBase } from 'vitepress';
 
@@ -141,6 +142,10 @@ onUnmounted(() => {
       @keydown.stop="onKey"
       @keyup.stop
     >
+      <p v-if="phase === 'intro'" class="m3-preplay-about">
+        {{ entry.about }}
+        <a :href="withBase(`/examples/#${id}`)">How it is built</a>
+      </p>
       <section class="m3-preplay-panel" role="dialog" aria-modal="false" :aria-label="`${entry.title} controls`" :aria-describedby="goalId">
         <h2 class="m3-preplay-title">Controls</h2>
         <p :id="goalId" class="m3-preplay-goal">{{ entry.goal }}</p>
@@ -238,7 +243,8 @@ onUnmounted(() => {
   inset: 0;
   z-index: 240;
   display: grid;
-  grid-template-rows: minmax(0, 1fr);
+  /* The intro has a row of its own above the panel's, so it never covers an orbit scene's board. */
+  grid-template-rows: auto minmax(0, 1fr);
   place-items: center;
   padding: 58px 16px 52px;
   background: radial-gradient(closest-side, rgba(5, 6, 12, 0.5), rgba(5, 6, 12, 0.22));
@@ -246,6 +252,7 @@ onUnmounted(() => {
 /* An orbit scene is small and in the middle: the panel sits under it rather than on it. */
 .m3-preplay[data-view='orbit'] { align-items: end; padding-bottom: 76px; }
 .m3-preplay-panel {
+  grid-row: 2;
   width: min(340px, 100%);
   max-height: 100%;
   overflow-y: auto;
@@ -337,8 +344,22 @@ onUnmounted(() => {
   text-align: center;
   color: rgba(255, 255, 255, 0.66);
 }
+.m3-preplay-about {
+  grid-row: 1;
+  justify-self: start;
+  align-self: start;
+  max-width: 440px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: var(--m3-radius-sm, 8px);
+  background: rgba(10, 12, 22, 0.75);
+  backdrop-filter: blur(6px);
+  font: 13px/1.45 var(--vp-font-family-base);
+  color: rgba(255, 255, 255, 0.82);
+}
+.m3-preplay-about a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
 @media (max-height: 520px) {
-  .m3-preplay-goal { display: none; }
+  .m3-preplay-goal, .m3-preplay-about { display: none; }
   .m3-preplay-list { margin-top: 12px; padding-top: 12px; gap: 6px 14px; }
   .m3-preplay-start { margin-top: 12px; height: 40px; }
 }

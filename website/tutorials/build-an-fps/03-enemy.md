@@ -1,3 +1,7 @@
+---
+description: "Chapter 3 of the Marble3 FPS tutorial: spawn an enemy, a CharacterEntity that turns towards the player every frame and chases them around the pillars."
+---
+
 # 3. Spawn an enemy
 
 An enemy is a `CharacterEntity`: the same dynamic body and character controller the player

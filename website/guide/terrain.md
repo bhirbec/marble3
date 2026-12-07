@@ -1,3 +1,7 @@
+---
+description: "Voxel terrain in Marble3: a block heightfield from simplex noise, its meshes and materials, physics bodies streamed around moving entities, and the flat Grid floor."
+---
+
 # Voxel terrain
 
 `VoxelTerrain` (from `marble3/terrain/voxels`) generates a blocky heightfield from

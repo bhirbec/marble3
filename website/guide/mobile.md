@@ -1,3 +1,7 @@
+---
+description: "Running a Marble3 game on phones: the touch stick and swipe-to-look controls, holding landscape, and the fullscreen button."
+---
+
 # Mobile
 
 The same game runs on phones — `Player` mounts touch controls instead of pointer-lock,

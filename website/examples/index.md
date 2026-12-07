@@ -1,3 +1,7 @@
+---
+description: "Marble3 examples running live in the page: a voxel platformer, a walkable solar system, an asteroid diamond hunt, a wave shooter and a board game, each with its source."
+---
+
 # Examples
 
 Every preview on this page is **the real engine, running in the page**: the site consumes

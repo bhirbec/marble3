@@ -1,3 +1,7 @@
+---
+description: "Marble3's HUD, plain DOM laid over the canvas in named slots: text, bars, banners, buttons and dialogs, inventory chips, styling your own chrome, and test hooks."
+---
+
 # HUD
 
 Every game owns a `hud` (created by `BaseGame`, attached to the container by `start()`).

@@ -1,3 +1,7 @@
+---
+description: "Chapter 6 of the Marble3 FPS tutorial: spawn enemies in waves that grow by one each time the arena is cleared, with a HUD line keeping count."
+---
+
 # 6. Spawn waves
 
 Instead of one enemy, a wave of them; clear it and the next one has one more. A line at the top

@@ -1,4 +1,5 @@
 ---
+description: "Credits and licences for Marble3: Bullet physics and three.js in the engine, the textures and models in the examples, and the typefaces on this site."
 title: Credits and licences
 ---
 

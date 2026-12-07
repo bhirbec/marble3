@@ -1,3 +1,7 @@
+---
+description: "Chapter 7 of the Marble3 FPS tutorial: enemies bite, the player's health shows on the HUD, the game can be lost, and a dialog starts it again."
+---
+
 # 7. Finish the game loop
 
 The last chapter makes it a game you can lose: enemies within reach bite, your health shows on

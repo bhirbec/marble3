@@ -1,3 +1,7 @@
+---
+description: "Letting players interact in Marble3: the look-at cursor and Interactable entities, shooter reticles, ray-picking characters, and speech bubbles in the world."
+---
+
 # Interaction
 
 ## The look-at cursor

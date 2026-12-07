@@ -9,6 +9,8 @@ export type Entry = {
   title: string;
   /** What there is to do, in a sentence: the play page says it before the game starts. */
   goal: string;
+  /** What the example is, in a sentence a search result can show: its play page's description and intro. */
+  about: string;
   /** Walked in first person with the engine's Player, or looked at from outside. */
   view: 'first-person' | 'orbit';
   /** The inputs the game really reads, for a keyboard and mouse and for a touchscreen. */
@@ -44,6 +46,7 @@ export const EXAMPLES: Entry[] = [
     title: 'Voxel world',
     view: 'first-person',
     goal: 'Hop from one floating block to the next. Fall off and you are put back on the first.',
+    about: "A first-person voxel platformer in the browser: hop across grass blocks floating at every height. Built with Marble3's voxel terrain and Bullet physics.",
     controls: walk([{ keys: ['R'], action: 'Start again' }], []),
   },
   {
@@ -51,6 +54,7 @@ export const EXAMPLES: Entry[] = [
     title: 'Solar system',
     view: 'first-person',
     goal: 'Walk out to a planet or a spacecraft and open its facts.',
+    about: 'Walk a scaled-down Solar System in the browser: the Sun, eight planets, the Moon and Voyager 1, each with a facts card. A first-person Marble3 example.',
     controls: walk(
       [{ keys: ['Click'], action: 'Open what you aim at' }],
       [{ keys: ['Tap'], action: 'Open what the ring is on' }],
@@ -61,6 +65,7 @@ export const EXAMPLES: Entry[] = [
     title: 'Asteroid world',
     view: 'first-person',
     goal: 'Collect the diamonds by walking over them. Every fifth doubles your speed.',
+    about: 'Collect diamonds raining onto a field of voxel rubble under the Milky Way; every fifth doubles your speed. A first-person Marble3 example in the browser.',
     controls: walk(
       [{ keys: ['Click'], action: 'Pick up the diamond you aim at' }],
       [{ keys: ['Tap'], action: 'Pick up the diamond the ring is on' }],
@@ -71,6 +76,7 @@ export const EXAMPLES: Entry[] = [
     title: 'Quick FPS',
     view: 'first-person',
     goal: 'Waves of enemies come for you. Clear one and you heal before the next.',
+    about: 'A first-person shooter in the browser: waves of walkers, flyers and a boss in an arena of pillars, with a pistol, a rocket launcher and a laser. Built with Marble3.',
     controls: walk(
       [{ keys: ['Click'], action: 'Shoot, hold to keep firing' }, { keys: ['F'], action: 'Switch gun' }],
       [{ keys: ['FIRE'], action: 'Shoot, hold to keep firing' }, { keys: ['⇆'], action: 'Switch gun' }],
@@ -83,6 +89,7 @@ export const EXAMPLES: Entry[] = [
     title: 'Board scene',
     view: 'orbit',
     goal: 'Score five points to win.',
+    about: "A small 3D board game in the browser: orbit the board and score five points to win. Built with Marble3's orbit-camera Game and its HUD.",
     controls: {
       desktop: [{ keys: ['Drag'], action: 'Orbit the board' }, { keys: ['Scroll'], action: 'Zoom' }],
       touch: [{ keys: ['Drag'], action: 'Orbit the board' }, { keys: ['Pinch'], action: 'Zoom' }],

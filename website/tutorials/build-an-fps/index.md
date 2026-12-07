@@ -1,3 +1,7 @@
+---
+description: "A seven-chapter tutorial that takes an empty Vite app to a first-person shooter with Marble3: an arena, a player, chasing enemies, shooting, health bars and waves."
+---
+
 # Build an FPS
 
 <ExampleStage id="quick-fps" no-tutorial />

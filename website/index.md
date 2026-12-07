@@ -1,5 +1,7 @@
 ---
 layout: home
+title: Marble3 — Lightweight TypeScript 3D Game Engine
+titleTemplate: false
 
 home:
   over: A lightweight 3D game engine

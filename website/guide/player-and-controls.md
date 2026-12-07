@@ -1,3 +1,7 @@
+---
+description: "Marble3's first-person Player: desktop pointer-lock and touch controls, how it picks between them, the camera, respawning, and suspending input for menus."
+---
+
 # Player and controls
 
 `Player` (from `marble3/player`) is a `CharacterEntity` with a capsule body, a camera,

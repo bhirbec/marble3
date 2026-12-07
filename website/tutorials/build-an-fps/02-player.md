@@ -1,3 +1,7 @@
+---
+description: "Chapter 2 of the Marble3 FPS tutorial: replace the fixed camera with a first-person player who walks, looks and jumps, and add a crosshair."
+---
+
 # 2. Add the player
 
 Swap the fixed camera for someone who can walk, and give them a crosshair.
