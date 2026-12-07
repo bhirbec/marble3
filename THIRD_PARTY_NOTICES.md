@@ -14,7 +14,7 @@ https://www.npmjs.com/package/bullet-ts — MIT License; the full text is in `di
 > Copyright (c) 2026 Benoit Hirbec
 
 `dist/bullet/THIRD_PARTY_NOTICES.md` and `dist/bullet/licenses/` are those of the embedded
-release, 0.2.0, copied unmodified: Bullet TS's own account of what its files contain.
+release, 0.2.1, copied unmodified: Bullet TS's own account of what its files contain.
 
 ## Emscripten and the libraries it links
 
