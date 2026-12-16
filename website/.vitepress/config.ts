@@ -158,6 +158,7 @@ export default defineConfig({
             { text: 'Asteroid world', link: '/examples/#asteroid-world' },
             { text: 'Quick FPS', link: '/examples/#quick-fps' },
             { text: 'Board scene', link: '/examples/#board-scene' },
+            { text: 'Crate field', link: '/examples/#crate-field' },
           ],
         },
       ],

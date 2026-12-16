@@ -97,6 +97,10 @@
       "types": "./dist/entity/index.d.ts",
       "default": "./dist/entity/index.js"
     },
+    "./entity/instanced": {
+      "types": "./dist/entity/instanced.d.ts",
+      "default": "./dist/entity/instanced.js"
+    },
     "./entity/physic": {
       "types": "./dist/entity/physic.d.ts",
       "default": "./dist/entity/physic.js"

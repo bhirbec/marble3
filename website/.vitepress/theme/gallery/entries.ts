@@ -95,6 +95,14 @@ export const EXAMPLES: Entry[] = [
       touch: [{ keys: ['Drag'], action: 'Orbit the board' }, { keys: ['Pinch'], action: 'Zoom' }],
     },
   },
+  {
+    id: 'crate-field',
+    title: 'Crate field',
+    view: 'first-person',
+    goal: 'Walk among two thousand crates while balls rain on them.',
+    about: "Over two thousand crates and a rain of balls drawn in a handful of draw calls with Marble3's InstancedBatch, each one still a Bullet body.",
+    controls: walk([], []),
+  },
 ];
 
 /** Ids an example had before, and the one it has now: their play page and section links redirect. */

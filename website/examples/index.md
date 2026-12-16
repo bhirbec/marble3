@@ -1,5 +1,5 @@
 ---
-description: "Marble3 examples running live in the page: a voxel platformer, a walkable solar system, an asteroid diamond hunt, a wave shooter and a board game, each with its source."
+description: "Marble3 examples running live in the page: a voxel platformer, a walkable solar system, an asteroid diamond hunt, a wave shooter, a board game and an instanced crate field, each with its source."
 ---
 
 # Examples
@@ -124,3 +124,21 @@ Things to notice:
   game knows how big its board is, the HUD doesn't. A percentage keeps it inside whatever box
   the game is mounted in.
 - The dialog takes the pointer while open; the world underneath is dimmed and unclickable.
+
+## Crate field {#crate-field}
+
+<ExampleStage id="crate-field" />
+
+Over two thousand crates of every height, and balls raining on them. Press **Play** to walk among
+them; the line at the top counts the draw calls.
+
+**Source:** [`website/demos/crate-field/`](https://github.com/bhirbec/marble3/tree/main/website/demos/crate-field): [`index.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/crate-field/index.ts) (the whole scene).
+
+Things to notice:
+
+- Every crate is a static `Box` and every ball a dynamic `Sphere`, built with `{ batch }`: each
+  has its body, but the crates are drawn by one `InstancedBatch` and the balls by another. Without
+  them the field would cost a draw call per crate, and as many again for the shadows.
+- A ball is removed with `fps.remove()` eight seconds after it falls. Its batch moves its last
+  instance into the freed slot; the other balls keep drawing where their bodies are.
+
