@@ -4,8 +4,11 @@ import * as bullet from './bullet';
 import { PhysicEntity, PhysicEntityOptions } from './entity';
 import { forgetSphere, rememberSphere } from './entity/smooth-edges';
 
-/** Dimensions default to 1. `mass`, `material` and shadows are those of `PhysicEntityOptions`. */
-export interface BoxOptions extends Omit<PhysicEntityOptions, 'shape' | 'geometry'> {
+/**
+ * Dimensions default to 1. `mass`, `material`, shadows and `batch` are those of
+ * `PhysicEntityOptions`; a batch must draw a `THREE.BoxGeometry`, scaled to each box's size.
+ */
+export interface BoxOptions extends Omit<PhysicEntityOptions, 'shape' | 'geometry' | 'instanceScale'> {
   width?: number;
   height?: number;
   depth?: number;
@@ -14,15 +17,24 @@ export interface BoxOptions extends Omit<PhysicEntityOptions, 'shape' | 'geometr
 /** A box-shaped rigid body with a matching mesh, centred on its position. */
 export class Box extends PhysicEntity {
   constructor({ width = 1, height = 1, depth = 1, ...rest }: BoxOptions = {}) {
+    const batched = rest.batch && batchGeometry(rest.batch.geometry, THREE.BoxGeometry, 'Box');
     super({
       ...rest,
+      instanceScale: batched && { x: width / batched.parameters.width, y: height / batched.parameters.height, z: depth / batched.parameters.depth },
       shape: new bullet.btBoxShape(new bullet.btVector3(width * 0.5, height * 0.5, depth * 0.5)),
-      geometry: new THREE.BoxGeometry(width, height, depth),
+      geometry: batched ? undefined : new THREE.BoxGeometry(width, height, depth),
     });
   }
 }
 
-export interface SphereOptions extends Omit<PhysicEntityOptions, 'shape' | 'geometry'> {
+// The kind's name is passed in: a consumer's minifier may rename the class.
+const batchGeometry = <G extends THREE.BufferGeometry>(geometry: THREE.BufferGeometry, kind: new (...args: never[]) => G, name: string): G => {
+  if (!(geometry instanceof kind)) throw new Error(`${name}: its batch must draw a THREE.${name}Geometry`);
+  return geometry;
+};
+
+/** A batch must draw a `THREE.SphereGeometry`, scaled to each sphere's radius. */
+export interface SphereOptions extends Omit<PhysicEntityOptions, 'shape' | 'geometry' | 'instanceScale'> {
   /** Default 1. */
   radius?: number;
 }
@@ -30,10 +42,13 @@ export interface SphereOptions extends Omit<PhysicEntityOptions, 'shape' | 'geom
 /** A spherical rigid body with a matching mesh. */
 export class Sphere extends PhysicEntity {
   constructor({ radius = 1, ...rest }: SphereOptions = {}) {
+    const batched = rest.batch && batchGeometry(rest.batch.geometry, THREE.SphereGeometry, 'Sphere');
+    const r = batched ? radius / batched.parameters.radius : 1;
     super({
       ...rest,
+      instanceScale: batched && { x: r, y: r, z: r },
       shape: new bullet.btSphereShape(radius),
-      geometry: new THREE.SphereGeometry(radius),
+      geometry: batched ? undefined : new THREE.SphereGeometry(radius),
     });
     rememberSphere(this.body, radius); // a smoothed mesh puts its contact point under the centre
     // A sphere has no gyroscopic torque; Bullet 3's default implicit step only adds rounding noise

@@ -6,6 +6,7 @@ import type { FPS } from '../index';
 import '../physics';
 import type { EntityShape } from '../physics';
 import { GraphicEntity } from './graphic';
+import { BatchInstance, type InstancedBatch } from './instanced';
 
 export type { EntityShape };
 
@@ -31,6 +32,13 @@ export interface PhysicEntityOptions {
   castShadow?: boolean;
   /** Default true. */
   receiveShadow?: boolean;
+  /**
+   * Draws the body as an instance of this batch instead of a mesh of its own. `geometry`,
+   * `material`, `castShadow` and `receiveShadow` must then be left out: they are the batch's.
+   */
+  batch?: InstancedBatch;
+  /** With `batch`: the instance's scale against the batch's geometry. Default 1, 1, 1. */
+  instanceScale?: THREE.Vector3Like;
   /**
    * Where the body starts. Default: the origin. Give it here, or set `position` before `FPS.add()`:
    * a body added at the origin and moved afterwards overlaps every other one added there, and
@@ -62,18 +70,41 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
   mass: number;
   // The visual mesh, set when a `geometry` was supplied, so a subclass can restyle it.
   protected mesh?: THREE.Mesh;
+  /**
+   * The batch instance that draws the body, when it was built with `batch`. `three.visible`
+   * shows and hides it; it is removed with the entity.
+   */
+  readonly instance?: BatchInstance;
 
   constructor({
     mass = 1,
     shape,
     geometry,
     material,
-    castShadow = true,
-    receiveShadow = true,
+    castShadow,
+    receiveShadow,
     position,
     quaternion,
+    batch,
+    instanceScale,
   }: PhysicEntityOptions) {
     super();
+    if (batch && (geometry || material || castShadow !== undefined || receiveShadow !== undefined)) {
+      throw new Error('PhysicEntity: a batched entity takes its geometry, material and shadows from its batch');
+    }
+    if (batch) {
+      const instance = new BatchInstance(batch, { position, quaternion, scale: instanceScale }, this);
+      this.instance = batch.attach(instance, true);
+      // One switch for the instance and anything hung on `three`, as for an ordinary mesh.
+      let visible = true;
+      Object.defineProperty(this.three, 'visible', {
+        get: () => visible,
+        set: (value: boolean) => {
+          visible = value;
+          batch.setVisible(instance, value);
+        },
+      });
+    }
 
     this.mass = mass;
     this.shape = shape;
@@ -120,8 +151,8 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     // own visuals instead (e.g. Grid's GridHelper).
     if (geometry) {
       this.mesh = new THREE.Mesh(geometry, material ?? createDefaultMaterial());
-      this.mesh.castShadow = castShadow;
-      this.mesh.receiveShadow = receiveShadow;
+      this.mesh.castShadow = castShadow ?? true;
+      this.mesh.receiveShadow = receiveShadow ?? true;
       this.three.add(this.mesh);
     }
   }
@@ -144,6 +175,7 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     bullet.destroy(this.body);
     if (motionState) bullet.destroy(motionState);
     bullet.destroy(this.shape);
+    this.instance?.remove();
     super.dispose();
   }
 
@@ -166,6 +198,7 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     this.body.setInterpolationWorldTransform(transform);
     this.body.getMotionState().setWorldTransform(transform);
     this.three.position.copy(position);
+    this.instance?.setPose(position, this.three.quaternion);
   }
 
   update(_delta: number = 0, _engine?: FPS): void {
@@ -178,6 +211,7 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
 
       this.three.position.set(pos.x(), pos.y(), pos.z());
       this.three.quaternion.set(quat.x(), quat.y(), quat.z(), quat.w());
+      this.instance?.setPose(this.three.position, this.three.quaternion);
     }
   }
 }
