@@ -27,8 +27,9 @@ export class Box extends PhysicEntity {
   }
 }
 
+// The kind's name is passed in: a consumer's minifier may rename the class.
 const batchGeometry = <G extends THREE.BufferGeometry>(geometry: THREE.BufferGeometry, kind: new (...args: never[]) => G, name: string): G => {
-  if (!(geometry instanceof kind)) throw new Error(`${name}: its batch must draw a THREE.${kind.name}`);
+  if (!(geometry instanceof kind)) throw new Error(`${name}: its batch must draw a THREE.${name}Geometry`);
   return geometry;
 };
 
