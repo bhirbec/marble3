@@ -57,8 +57,7 @@ export const mount: MountExample = () => {
   // a removed ball leaves, and every other ball keeps its instance.
   const live: Array<{ ball: PhysicEntity; age: number }> = [];
   let owed = 0;
-  let calls = 0;
-  let shown = -1;
+  let shown = '';
   const rain = Object.assign(new GraphicEntity(), {
     update(delta: number) {
       owed += delta * BALLS_PER_SECOND;
@@ -70,10 +69,12 @@ export const mount: MountExample = () => {
       }
       for (const entry of live) entry.age += delta;
       while (live.length && live[0].age > BALL_LIFE) fps.remove(live.shift()!.ball);
-      calls = fps.renderer.info.render.calls;
-      if (calls !== shown) {
-        shown = calls;
-        fps.hud.text('count', `${crateCount} crates · ${live.length} balls · ${calls} draw calls`, 'top');
+      // info counts the last frame's main pass; the shadow pass adds one call per batch.
+      const calls = fps.renderer.info.render.calls;
+      const line = `${crateCount} crates · ${live.length} balls · ${calls} draw calls`;
+      if (calls && line !== shown) {
+        shown = line;
+        fps.hud.text('count', line, 'top');
       }
     },
   });
