@@ -11,3 +11,6 @@ youtube/**/browser/
 youtube/**/logs/
 youtube/**/node_modules/
 youtube/**/dist/
+youtube/**/__pycache__/
+youtube/.pytest_cache/
+youtube/.venv/
