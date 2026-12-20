@@ -421,6 +421,7 @@ export class FPS extends BaseGame {
 export * from './backdrop';
 export * from './billboard';
 export * from './bubble';
+export * from './camera';
 export * from './collectible';
 export * from './cursor';
 export * from './entity';

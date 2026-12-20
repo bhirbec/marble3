@@ -55,7 +55,7 @@ per-frame logic goes in an entity's `update()`.
 | --- | --- | --- |
 | `onFrame(delta)` | `Game` | per-frame game logic without owning the loop |
 | `renderFrame(scene, camera)` | `FPS` | route the frame through an `EffectComposer` (bloom, post) |
-| `viewCamera` | `FPS` | render (and project CSS2D labels) through a different camera than the player's |
+| `viewCamera` | `FPS` | render (and project CSS2D labels) through a different camera than the player's. A [`CameraRig`](/guide/camera) sets it for you |
 | `onResizeHook(w, h)` | `FPS` | resize companion resources (a composer target, a HUD canvas) |
 
 ## Teardown

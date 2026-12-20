@@ -57,6 +57,10 @@
       "types": "./dist/bubble.d.ts",
       "default": "./dist/bubble.js"
     },
+    "./camera": {
+      "types": "./dist/camera.d.ts",
+      "default": "./dist/camera.js"
+    },
     "./collectible": {
       "types": "./dist/collectible.d.ts",
       "default": "./dist/collectible.js"

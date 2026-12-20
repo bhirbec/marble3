@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 import { FPS } from 'marble3';
+import { CameraRig, CameraTimeline, ease, frameSubject, orbit, pan, travel, type CameraMove } from 'marble3/camera';
 import { GraphicEntity, InstancedBatch, type PhysicEntity } from 'marble3/entity';
 import { defaultLights } from 'marble3/lights';
 import { Box, Sphere } from 'marble3/object';
@@ -83,14 +84,36 @@ export const mount: MountExample = () => {
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 500);
   const element = fps.start({ camera });
 
+  // The tour is four shots on a loop. The last pulls back until the whole field fits the picture,
+  // whatever its shape: the preview box here, the whole window on the play page.
+  const field = new THREE.Box3(new THREE.Vector3(-half, 0, -half), new THREE.Vector3(half, 4, half));
+  const pullBack: CameraMove = (u, out) =>
+    frameSubject(field, { direction: [0.5, 0.6, 1], fov: 60, aspect: camera.aspect, margin: 0.35 + 0.3 * ease(u) }, out);
+  const shots = new CameraTimeline([
+    { name: 'over the field', duration: 14, move: orbit({ center: [0, 0, 0], radius: [half * 0.55, half * 0.3], azimuth: [0.4, 2.2], height: [16, 9], fov: 60, lookOffset: [0, 1, 0] }) },
+    {
+      name: 'down a row',
+      duration: 10,
+      move: travel(
+        [
+          { position: [-half * 0.8, 2.2, 3], target: [-half * 0.2, 1.5, 0] },
+          { position: [-half * 0.3, 3, 2], target: [half * 0.3, 1.2, -2] },
+          { position: [half * 0.4, 5.5, -1], target: [half * 0.9, 1, -4] },
+        ],
+        { fov: 60 },
+      ),
+    },
+    { name: 'across the rain', duration: 8, move: pan({ position: [0, 7, 0], from: [half, 3, -half * 0.4], to: [-half * 0.3, 2, half], fov: [60, 50] }) },
+    { name: 'the whole field', duration: 10, move: pullBack, sway: 0.05 },
+  ]);
+  const rig = new CameraRig({ camera }).play(shots).pause();
+
   return {
     game: fps,
     element,
     camera,
     tour(seconds) {
-      const a = seconds * 0.06;
-      camera.position.set(Math.cos(a) * 5, 9, Math.sin(a) * 5);
-      camera.lookAt(Math.cos(a + 1.2) * half * 0.6, 0, Math.sin(a + 1.2) * half * 0.6);
+      rig.seek(seconds % shots.duration);
     },
     play: playerAtCamera(fps, camera),
     dispose() {
