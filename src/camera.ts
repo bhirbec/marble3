@@ -76,7 +76,7 @@ export interface TravelOptions {
   fov?: number;
 }
 
-// Catmull-Rom through evenly spaced values, the ends doubled: it passes through every key.
+// Catmull-Rom through evenly spaced values: it passes through every key.
 function spline(a: number, b: number, c: number, d: number, t: number): number {
   return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 }
@@ -93,8 +93,15 @@ export function travel(keys: readonly CameraKey[], options: TravelOptions = {}):
   const targets = keys.map((k) => toVector(k.target));
   const fovs = keys.map((k) => k.fov ?? fallback);
   const last = keys.length - 1;
-  const along = (values: readonly number[], i: number, t: number) =>
-    spline(values[Math.max(0, i - 1)], values[i], values[i + 1], values[Math.min(last, i + 2)], t);
+  // Past either end the path is carried straight on (the missing neighbour is the mirror of the next
+  // key): doubling the end key instead would slow every move into and out of its ends, so that two
+  // keys with `linear` easing were not linear.
+  const along = (values: readonly number[], i: number, t: number) => {
+    const [b, c] = [values[i], values[i + 1]];
+    const a = i > 0 ? values[i - 1] : 2 * b - c;
+    const d = i + 2 <= last ? values[i + 2] : 2 * c - b;
+    return spline(a, b, c, d, t);
+  };
   const axis = (points: THREE.Vector3[], name: 'x' | 'y' | 'z') => points.map((p) => p[name]);
   const [px, py, pz] = [axis(positions, 'x'), axis(positions, 'y'), axis(positions, 'z')];
   const [tx, ty, tz] = [axis(targets, 'x'), axis(targets, 'y'), axis(targets, 'z')];
