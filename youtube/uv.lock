@@ -57,7 +57,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "studio33-shorts", git = "https://github.com/bhirbec/studio33.git?subdirectory=shorts&rev=08a7536c560993cf38b06e277886bd8402372350" }]
+requires-dist = [{ name = "studio33-shorts", git = "https://github.com/bhirbec/studio33.git?subdirectory=shorts&rev=cf764877501292657ccc55f23a0a7c0455de43b5" }]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = "==9.1.1" }]
@@ -174,7 +174,7 @@ wheels = [
 [[package]]
 name = "studio33-shorts"
 version = "1.0.0"
-source = { git = "https://github.com/bhirbec/studio33.git?subdirectory=shorts&rev=08a7536c560993cf38b06e277886bd8402372350#08a7536c560993cf38b06e277886bd8402372350" }
+source = { git = "https://github.com/bhirbec/studio33.git?subdirectory=shorts&rev=cf764877501292657ccc55f23a0a7c0455de43b5#cf764877501292657ccc55f23a0a7c0455de43b5" }
 dependencies = [
     { name = "numpy" },
     { name = "pillow" },
