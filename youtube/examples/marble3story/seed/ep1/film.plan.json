@@ -1,0 +1,25 @@
+{
+ "about": "SEED, episode 1, \"Landfall\": the film, 16:9. The scene is the series' (../scene); the director gives its shots; the score sets every time (scene/src/ep1/story.json).",
+ "product": "marble3",
+ "date": "2026-12-19",
+ "scenario": "seed-ep1-film",
+ "cut": "film",
+ "scene": "../scene",
+ "director": "director.py",
+ "physics": "Bullet (bullet-ts, WebAssembly) through Marble3's FPS world, gravity 3.2: the capsule's landing, the stones it scatters, the blocks the crown drops, the blocks the beam cuts. Everything else is authored (the scene's layout lists both).",
+ "credits": [
+  "Sky: “The Milky Way panorama”, ESO/S. Brunier, CC BY 4.0, https://www.eso.org/public/images/eso0932a/ (cut into cube faces, graded; shown on screen)"
+ ],
+ "music_fades": "film",
+ "effects_peak_db": -9,
+ "music": [
+  {
+   "label": "score",
+   "track": "teknoaxe-all-for-science",
+   "start": 0,
+   "music_lufs": -15,
+   "why": "Measured, not heard: 120 BPM, a 32 s quiet intro, a light build, a drop at 1:04, a breakdown at 2:08, a final drive at 2:40 and a quiet outro at 3:12. The story's chapters are those sections (scene/src/ep1/story.json).",
+   "trend_evidence": "none"
+  }
+ ]
+}

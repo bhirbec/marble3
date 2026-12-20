@@ -1,0 +1,26 @@
+{
+ "about": "SEED, \"Landfall\", the second cut of the film (16:9): the same scene and director as ../ep1, with the arrival and the unfolding in 16 bars instead of 32, the whole of the hull's marking in frame, a closing shot that holds the sky still, and no series or episode in its titles. The score is the first cut's, from bar 16, so the scan is still on its drop.",
+ "product": "marble3",
+ "date": "2026-12-20",
+ "scenario": "seed-landfall-v2",
+ "cut": "film",
+ "edition": "v2",
+ "scene": "../scene",
+ "director": "../ep1/director.py",
+ "physics": "Bullet (bullet-ts, WebAssembly) through Marble3's FPS world, gravity 3.2: the capsule's landing, the stones it scatters, the blocks the crown drops, the blocks the beam cuts. Everything else is authored (the scene's layout lists both).",
+ "credits": [
+  "Sky: “The Milky Way panorama”, ESO/S. Brunier, CC BY 4.0, https://www.eso.org/public/images/eso0932a/ (cut into cube faces, graded; shown on screen)"
+ ],
+ "music_fades": "film",
+ "effects_peak_db": -9,
+ "music": [
+  {
+   "label": "score",
+   "track": "teknoaxe-all-for-science",
+   "start": 32.04,
+   "music_lufs": -15,
+   "why": "The first cut's score, kept as the owner asked, from bar 16 (0:32): its light build under the arrival, its drop at the scan 32 s in, then every section where the first cut has it.",
+   "trend_evidence": "none"
+  }
+ ]
+}

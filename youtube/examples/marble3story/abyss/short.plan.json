@@ -1,0 +1,22 @@
+{
+ "about": "ABYSS, \"The Marble Key\": a 32 s vertical Short made to prove Marble3's camera moves (marble3/camera) on a real production. The scene owns its camera: eight shots on a CameraTimeline, sought by a CameraRig each frame. Bars 10 to 26 of the score: the gate wakes on the bar the score drops, 20 s in.",
+ "product": "marble3",
+ "date": "2026-12-20",
+ "scenario": "abyss-key",
+ "cut": "short",
+ "scene": "scene",
+ "director": "director.py",
+ "physics": "Bullet (bullet-ts, WebAssembly) through Marble3's FPS world, gravity 3.4 with damping for water: the marble's fall, its roll down the chute and its rest in the socket, and every plate of crust the gate sheds. Everything else is authored, the camera included (the scene's layout lists both).",
+ "credits": [],
+ "effects_peak_db": -9,
+ "music": [
+  {
+   "label": "score",
+   "track": "kevin-macleod-long-time-coming",
+   "start": 20.03,
+   "music_lufs": -15,
+   "why": "Measured, not heard: 120 BPM, a rise from 0:16 and a drop at 0:40. From its bar 10, the Short has ten bars of the rise and six of the drop; the marble reaches the socket on the drop.",
+   "trend_evidence": "none"
+  }
+ ]
+}

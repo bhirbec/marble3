@@ -5,3 +5,9 @@ website/.vitepress/cache/
 website/reference/
 *.tgz
 src/bullet/
+youtube/**/*.mp4
+youtube/**/frames/
+youtube/**/browser/
+youtube/**/logs/
+youtube/**/node_modules/
+youtube/**/dist/
