@@ -100,7 +100,7 @@ export const EXAMPLES: Entry[] = [
     title: 'Crate field',
     view: 'first-person',
     goal: 'Walk among two thousand crates while balls rain on them.',
-    about: "Over two thousand crates and a rain of balls drawn in a handful of draw calls with Marble3's InstancedBatch, each one still a Bullet body.",
+    about: "Over two thousand crates and a rain of balls drawn in a handful of draw calls with Marble3's InstancedBatch, each one still a Bullet body. The tour is four shots on a CameraTimeline.",
     controls: walk([], []),
   },
 ];

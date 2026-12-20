@@ -128,6 +128,7 @@ export default defineConfig({
             { text: 'HUD', link: '/guide/hud' },
             { text: 'Interaction', link: '/guide/interaction' },
             { text: 'Skybox and lights', link: '/guide/environment' },
+            { text: 'Camera moves', link: '/guide/camera' },
             { text: 'Loading and assets', link: '/guide/loading-and-assets' },
             { text: 'Mobile', link: '/guide/mobile' },
           ],
