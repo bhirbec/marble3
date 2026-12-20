@@ -11,6 +11,10 @@ that returns an `HTMLElement`; `disposeGame(el)` tears everything down, physics 
 
 **Docs, tutorials, and live examples: [marble3.dev](https://marble3.dev)**
 
+Product-specific YouTube adapters, reusable scenes and scheduler source live in
+[youtube/](youtube/README.md). Shared rendering, music, QA and delivery come from a pinned
+Studio33 toolkit; rendered videos stay outside Git.
+
 ```ts
 import * as THREE from 'three';
 import { FPS, disposeGame } from 'marble3';

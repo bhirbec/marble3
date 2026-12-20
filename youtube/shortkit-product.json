@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "product": "marble3",
+  "entry": "adapter/__init__.py",
+  "repository": "https://github.com/bhirbec/marble3"
+}

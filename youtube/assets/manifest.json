@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "id": "eso-brunier-milky-way-cubemap",
+      "files": "examples/marble3story/seed/scene/public/sky/milkyway/*.webp",
+      "source": "https://www.eso.org/public/images/eso0932a/",
+      "author": "ESO / S. Brunier",
+      "license": "CC BY 4.0",
+      "credit": "ESO / S. BRUNIER must remain visible in each cut",
+      "changes": "Six 1024 px WebP cube faces, graded by the scene",
+      "reuse": "Marble3 space and asteroid story scenes"
+    },
+    {
+      "id": "marble3-pixel-mark",
+      "files": "adapter/logo.svg",
+      "source": "website/public/logo.svg",
+      "author": "Marble3",
+      "license": "MIT",
+      "credit": "Engine: Marble3, https://marble3.dev",
+      "changes": "None",
+      "reuse": "Physical scene marks and end cards"
+    }
+  ]
+}

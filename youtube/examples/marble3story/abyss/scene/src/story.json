@@ -1,0 +1,22 @@
+{
+  "series": "ABYSS",
+  "title": "The Marble Key",
+  "about": "Every moment of the Short, in bars from its first picture. The bars are the score's own (120 BPM, measured), taken from the track's bar 10, so the gate wakes on the bar the score drops.",
+  "score": "kevin-macleod-long-time-coming",
+  "tempo": { "bpm": 120, "offset_s": 0, "beats_per_bar": 4 },
+  "score_from_bar": 10,
+  "marks": {
+    "open": 0,
+    "arch": 2,
+    "arrive": 5,
+    "offer": 7,
+    "release": 7.5,
+    "roll": 8.5,
+    "wake": 10,
+    "sign": 10.5,
+    "orbit": 11.5,
+    "reveal": 13,
+    "eyes": 13.75,
+    "end": 16
+  }
+}

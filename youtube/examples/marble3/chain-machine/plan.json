@@ -1,0 +1,14 @@
+{
+ "about": "#1440's chain-reaction machine (2026-12-18) as a plan: a replay of a published scenario, so `make` needs --allow-repeat.",
+ "product": "marble3",
+ "date": "2026-12-18",
+ "scenario": "chain-machine",
+ "scene": "scene",
+ "director": "director.py",
+ "dry_frames": 900,
+ "lift_on": "tip",
+ "physics": "Bullet (bullet-ts, WebAssembly) through Marble3's FPS world: fixed 1/60 s step, gravity 10; hinges are btHingeConstraint from marble3/bullet",
+ "music": [
+  {"label": "funk", "track": "pixabay-484084", "why": "Energetic Brazilian funk (~129 BPM measured) for a fast, playful chain reaction; its loudest step-up lands on the tray tipping."}
+ ]
+}

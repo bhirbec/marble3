@@ -1,0 +1,24 @@
+{
+ "about": "SEED, episode 1, \"Landfall\": the Short, 9:16, cut from the film's own shots (director.py's short_cut) and filmed from the same scene in the tall framing. Bars 24 to 48 of the score: the scan ring goes out on the drop, 16 s in.",
+ "product": "marble3",
+ "date": "2026-12-19",
+ "scenario": "seed-ep1-short",
+ "cut": "short",
+ "scene": "../scene",
+ "director": "director.py",
+ "physics": "Bullet (bullet-ts, WebAssembly) through Marble3's FPS world, gravity 3.2: the capsule's landing, the stones it scatters, the blocks the crown drops, the blocks the beam cuts. Everything else is authored (the scene's layout lists both).",
+ "credits": [
+  "Sky: “The Milky Way panorama”, ESO/S. Brunier, CC BY 4.0, https://www.eso.org/public/images/eso0932a/ (cut into cube faces, graded; shown on screen)"
+ ],
+ "effects_peak_db": -9,
+ "music": [
+  {
+   "label": "score",
+   "track": "teknoaxe-all-for-science",
+   "start": 48.04,
+   "music_lufs": -15,
+   "why": "The same score as the film, from bar 24: sixteen seconds of its build, then its drop.",
+   "trend_evidence": "none"
+  }
+ ]
+}
