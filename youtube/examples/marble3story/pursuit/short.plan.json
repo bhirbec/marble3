@@ -1,0 +1,24 @@
+{
+ "about": "PURSUIT: the Short, 9:16, cut from the film's own shots at their own speed and filmed in the tall framing: the guns charging, the ambush on the drop at 2.8 s, the dive under the gantry, the roll through the window, the loop, the cave on the breakdown, the burst out on the second drop, the bridge, the boost and the score's own ending. Its music is the film's score at the same moments, joined at the takes' bar lines.",
+ "product": "marble3",
+ "date": "2026-12-20",
+ "scenario": "pursuit-short",
+ "cut": "short",
+ "scene": "scene",
+ "director": "director.py",
+ "physics": "Bullet (bullet-ts, WebAssembly) through Marble3's FPS world, gravity 14: the rocks two shots knock off the canyon rim and the stone bridge the last shot brings down. The flight of both ships, their fire, the sand, the dust and the camera are authored (the scene's layout lists both).",
+ "credits": [
+  "Music: \"Furious Freak\" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ (shown on screen)"
+ ],
+ "effects_peak_db": -9,
+ "music": [
+  {
+   "label": "score",
+   "track": "kevin-macleod-furious-freak",
+   "edit": "cut",
+   "music_lufs": -15,
+   "why": "The film's score under each take, as the film has it there: the drop under the ambush, the breakdown under the cave, the second drop under the burst, the track's own ending under the last shot.",
+   "trend_evidence": "none"
+  }
+ ]
+}

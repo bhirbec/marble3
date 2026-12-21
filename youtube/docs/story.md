@@ -55,6 +55,20 @@ scene is held to the same proof as a simulated one.
 - `sounds(stem, log, layout, cam, rng)` places the sound design; `cine.when(cam, scene_s)` says where
   a moment of the scene is in the cut, or that the cut skips it.
 
+## Speed and the Short's music
+
+A take plays at a whole-number speed or not at all faster: at 1.5x its pictures are steps 1, 2, 1, 2
+apart and the motion judders. `cine.solve` records each take's `stride`, the adapter's pacing names
+any take with two, and `./shorts motion` measures cadence on the encoded picture (#1460's Short:
+its 1.25x, 1.5x and 1.6x takes all read as judder). A fast action reads fast because it is fast in
+the scene, not because the cut skips pictures of it.
+
+A Short cut from the film's shots can keep the film's music under every take: its director returns
+`music_edit_s`, the score's seconds under each take (with the score starting at the film's 0 they
+are the takes' own times), and the Short's plan names `"edit": "cut"` for its music. The mix joins
+them with 30 ms crossfades, so cutting the takes on bar lines keeps the beat. `examples/marble3story/
+pursuit/` does this.
+
 ## A second cut of the same film
 
 A plan may name an `edition` (`"edition": "v2"`): another cut in the same frame, from the same scene

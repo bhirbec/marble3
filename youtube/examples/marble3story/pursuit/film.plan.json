@@ -1,0 +1,25 @@
+{
+ "about": "PURSUIT: the film, 16:9. A skiff chased over the dunes of an invented desert world, into a canyon and a cave, and away. The scene is ../scene; the director gives its shots; the score sets every time (scene/src/story/story.json).",
+ "product": "marble3",
+ "date": "2026-12-20",
+ "scenario": "pursuit-film",
+ "cut": "film",
+ "scene": "scene",
+ "director": "director.py",
+ "physics": "Bullet (bullet-ts, WebAssembly) through Marble3's FPS world, gravity 14: the rocks two shots knock off the canyon rim and the stone bridge the last shot brings down. The flight of both ships, their fire, the sand, the dust and the camera are authored (the scene's layout lists both).",
+ "credits": [
+  "Music: \"Furious Freak\" Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/ (shown on screen)"
+ ],
+ "music_fades": "film",
+ "effects_peak_db": -9,
+ "music": [
+  {
+   "label": "score",
+   "track": "kevin-macleod-furious-freak",
+   "start": 0,
+   "music_lufs": -15,
+   "why": "Measured, not heard: 127 BPM; a thin 30 s intro, a build, one beat of silence and the drop at bar 24 (0:45), a breakdown at bar 56 (1:46), another silence and drop at bar 64 (2:01), the end at bar 96 (3:01). The story's beats are those bars (scene/src/story/story.json): the ambush on the first drop, the cave on the breakdown, the escape from it on the second.",
+   "trend_evidence": "none"
+  }
+ ]
+}

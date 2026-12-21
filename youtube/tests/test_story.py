@@ -364,3 +364,18 @@ def test_a_new_title_or_sound_keeps_the_take_and_a_new_camera_films_again(tmp_pa
   )  # another camera: a new take, the same dry run
   (src / "scene" / "main.ts").write_text("// another scene")
   assert ad.capture_key(run) != first and len(built) == 2
+
+
+def test_the_pursuit_short_keeps_the_films_speed_and_its_score_under_each_take():
+  from types import SimpleNamespace
+
+  from shortkit.cine import Tempo
+
+  pursuit = Path(__file__).resolve().parents[1] / "examples/marble3story/pursuit/director.py"
+  d = m3.load_director(pursuit, "pursuit_test")
+  cut = d.short_cut(SimpleNamespace(bar=Tempo(127, -0.0203).bar))
+  assert all(take.speed == 1 for take in cut)
+  edit = d.music_edit(cut)
+  # Contiguous takes share one stretch of the score; every stretch is a take's own time.
+  assert len(edit) < len(cut) and edit[0][0] == round(cut[0].start, 4)
+  assert abs(sum(b - a for a, b in edit) - sum(t.end - t.start for t in cut)) < 1e-3

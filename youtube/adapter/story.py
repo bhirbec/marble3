@@ -220,6 +220,7 @@ class Story(Marble3):
         "game_sounds": stem.placed,
         "cut": self.cut,
         "shots": cam["shots"],
+        **({"music_edit_s": cam["music_edit_s"]} if cam.get("music_edit_s") else {}),
       },
     )
 
@@ -269,6 +270,11 @@ class Story(Marble3):
     issues = []
     if lengths and lengths[0][0] > 14.0:
       issues.append(f"shot {lengths[0][1]!r} holds for {lengths[0][0]:.1f} s")
+    # A take whose pictures are steps 1, 2, 1, 2 apart judders (measured on #1460's Short).
+    uneven = [s["shot"] for s in shots if len(s.get("stride", [1])) > 1]
+    if uneven:
+      got["uneven_stride"] = uneven
+      issues.append(f"uneven stride (judder) in {', '.join(uneven)}: use whole-number speeds")
     return got, issues
 
   def judge(self, prov: dict[str, Any]) -> str:
