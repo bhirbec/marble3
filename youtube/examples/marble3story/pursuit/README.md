@@ -20,7 +20,7 @@ short.plan.json        the Short
 - **Sand is soft, everything solid is blocks.** The dunes are one smooth lit mesh with wind ripples
   in their shading, faded out before they can shimmer; the canyon's walls, the cave, the fin with its
   window, the boulders and the bridge are voxels of 1.5, 2 to 4 and 2 m, the crystals 0.3 to 0.65 m,
-  the skiff 8 cm with a 3.5 cm livery, the hunter 50 cm with 1 m armour plates and 25 cm guns.
+  the skiff 8 cm with a 3 cm livery, the hunter 50 cm with 1 m armour plates and 25 cm guns.
 - **Two colours are Marble3's own.** Pink (`#ff3d8b`) and cyan (`#3de0ff`) are the skiff, its trails,
   the cave's crystals and the gantry's type. The hunter is gunmetal and ember; nothing else glows.
 - **The sky is far.** The ringed giant is drawn in the sky's shader at infinity, lit by the same sun
