@@ -73,7 +73,7 @@ export const mount: MountExample = ({ still }) => {
       const miner = new Miner(fps, camera, player, world, sounds, { reducedMotion, touch: TOUCH_ENABLED });
       fps.add(miner);
       // For the site's browser checks, as __stages is for every example.
-      Object.assign(window, { __mining: { player, miner, quarry } });
+      Object.assign(window, { __mining: { player, miner, quarry, sounds } });
       return () => {
         Reflect.deleteProperty(window, '__mining');
         fps.remove(miner);
