@@ -12,8 +12,11 @@ import { buildWorld } from './world';
    the camera circles the robot standing on the landing floor; Start puts you behind its visor,
    facing the hill it mined in the film. */
 
-/** The robot's size, from its rig (seed/world/robot.ts): 13.7 units to the crown, the visor at 13. */
-const ROBOT = { radius: 2, height: 13.6, eyeHeight: 13, walkSpeed: 7.5, jumpSpeed: 6.5, stepHeight: 2.2 };
+/**
+ * The robot's size, from its rig (seed/world/robot.ts): 13.7 units to the crown, the visor at 13.
+ * The rim lies some 38 below the landing floor, so the fall reset is set past it.
+ */
+const ROBOT = { radius: 2, height: 13.6, eyeHeight: 13, walkSpeed: 7.5, jumpSpeed: 6.5, stepHeight: 2.2, fallReset: 60 };
 /** An asteroid's pull on loose rock and crystals: slow arcs, as in the film. */
 const GRAVITY = 4;
 
