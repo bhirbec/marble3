@@ -178,12 +178,17 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
     return blocks;
   }
 
+  /**
+   * The collision box of a merged block: from its top down to the lowest neighbouring column, so
+   * every side face that is drawn also stops what walks or falls into it. At least one block deep.
+   */
   makeBody(x: number, z: number, widthX: number, lengthZ: number): bullet.btRigidBody {
-    const halfExtents = new bullet.btVector3(widthX * halfBlockSize, halfBlockSize, lengthZ * halfBlockSize);
+    const top = this.heightMap[x][z];
+    const depth = Math.max(blockSize, top - this.lowestAround(x, z, widthX, lengthZ));
+    const halfExtents = new bullet.btVector3(widthX * halfBlockSize, depth / 2, lengthZ * halfBlockSize);
     const shape = new bullet.btBoxShape(halfExtents);
 
-    const height = this.heightMap[x][z] - halfBlockSize;
-    const pos = new bullet.btVector3(x + widthX * halfBlockSize, height, z + lengthZ * halfBlockSize)
+    const pos = new bullet.btVector3(x + widthX * halfBlockSize, top - depth / 2, z + lengthZ * halfBlockSize)
 
     const transform = new bullet.btTransform();
     transform.setIdentity();
@@ -201,6 +206,15 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
     bullet.destroy(pos);
     bullet.destroy(halfExtents);
     return body;
+  }
+
+  // The lowest top of the columns that border a rectangle; 0 past the terrain's edge.
+  private lowestAround(x: number, z: number, widthX: number, lengthZ: number): number {
+    const at = (cx: number, cz: number) => (cx < 0 || cz < 0 || cx >= this.width || cz >= this.width ? 0 : this.heightMap[cx][cz]);
+    let low = Infinity;
+    for (let cx = x; cx < x + widthX; cx++) low = Math.min(low, at(cx, z - 1), at(cx, z + lengthZ));
+    for (let cz = z; cz < z + lengthZ; cz++) low = Math.min(low, at(x - 1, cz), at(x + widthX, cz));
+    return low;
   }
 
   // Remove bodies from the world AND free their native (WASM) memory — the body plus its
@@ -299,12 +313,13 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
     this.three.clear();
 
     for (const block of blocks) {
-      const top = this.heightMap[block.x][block.z]; // collision slab spans [top-1, top]
-      const geometry = new THREE.BoxGeometry(block.widthX, blockSize, block.lengthZ);
+      const top = this.heightMap[block.x][block.z];
+      const depth = Math.max(blockSize, top - this.lowestAround(block.x, block.z, block.widthX, block.lengthZ));
+      const geometry = new THREE.BoxGeometry(block.widthX, depth, block.lengthZ);
       const mesh = new THREE.Mesh(geometry, this.bodyMaterial);
       mesh.position.set(
         block.x + block.widthX * halfBlockSize,
-        top - halfBlockSize,
+        top - depth / 2,
         block.z + block.lengthZ * halfBlockSize
       );
       mesh.castShadow = true;
@@ -319,11 +334,13 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
  * origin towards +x and +z. Call `generate()` before adding it to the world.
  *
  * Its collision is streamed. Every frame it gives each moving body (a character or a dynamic
- * body) the ground within 5 cells of it and frees the ground that body left, so only terrain
- * something can touch is in the physics world. A body that crosses more than 5 cells in one
- * frame outruns its ground.
+ * body) the ground within `streamRadius` cells of it and frees the ground that body left, so
+ * only terrain something can touch is in the physics world. A body that crosses more than
+ * `streamRadius` cells in one frame outruns its ground. A column collides from its top down to
+ * its lowest neighbour, so cliffs and dug pits have walls.
  *
- * Only the top block of a column collides, and each block type draws at most 2 × `width`²
+ * The ground can change while it runs: `setHeight` and `lower` dig or raise a column, and the
+ * collision around it is rebuilt on the next frame. Each block type draws at most 2 × `width`²
  * blocks: terrain tall enough to need more is drawn incomplete.
  */
 export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable {
@@ -335,10 +352,13 @@ export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable
   // Last grid cell we streamed around, per entity — skip the rebuild while an
   // entity stays in the same cell.
   private lastCell: { [entityId: string]: { x: number, z: number } } = {};
-  // Radius (in cells) of physics materialized around each followed entity. Ideally
-  // derived from speed/framerate; constant for now. TODO: breaks if an entity moves
-  // more than `radius` cells in one frame.
-  private radius = 5;
+  // The radius each entity was last streamed with, to know whose ground a changed column is in.
+  private radiusOf: { [entityId: string]: number } = {};
+  /**
+   * Cells of collision materialized round each moving body. A body can set its own with a
+   * `streamRadius` property: a small rock needs less ground round it than a walker.
+   */
+  streamRadius = 5;
 
   // Streaming adds bodies to the world itself (in update/streamAround), so registration is
   // a no-op. unregisterPhysics frees whatever is currently materialized — called by
@@ -352,11 +372,43 @@ export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable
     this.lastCell = {};
   }
 
+  /**
+   * Sets the top of column (`x`, `z`), never below 0, and rebuilds on the next frame the collision
+   * of every body whose streamed ground holds it or borders it. Redrawing is the caller's: the
+   * meshes `generate()` built are left as they are.
+   */
+  setHeight(x: number, z: number, top: number) {
+    if (x < 0 || z < 0 || x >= this.width || z >= this.width) return;
+    this.heightMap[x][z] = Math.max(0, Math.floor(top));
+    for (const id in this.lastCell) {
+      const cell = this.lastCell[id];
+      // A neighbour's wall depth depends on this column too, hence the extra cell.
+      const reach = (this.radiusOf[id] ?? this.streamRadius) + 1;
+      if (Math.abs(cell.x - x) <= reach && Math.abs(cell.z - z) <= reach) delete this.lastCell[id];
+    }
+  }
+
+  /** Takes `by` blocks off the top of column (`x`, `z`); see `setHeight`. */
+  lower(x: number, z: number, by = 1) {
+    if (x < 0 || z < 0 || x >= this.width || z >= this.width) return;
+    this.setHeight(x, z, this.heightMap[x][z] - by);
+  }
+
   update(_delta: number = 0, engine?: FPS): void {
     if (!engine) return;
     const world = engine.world;
 
     let streamed = false;
+    // Ground streamed for a body that has since left the world goes with it.
+    for (const id in this.bodiesPerEntity) {
+      if (engine.entities[id]) continue;
+      this.destroyBodies(world, this.bodiesPerEntity[id]);
+      delete this.bodiesPerEntity[id];
+      delete this.blocksPerEntity[id];
+      delete this.lastCell[id];
+      delete this.radiusOf[id];
+      streamed = true;
+    }
     for (const id in engine.entities) {
       const entity = engine.entities[id];
       if (!isMovingBody(entity)) continue;
@@ -369,7 +421,8 @@ export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable
       if (last && last.x === cellX && last.z === cellZ) continue; // same cell, nothing to do
       this.lastCell[id] = { x: cellX, z: cellZ };
 
-      this.streamAround(world, id, cellX, cellZ);
+      const own = (entity as { streamRadius?: number }).streamRadius;
+      this.streamAround(world, id, cellX, cellZ, own ?? this.streamRadius);
       streamed = true;
     }
 
@@ -382,11 +435,12 @@ export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable
 
   // Rebuild the collision bodies in a radius around (posX, posZ), replacing whatever
   // was previously materialized for this entity.
-  private streamAround(world: bullet.btDiscreteDynamicsWorld, entityId: string, posX: number, posZ: number) {
-    const startX = Math.max(posX - this.radius, 0);
-    const startZ = Math.max(posZ - this.radius, 0);
-    const endX = Math.min(posX + this.radius, this.width);
-    const endZ = Math.min(posZ + this.radius, this.width);
+  private streamAround(world: bullet.btDiscreteDynamicsWorld, entityId: string, posX: number, posZ: number, radius: number) {
+    const startX = Math.max(posX - radius, 0);
+    const startZ = Math.max(posZ - radius, 0);
+    const endX = Math.min(posX + radius, this.width);
+    const endZ = Math.min(posZ + radius, this.width);
+    this.radiusOf[entityId] = radius;
 
     this.destroyBodies(world, this.bodiesPerEntity[entityId] || []); // free the old set
 

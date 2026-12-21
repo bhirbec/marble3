@@ -69,3 +69,46 @@ describe('CharacterController on a slope', () => {
     expect(character.position.x).toBeLessThan(-2);
   });
 });
+
+describe('CharacterController with a stepHeight', () => {
+  // A floor with its top at 0.5, and a ledge `rise` higher from x = 3 on.
+  const ledge = (rise: number) => {
+    w.add(new Box({ width: 40, height: 1, depth: 40, mass: 0 }));
+    w.add(new Box({ width: 10, height: 1, depth: 10, mass: 0, position: new THREE.Vector3(8, rise, 0) }));
+  };
+  const walkRight = (character: CharacterEntity) => {
+    w.step(30);
+    character.controller.setWalkDirection(UPHILL);
+    w.step(90);
+    return character.position;
+  };
+
+  it('walks up a ledge no taller than it, without jumping', () => {
+    ledge(0.6);
+    const character = drop(new CharacterEntity({ stepHeight: 0.7 }), 1.2);
+    const at = walkRight(character);
+    expect(at.x).toBeGreaterThan(5);
+    expect(at.y).toBeCloseTo(1.6, 1); // on the ledge: its top is at 1.1, the centre 0.5 above
+    expect(character.controller.grounded).toBe(true);
+  });
+
+  it('is stopped by the same ledge without one', () => {
+    ledge(0.6);
+    const at = walkRight(drop(new CharacterEntity(), 1.2));
+    expect(at.x).toBeLessThan(3);
+  });
+
+  it('is stopped by a ledge taller than its stepHeight', () => {
+    ledge(1.2);
+    const at = walkRight(drop(new CharacterEntity({ stepHeight: 0.7 }), 1.2));
+    expect(at.x).toBeLessThan(3);
+  });
+
+  it('stands still beside a ledge it does not walk into', () => {
+    ledge(0.6);
+    const character = drop(new CharacterEntity({ stepHeight: 0.7 }), 1.2);
+    character.position = new THREE.Vector3(2.4, 1.2, 0);
+    w.step(60);
+    expect(character.position.y).toBeCloseTo(1, 1);
+  });
+});

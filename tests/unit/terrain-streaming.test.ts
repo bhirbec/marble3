@@ -88,3 +88,60 @@ describe('VoxelTerrain streaming', () => {
     expect(character.position.y - top).toBeCloseTo(0.5, 1);
   });
 });
+
+describe('VoxelTerrain as its ground changes', () => {
+  /** A ray across the terrain at height `y`, along +x through row `z`, from column `from`. */
+  const wallAlong = (from: number, to: number, z: number, y: number) =>
+    computeClosestCollision(w.world, new THREE.Vector3(from + 0.5, y, z + 0.5), new THREE.Vector3(to + 0.5, y, z + 0.5))?.position.x;
+
+  it('collides down the whole face of a column that stands over its neighbours', () => {
+    for (let x = 6; x <= 16; x++) for (let z = 8; z <= 16; z++) terrain.setHeight(x, z, 10);
+    terrain.setHeight(12, 12, 16);
+    crateOver(12, 12);
+    terrain.update(0, w.engine);
+    // A slab only at the top (15 to 16) would let a ray at 11 through.
+    expect(wallAlong(8, 14, 12, 11)).toBeCloseTo(12, 5);
+  });
+
+  it('rebuilds the ground under a body when a column it stands near is dug', () => {
+    crateOver(10, 12);
+    terrain.update(0, w.engine);
+    const top = terrain.heightMap[10][12];
+    terrain.lower(10, 12, 3);
+    expect(terrain.heightMap[10][12]).toBe(top - 3);
+    terrain.update(0, w.engine);
+    expect(groundUnder(10, 12, 59)).toBe(top - 3);
+  });
+
+  it('leaves the ground of bodies far from a dug column alone', () => {
+    crateOver(4, 4);
+    terrain.update(0, w.engine);
+    const added = bodies.added;
+    terrain.lower(28, 28, 2);
+    terrain.update(0, w.engine);
+    expect(bodies.added).toBe(added);
+  });
+
+  it('never digs below 0 or outside the map', () => {
+    terrain.setHeight(3, 3, -4);
+    expect(terrain.heightMap[3][3]).toBe(0);
+    expect(() => terrain.lower(-1, 40, 1)).not.toThrow();
+  });
+
+  it('frees the ground of a body that has left the world', () => {
+    const crate = crateOver(10, 12);
+    terrain.update(0, w.engine);
+    expect(groundUnder(10, 12, 59)).toBeDefined();
+    w.remove(crate);
+    terrain.update(0, w.engine);
+    expect(groundUnder(10, 12, 59)).toBeUndefined();
+  });
+
+  it("streams a body's own streamRadius when it has one", () => {
+    const crate = crateOver(10, 12) as Box & { streamRadius?: number };
+    crate.streamRadius = 1;
+    terrain.update(0, w.engine);
+    expect(groundUnder(10, 12, 59)).toBe(terrain.heightMap[10][12]);
+    expect(groundUnder(10, 16, 59)).toBeUndefined();
+  });
+});

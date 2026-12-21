@@ -51,6 +51,20 @@ describe('Player', () => {
     touch.dispose();
   });
 
+  it('takes its size, eye height and step from its options', () => {
+    const player = new Player({ camera: new THREE.PerspectiveCamera(), forceTouch: false, radius: 1, height: 6, eyeHeight: 5.5, stepHeight: 0.8, jumpSpeed: 9 });
+    player.inputController.dispose();
+    player.inputController = input();
+    player.position = new THREE.Vector3(0, 5, 0);
+    w.add(player);
+    w.step(90);
+    expect(player.controller.grounded).toBe(true);
+    expect(player.three.position.y - FLOOR_TOP).toBeCloseTo(3, 1);
+    expect(player.camera.position.y - FLOOR_TOP).toBeCloseTo(5.5, 1);
+    expect(player.controller.stepHeight).toBe(0.8);
+    expect(player.controller.jumpSpeed).toBe(9);
+  });
+
   it('carries the camera two units above the floor it stands on', () => {
     const player = stand(input());
     expect(player.controller.grounded).toBe(true);

@@ -23,12 +23,24 @@ const PROBE_MARGIN = 0.1;
 // can't fling the character across the map).
 const MAX_FALL_SPEED = 55;
 const MAX_STEP = 0.05;
+// Rising onto a step is capped at this many times the walk speed, so a ledge is a quick lift, not a pop.
+const STEP_CLIMB = 1.5;
+// Edge probes go down this far out from the centre, as a share of the half-width: inside the margin.
+const EDGE_INSET = 0.8;
+// How far beyond the body's side the probe ahead goes down.
+const STEP_LOOKAHEAD = 0.3;
+const EDGE_PROBES: [number, number][] = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
 
 export interface CharacterControllerOptions {
   /** Units per second. Default 6. */
   walkSpeed?: number;
   /** Take-off speed of a jump, in units per second. Default 6. */
   jumpSpeed?: number;
+  /**
+   * The tallest ledge it walks up without jumping, in units. Default 0: every ledge needs a jump.
+   * Above 0 the ground is probed under the edge of the body as well as its centre.
+   */
+  stepHeight?: number;
 }
 
 /* Why the vertical velocity is ours and never read back from the solver: the solver will happily
@@ -50,6 +62,8 @@ export class CharacterController {
   walkSpeed: number;
   /** Take-off speed of a jump, in units per second. */
   jumpSpeed: number;
+  /** The tallest ledge it walks up without jumping, in units. */
+  stepHeight: number;
 
   // Horizontal movement direction (unit-ish; magnitude is a 0..1 throttle), set each frame.
   private walkDir = new THREE.Vector3();
@@ -59,6 +73,8 @@ export class CharacterController {
   private jumpRequested = false;
   // Distance from the body centre down to its "feet" (the bottom of the collision shape).
   private readonly feetOffset: number;
+  // Half the body's width: where the edge probes go down when stepHeight is above 0.
+  private readonly halfWidth: number;
 
   // Reused native velocity vector + THREE scratch for the ground-ray endpoints (no per-frame allocs).
   private scratchVel = new bullet.btVector3(0, 0, 0);
@@ -68,7 +84,8 @@ export class CharacterController {
   constructor(private body: bullet.btRigidBody, opts: CharacterControllerOptions = {}) {
     this.walkSpeed = opts.walkSpeed ?? 6;
     this.jumpSpeed = opts.jumpSpeed ?? 6;
-    this.feetOffset = this.computeFeetOffset();
+    this.stepHeight = opts.stepHeight ?? 0;
+    [this.halfWidth, this.feetOffset] = this.computeHalfExtents();
   }
 
   dispose() {
@@ -133,8 +150,10 @@ export class CharacterController {
       // Follow the slope vertically, then close any remaining gap to the ground so we stay stuck to
       // it (important when stepping/walking down). `gap/step` never fights an uphill slope-follow,
       // because on the way up the feet already sit on the surface (gap ≈ 0).
+      // A negative gap is a ledge under the body's edge, no taller than stepHeight: rise onto it.
       const gap = ground.distance - this.feetOffset;
-      const hug = gap > 0 ? gap / step : 0;
+      const climb = this.stepHeight > 0 ? Math.max(gap / step, -STEP_CLIMB * Math.max(this.walkSpeed, 1)) : 0;
+      const hug = gap > 0 ? gap / step : climb;
       this.verticalSpeed = 0;
       this.grounded = true;
       this.setVelocity(vx, -into * n.y - hug, vz);
@@ -163,14 +182,31 @@ export class CharacterController {
   // Raycast straight down from the body centre for the ground. Starting inside the capsule is fine:
   // Bullet doesn't report the shape a ray originates within, so we get the floor, not ourselves.
   // Returns the nearest upward-facing hit (a floor, not a wall/ceiling) or null.
+  // With a stepHeight, more rays go down: four under the edge of the body, so a wide body stands
+  // across a small hole, and one just ahead of it while it walks, so a ledge lifts the body before
+  // its face stops it. The highest ground no more than stepHeight above the feet wins.
   private probeGround(world: bullet.btDiscreteDynamicsWorld): { normal: THREE.Vector3; distance: number } | null {
     const o = this.body.getWorldTransform().getOrigin();
-    const reach = this.feetOffset + GROUNDED_TOLERANCE + PROBE_MARGIN;
-    this.probeFrom.set(o.x(), o.y(), o.z());
-    this.probeTo.set(o.x(), o.y() - reach, o.z());
-    const hit = computeClosestCollision(world, this.probeFrom, this.probeTo);
-    if (!hit || hit.normal.y < MIN_GROUND_NORMAL_Y) return null;
-    return { normal: hit.normal, distance: hit.distance };
+    const stepping = this.stepHeight > 0;
+    // A step taller than the centre is above it: the rays then start over the step's top. Distances
+    // stay measured from the centre.
+    const lift = stepping ? Math.max(0, this.stepHeight + PROBE_MARGIN - this.feetOffset) : 0;
+    const reach = this.feetOffset + GROUNDED_TOLERANCE + PROBE_MARGIN + lift;
+    const inset = this.halfWidth * EDGE_INSET;
+    const walking = stepping && this.walkDir.lengthSq() > 1e-6;
+    const ahead = walking ? (this.halfWidth + STEP_LOOKAHEAD) / this.walkDir.length() : 0;
+    let best: { normal: THREE.Vector3; distance: number } | null = null;
+    for (let i = 0; i < (stepping ? EDGE_PROBES.length + (walking ? 1 : 0) : 1); i++) {
+      const [dx, dz] = i < EDGE_PROBES.length ? [EDGE_PROBES[i][0] * inset, EDGE_PROBES[i][1] * inset] : [this.walkDir.x * ahead, this.walkDir.z * ahead];
+      this.probeFrom.set(o.x() + dx, o.y() + lift, o.z() + dz);
+      this.probeTo.set(this.probeFrom.x, this.probeFrom.y - reach, this.probeFrom.z);
+      const hit = computeClosestCollision(world, this.probeFrom, this.probeTo);
+      if (!hit || hit.normal.y < MIN_GROUND_NORMAL_Y) continue;
+      const distance = hit.distance - lift;
+      if (stepping && this.feetOffset - distance > this.stepHeight + PROBE_MARGIN) continue; // a wall, not a step
+      if (!best || distance < best.distance) best = { normal: hit.normal, distance };
+    }
+    return best;
   }
 
   private setVelocity(x: number, y: number, z: number) {
@@ -182,13 +218,13 @@ export class CharacterController {
   // Centre-to-feet distance = half the body's AABB height. The shape is centred on the body origin
   // and can't rotate (angular factor 0), so half the AABB height is exactly the drop to the feet
   // (collision margin included). Position-independent, so it's safe to read once at construction.
-  private computeFeetOffset(): number {
+  private computeHalfExtents(): [number, number] {
     const min = new bullet.btVector3(0, 0, 0);
     const max = new bullet.btVector3(0, 0, 0);
     this.body.getAabb(min, max);
-    const offset = (max.y() - min.y()) / 2;
+    const extents: [number, number] = [(max.x() - min.x()) / 2, (max.y() - min.y()) / 2];
     bullet.destroy(min);
     bullet.destroy(max);
-    return offset;
+    return extents;
   }
 }
