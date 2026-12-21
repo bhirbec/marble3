@@ -10,6 +10,8 @@ import { RENAMED } from './theme/gallery/entries';
 import { referenceDescription } from './reference-description';
 
 const SITE = 'https://marble3.dev';
+/** The channel's handle, as YouTube gives it for the films (oEmbed author_url). */
+export const YOUTUBE_CHANNEL = 'https://www.youtube.com/@Marble3-Game-Engine';
 // Sets <html data-art>, and the tab's icon to match, before first paint. A style saved by the
 // picker the site used to show is not read: a returning visitor gets the site's style too.
 const artScript = `(()=>{const ids=${JSON.stringify(ARTS.map((a) => a.id))};const q=new URLSearchParams(location.search).get('art');const a=ids.includes(q)?q:'${DEFAULT_ART}';document.documentElement.dataset.art=a;document.querySelector('link[rel="icon"]').href='/brand/'+a+'.svg'})()`;
@@ -154,6 +156,7 @@ export default defineConfig({
           text: 'Examples',
           link: '/examples/',
           items: [
+            { text: 'Asteroid mining', link: '/examples/#asteroid-mining' },
             { text: 'Voxel world', link: '/examples/#voxel-world' },
             { text: 'Solar system', link: '/examples/#solar-system' },
             { text: 'Asteroid world', link: '/examples/#asteroid-world' },
@@ -166,7 +169,10 @@ export default defineConfig({
       '/reference/': typedocSidebar,
     },
     search: { provider: 'local' },
-    socialLinks: [{ icon: 'github', link: 'https://github.com/bhirbec/marble3' }],
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/bhirbec/marble3' },
+      { icon: 'youtube', link: YOUTUBE_CHANNEL, ariaLabel: 'Marble3 on YouTube' },
+    ],
     footer: {
       message:
         'MIT licensed. Physics by <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> via <a href="https://www.npmjs.com/package/bullet-ts" target="_blank" rel="noreferrer">Bullet TS</a>. <a href="/credits">Credits and licences</a>',
@@ -178,7 +184,8 @@ export default defineConfig({
     optimizeDeps: { exclude: ['marble3'] },
     build: { target: 'es2022' },
     server: { fs: { allow: ['..', '../..'] } },
-    // The linked package (file:..) would otherwise bring its own copy of three.
-    resolve: { dedupe: ['three'] },
+    // The linked package (file:..) would otherwise bring its own copy of three, and the SEED film's
+    // world (../youtube), which asteroid-mining imports, would look for marble3 where none is installed.
+    resolve: { dedupe: ['three', 'marble3'] },
   },
 });

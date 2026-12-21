@@ -62,7 +62,7 @@ const FLIGHT = 1.5;
 const LIFT = 1.15;
 /** The crown: where it floats over the ground, how thick it is, and its inner and outer edge. */
 const CROWN = { y: 15.5, h: 8.5, r0: 5.2, r1: 11.5 };
-const TINTS: Record<number, number> = { [HULL]: 0x363c4c, [ARMOUR]: 0xa4abba, [JOINT]: 0x0c0d11, [PINK_TRIM]: 0x30101f, [CYAN_TRIM]: 0x0d2a33 };
+export const TINTS: Record<number, number> = { [HULL]: 0x363c4c, [ARMOUR]: 0xa4abba, [JOINT]: 0x0c0d11, [PINK_TRIM]: 0x30101f, [CYAN_TRIM]: 0x0d2a33 };
 
 const p = new THREE.Vector3();
 const p2 = new THREE.Vector3();

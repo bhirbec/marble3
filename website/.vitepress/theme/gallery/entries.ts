@@ -42,6 +42,17 @@ const walk = (desktop: Control[], touch: Control[]): Entry['controls'] => ({
 
 export const EXAMPLES: Entry[] = [
   {
+    id: 'asteroid-mining',
+    title: 'Asteroid mining',
+    view: 'first-person',
+    goal: 'You are the robot from the film SEED. Cut the hills with your mining lance and collect the crystals in the ore.',
+    about: "Play the robot from Marble3's film SEED: walk its asteroid in first person, cut the voxel hills with a mining lance and collect the crystals inside. Live terrain digging and Bullet physics.",
+    controls: walk(
+      [{ keys: ['Hold click'], action: 'Fire the mining lance' }, { keys: ['M'], action: 'Sound on or off' }, { keys: ['B'], action: 'Head bob on or off' }],
+      [{ keys: ['Hold FIRE'], action: 'Fire the mining lance' }],
+    ),
+  },
+  {
     id: 'voxel-world',
     title: 'Voxel world',
     view: 'first-person',
