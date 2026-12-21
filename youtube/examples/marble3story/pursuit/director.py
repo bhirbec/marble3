@@ -584,7 +584,7 @@ def drive(r: Reel) -> None:
     "climb",
     82,
     86,
-    chase(s, "skiff", (6, -26, -4), (4, 0, 2), 44, lag=0.4),
+    chase(s, "skiff", (3, -15, -2), (-1, 0, 1), 48, lag=0.4, bank=0.2),
     chase(s, "skiff", (5, -20, -3), (4, 0, 3), 64, lag=0.4),
     WIDE,
   )
