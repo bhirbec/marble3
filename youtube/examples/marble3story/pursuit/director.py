@@ -145,14 +145,22 @@ def stand(
   lead: float = 0.0,
   aim: tuple = (0, 0, 0),
 ) -> Cam:
-  """A camera standing at `where` (drifting to `to` over the shot) and turning to keep the ship in frame."""
+  """A camera standing at `where` and turning to keep the ship in frame, drifting to `to` over the shot.
+
+  With no `to` it still creeps towards the ship's start, 1.5 m/s: the first pictures after a cut onto a
+  still camera and a ship not yet in sight are flattened by the encoder into repeats (QA, #1471's Short).
+  """
   span: list[float] = []
 
   def cam(t: float):
     pos = where
-    if to is not None and span:
+    if span:
       u = min(1.0, max(0.0, (t - span[0]) / (span[1] - span[0])))
-      pos = where + (to - where) * (0.5 - 0.5 * math.cos(math.pi * u))
+      if to is not None:
+        pos = where + (to - where) * (0.5 - 0.5 * math.cos(math.pi * u))
+      else:
+        d = s.pos(ship, span[0]) - where
+        pos = where + d / max(np.linalg.norm(d), 1e-6) * 1.5 * (t - span[0])
     look = s.smooth(ship, t + lead, 0.06) + np.array(aim, float)
     return pos, look, fov, None
 
@@ -502,14 +510,15 @@ def drive(r: Reel) -> None:
     stand(s, beyond, "skiff", 72, aim=(0, 0, 0)),
     {**CANYON, "shadow": 110.0},
   )
+  # Backing away from the falling bridge at 3 m/s, held on it rather than on the skiff.
   r.shots[-1].cam_wide = lambda t, b=beyond, br=bridge: (
-    b + 6 * hd("needle") * min(1.0, (t - bar(72.6)) / 4.5),
+    b + 3 * hd("needle") * (t - bar(72.6)),
     br + np.array([0, -6.0, 0]) - 18 * hd("needle"),
     50.0,
     None,
   )
   r.shots[-1].cam_tall = lambda t, b=beyond, br=bridge: (
-    b,
+    b + 3 * hd("needle") * (t - bar(72.6)),
     br + np.array([0, -8.0, 0]) - 18 * hd("needle"),
     74.0,
     None,
