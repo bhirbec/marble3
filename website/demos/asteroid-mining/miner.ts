@@ -436,7 +436,7 @@ export class Miner extends GraphicEntity {
     const p = this.player.three.position;
     const d = Math.hypot(p.x - CENTRE, p.z - CENTRE);
     if (d <= EDGE) return;
-    a.set(p.x - CENTRE, 0, p.z - CENTRE).multiplyScalar(EDGE / d - 0.004 * EDGE / d);
+    a.set(p.x - CENTRE, 0, p.z - CENTRE).multiplyScalar((EDGE - 0.3) / d);
     this.player.position = new THREE.Vector3(CENTRE + a.x, p.y, CENTRE + a.z);
     this.banner('The edge of the asteroid', 1200);
   }
