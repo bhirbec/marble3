@@ -16,7 +16,15 @@ import { buildWorld } from './world';
  * The robot's size, from its rig (seed/world/robot.ts): 13.7 units to the crown, the visor at 13.
  * The rim lies some 38 below the landing floor, so the fall reset is set past it.
  */
-const ROBOT = { radius: 2, height: 13.6, eyeHeight: 13, walkSpeed: 7.5, jumpSpeed: 6.5, stepHeight: 2.2, fallReset: 60 };
+const ROBOT = { radius: 2, height: 13.6, eyeHeight: 13, walkSpeed: 7.5, jumpSpeed: 6.5, stepHeight: 2.2, fallReset: 60, lookSmoothing: 0.012 };
+/** The play page's own cap on device pixels per CSS pixel (gallery/stage.ts). */
+const MAX_PIXEL_RATIO = 1.5;
+/**
+ * Device pixels a frame may cover. With the grade's bloom, an Apple M1's GPU took 28 ms for a
+ * 1512 × 945 window at 1.5 device pixels (3.2 million), 21 at 1.25 and 14 at 1: past this budget
+ * the ratio comes down, though never below 1.
+ */
+const PIXEL_BUDGET = 1.6e6;
 /** An asteroid's pull on loose rock and crystals: slow arcs, as in the film. */
 const GRAVITY = 4;
 
@@ -33,9 +41,13 @@ export const mount: MountExample = ({ still }) => {
   const { quarry, figure, sky, look, forward } = world;
   fps.add(sky);
   fps.add(quarry);
-  // The page resizes the renderer to its box: the film's composer follows.
-  const setSize = fps.renderer.setSize.bind(fps.renderer);
-  fps.renderer.setSize = (width, height, style) => {
+  // The page resizes the renderer to its box: the film's composer follows, and past PIXEL_BUDGET
+  // device pixels the ratio comes down instead of the frame rate.
+  const renderer = fps.renderer;
+  const setSize = renderer.setSize.bind(renderer);
+  renderer.setSize = (width, height, style) => {
+    const ratio = Math.min(devicePixelRatio, MAX_PIXEL_RATIO, Math.max(1, Math.sqrt(PIXEL_BUDGET / Math.max(1, width * height))));
+    if (Math.abs(renderer.getPixelRatio() - ratio) > 1e-3) renderer.setPixelRatio(ratio);
     setSize(width, height, style);
     world.resize(width, height);
   };

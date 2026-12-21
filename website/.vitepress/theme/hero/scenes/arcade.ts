@@ -2,14 +2,22 @@ import { NoToneMapping, PCFSoftShadowMap, PerspectiveCamera, Scene, Vector3 } fr
 
 import type { SeedWorld } from '../../../../demos/asteroid-mining/world';
 import type { HeroContext, HeroScene } from '../core';
+import { follow, pacer } from '../pace';
 
 /* Arcade: the asteroid of the film SEED behind the whole homepage, the robot standing where it was
    built, breathing and looking over the hills. The world is the mining example's (it needs the
    engine, so it arrives after the page; the poster under the canvas stands in until then, and for
-   good without WebGL). It is a backdrop: 30 frames a second, at most 1.25 device pixels. */
+   good without WebGL). It is a backdrop at 1 device pixel: the film's grade at 1.25 made an Apple
+   M1 draw a 1512 × 945 window in 48 ms. */
 
-const FRAME = 1 / 30;
-const PIXEL_RATIO = 1.25;
+const PIXEL_RATIO = 1;
+/**
+ * Frames closer together than this are skipped: every frame at 60 Hz (whose intervals wander
+ * 16.4 to 16.9 ms, so 1/61 would drop some), every other at 120. Phones draw every other frame.
+ */
+const MAX_RATE = 75;
+/** Seconds the camera takes to follow the pointer most of the way: a lean, never a jump. */
+const LEAN_EASE = 0.35;
 /** The robot's height (seed/world/robot.ts) and the share of the stage's window it fills. */
 const ROBOT = 13.7;
 const FILL = 0.9;
@@ -26,8 +34,11 @@ export const mount = (ctx: HeroContext): HeroScene => {
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 4000);
   let world: SeedWorld | undefined;
   let gone = false;
-  let wait = 0;
+  const pace = pacer(MAX_RATE, ctx.coarse);
   let shown = false;
+  // The pointer's lean on the camera, eased towards where the pointer is. It stays where the
+  // pointer was left: dropping it when the pointer went idle threw the camera 2 units sideways.
+  const lean = { x: 0, y: 0 };
   let poll: ReturnType<typeof setInterval> | undefined;
   let size = [1, 1];
   // Where the hero's window for the robot is, as the page lays it out unscrolled.
@@ -49,13 +60,13 @@ export const mount = (ctx: HeroContext): HeroScene => {
     centre.copy(base).setY(base.y + ROBOT / 2);
     // Far enough for the robot to fill its window; in front of it, swinging slowly, the pointer leaning it.
     const distance = ROBOT / frame.height / (2 * Math.tan((FOV * Math.PI) / 360));
-    const swing = 0.32 * Math.sin(time * 0.045) + 0.18 + (ctx.pointer.active ? 0.06 * ctx.pointer.x : 0);
+    const swing = 0.32 * Math.sin(time * 0.045) + 0.18 + 0.06 * lean.x;
     way.copy(forward).applyAxisAngle(new Vector3(0, 1, 0), swing);
     camera.position.copy(base).addScaledVector(way, distance);
     // Over whatever hill lies between, then a little higher still, looking at the robot's middle.
     let clear = base.y + 10;
     for (let s = 0.3; s <= 1; s += 0.05) clear = Math.max(clear, quarry.ground(base.x + way.x * distance * s, base.z + way.z * distance * s) + 6);
-    camera.position.y = clear + 0.8 * Math.sin(time * 0.06) - (ctx.pointer.active ? 0.6 * ctx.pointer.y : 0);
+    camera.position.y = clear + 0.8 * Math.sin(time * 0.06) - 0.6 * lean.y;
     camera.lookAt(centre);
     // The robot's middle on the window's middle, wherever the page put it.
     const [w, h] = size;
@@ -63,9 +74,13 @@ export const mount = (ctx: HeroContext): HeroScene => {
     quarry.detail(camera.position);
   };
 
-  const draw = (time: number) => {
+  const draw = (time: number, dt = 0) => {
     if (!world) return;
     const still = ctx.still;
+    if (!still) {
+      lean.x = follow(lean.x, ctx.pointer.x, dt, LEAN_EASE);
+      lean.y = follow(lean.y, ctx.pointer.y, dt, LEAN_EASE);
+    }
     world.figure.idle(time, still);
     place(still ? 0 : time);
     world.sky.turn(time, renderer.getPixelRatio());
@@ -109,10 +124,9 @@ export const mount = (ctx: HeroContext): HeroScene => {
     resize: fit,
     paint() {},
     frame(dt, time) {
-      wait += dt;
-      if (wait < FRAME) return;
-      wait = 0;
-      draw(time);
+      const elapsed = pace(dt);
+      if (elapsed === null) return;
+      draw(time, elapsed);
       reveal();
     },
     dispose() {

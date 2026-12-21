@@ -74,3 +74,86 @@ describe('DesktopController', () => {
     expect(controller.keys).toEqual({});
   });
 });
+
+describe('DesktopController look smoothing', () => {
+  const yaw = (c: THREE.Camera) => new THREE.Euler().setFromQuaternion(c.quaternion, 'YXZ').y;
+  // One clock for performance.now() and the events' timeStamp, as in a browser.
+  let clock = 0;
+  beforeEach(() => {
+    clock = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
+  });
+  afterEach(() => vi.restoreAllMocks());
+  // jsdom's MouseEvent takes no movementX in its init: set it on the event.
+  const move = (x: number, y = 0) => {
+    const event = new MouseEvent('mousemove');
+    Object.defineProperties(event, { movementX: { value: x }, movementY: { value: y }, timeStamp: { value: clock } });
+    document.dispatchEvent(event);
+  };
+
+  /** The worst frame's turn against the steady one, for a mouse reporting 4 counts every 8 ms at 60 Hz. */
+  const unevenness = (ctl: DesktopController) => {
+    ctl.controls.isLocked = true;
+    const steps: number[] = [];
+    let last = yaw(ctl.camera);
+    let nextFrame = 1000 / 60;
+    for (clock = 1; clock <= 2000; clock++) {
+      if (clock % 8 === 0) move(4);
+      if (clock >= nextFrame) {
+        nextFrame += 1000 / 60;
+        ctl.update(1 / 60);
+        steps.push(Math.abs(yaw(ctl.camera) - last));
+        last = yaw(ctl.camera);
+      }
+    }
+    const steady = steps.slice(10);
+    const mean = steady.reduce((a, b) => a + b, 0) / steady.length;
+    return Math.max(...steady.map((s) => Math.abs(s / mean - 1)));
+  };
+
+  it('turns on every mouse event without it, as before', () => {
+    controller.controls.isLocked = true;
+    move(100);
+    expect(yaw(camera)).toBeCloseTo(-0.2, 5);
+  });
+
+  it('with it, turns on the next frame by all the mouse asked, and no further', () => {
+    const smooth = new DesktopController(new THREE.PerspectiveCamera(), { lookSmoothing: 0.012 });
+    smooth.controls.isLocked = true;
+    move(100, 50);
+    expect(yaw(smooth.camera)).toBe(0);
+    clock = 17;
+    smooth.update(1 / 60);
+    const look = new THREE.Euler().setFromQuaternion(smooth.camera.quaternion, 'YXZ');
+    expect(look.y).toBeCloseTo(-0.2, 5);
+    expect(look.x).toBeCloseTo(-0.1, 5);
+    clock = 200;
+    smooth.update(1 / 60);
+    expect(yaw(smooth.camera)).toBeCloseTo(-0.2, 5);
+    smooth.dispose();
+  });
+
+  it('turns evenly frame to frame where turning on each event does not', () => {
+    // 125 Hz reports at 60 Hz frames: 2 or 3 reports a frame.
+    const raw = unevenness(new DesktopController(new THREE.PerspectiveCamera()));
+    const smooth = new DesktopController(new THREE.PerspectiveCamera(), { lookSmoothing: 0.012 });
+    const even = unevenness(smooth);
+    expect(raw).toBeGreaterThan(0.3);
+    expect(even).toBeLessThan(0.05);
+    smooth.dispose();
+  });
+
+  it('ignores the mouse while the pointer is not locked, and never looks past straight up', () => {
+    const smooth = new DesktopController(new THREE.PerspectiveCamera(), { lookSmoothing: 0.012 });
+    move(500);
+    clock = 50;
+    smooth.update(1 / 60);
+    expect(yaw(smooth.camera)).toBe(0);
+    smooth.controls.isLocked = true;
+    move(0, -100000);
+    clock = 100;
+    smooth.update(1 / 60);
+    expect(new THREE.Euler().setFromQuaternion(smooth.camera.quaternion, 'YXZ').x).toBeCloseTo(Math.PI / 2, 5);
+    smooth.dispose();
+  });
+});

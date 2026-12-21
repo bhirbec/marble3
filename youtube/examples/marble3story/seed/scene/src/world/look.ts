@@ -60,7 +60,8 @@ export class Look {
   private bloom: UnrealBloomPass;
   private grade: ShaderPass;
 
-  constructor(private fps: FPS, camera: THREE.PerspectiveCamera, hideForDepth: THREE.Object3D[] = []) {
+  /** `samples` is the multisampling of the composer's targets: 4 for film, fewer in real time. */
+  constructor(private fps: FPS, camera: THREE.PerspectiveCamera, hideForDepth: THREE.Object3D[] = [], samples = 4) {
     const { renderer, scene } = fps;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
@@ -75,7 +76,7 @@ export class Look {
 
     const buffer = renderer.getDrawingBufferSize(new THREE.Vector2());
     // Four samples: the composer's targets have no canvas antialiasing of their own, and voxels are all edges.
-    const target = new THREE.WebGLRenderTarget(buffer.x, buffer.y, { type: THREE.HalfFloatType, samples: 4 });
+    const target = new THREE.WebGLRenderTarget(buffer.x, buffer.y, { type: THREE.HalfFloatType, samples });
     this.composer = new EffectComposer(renderer, target);
     this.composer.addPass(new RenderPass(scene, camera));
     this.bokeh = new BokehPass(scene, camera, { focus: 10, aperture: 0, maxblur: 0.012 });

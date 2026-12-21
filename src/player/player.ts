@@ -45,6 +45,8 @@ export interface PlayerOptions {
    * Default 30; a world whose own ground falls further, such as a hill or a small planet, needs more.
    */
   fallReset?: number;
+  /** Seconds the desktop view takes to follow the mouse, as `DesktopController`'s. Default 0. */
+  lookSmoothing?: number;
 }
 
 // Capsule cylinder segment of the default player (total height = this + 2 × radius). A capsule is
@@ -104,7 +106,7 @@ export class Player extends CharacterEntity {
     this.fallReset = opts.fallReset ?? FALL_RESET_DROP;
 
     // Player controls: touchscreen → MobileController, otherwise the desktop DesktopController.
-    this.inputController = (opts.forceTouch ?? TOUCH_ENABLED) ? new MobileController(this.camera) : new DesktopController(this.camera);
+    this.inputController = (opts.forceTouch ?? TOUCH_ENABLED) ? new MobileController(this.camera) : new DesktopController(this.camera, { lookSmoothing: opts.lookSmoothing });
 
     // The camera is intentionally NOT parented to the body. PointerLockControls owns the camera's
     // *world* orientation; nesting it under the (yawing) body would compose the body's yaw on top

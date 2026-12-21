@@ -16,6 +16,8 @@ type Home = {
   text: string;
   tagline: string;
   install: string;
+  /** The demo to play: one large button under the install command. */
+  play?: { text: string; link: string };
   actions: { text: string; link: string }[];
   /** Links to watch Marble3 on YouTube: off the site, unlike the actions. */
   watch: { text: string; link: string }[];
@@ -117,6 +119,10 @@ onUnmounted(() => {
         </button>
         <span class="m3h-install-status" role="status">{{ copied ? 'Copied to the clipboard' : '' }}</span>
       </p>
+      <a v-if="home.play" class="m3h-play" :href="withBase(home.play.link)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2l10 6-10 6z" /></svg>
+        <span>{{ home.play.text }}</span>
+      </a>
     </div>
     <dl class="m3h-facts">
       <div v-for="f in home.facts" :key="f.k"><dt>{{ f.k }}</dt><dd v-html="f.v" /></div>

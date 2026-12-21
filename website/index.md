@@ -8,9 +8,10 @@ home:
   text: Small <em>3D</em> games <span>for the web</span>
   tagline: A lightweight 3D game engine for people making small browser games. Write TypeScript on <a href="https://threejs.org" target="_blank" rel="noreferrer">Three.js</a>; <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> physics runs as WebAssembly. An FPS player with desktop and touch controls, voxel terrain and a DOM HUD come in the box.
   install: npm install marble3
+  play:
+    text: Play the demo
+    link: /play/asteroid-mining
   actions:
-    - text: Play the demo
-      link: /play/asteroid-mining
     - text: Get started
       link: /guide/getting-started
     - text: Examples
