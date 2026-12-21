@@ -168,6 +168,39 @@ def stand(
   return cam
 
 
+# The ringed giant's direction (scene/src/world/sky.ts, PLANET): the ending looks at it.
+PLANET = np.array([0.86, 0.33, -0.3]) / np.linalg.norm([0.86, 0.33, -0.3])
+
+
+def toward_planet(s: Stage, t0: float, t1: float, r: tuple, a: tuple, h: tuple, fov: float) -> Cam:
+  """Round the skiff and back from it while it climbs, looking past it at the planet: radius `r`,
+  angle `a` (radians off straight behind) and height `h` each eased from first to second over the shot."""
+  ahead = PLANET * np.array([1, 0, 1])
+  ahead /= np.linalg.norm(ahead)
+  side = np.array([ahead[2], 0, -ahead[0]])
+
+  def cam(t: float):
+    u = min(1.0, max(0.0, (t - t0) / (t1 - t0)))
+    u = 0.5 - 0.5 * math.cos(math.pi * u)
+    rr, aa, hh = (x[0] + (x[1] - x[0]) * u for x in (r, a, h))
+    base = s.smooth("skiff", t, 0.3)
+    pos = base + rr * (-math.cos(aa) * ahead + math.sin(aa) * side) + hh * UP
+    return pos, base + 45 * PLANET, fov, None
+
+  return cam
+
+
+def watching(s: Stage, back: float, up: float, fov: float) -> Cam:
+  """Behind the hunter on its line to the skiff, `back` metres and `up` above: it in the foreground, the skiff beyond."""
+
+  def cam(t: float):
+    h, k = s.smooth("hunter", t, 0.3), s.smooth("skiff", t, 0.1)
+    away = (h - k) / max(np.linalg.norm(h - k), 1e-6)
+    return h + back * away + up * UP, h + 0.3 * (k - h), fov, None
+
+  return cam
+
+
 def gantry(s: Stage) -> Cam:
   """The canyon's mouth from a hundred metres back, high over its line: in a tall frame the gantry is
   72 m wide and only whole from this far, creeping in at 3 m/s."""
@@ -559,7 +592,7 @@ def drive(r: Reel) -> None:
     "behind-it",
     86,
     90,
-    chase(s, "hunter", (-48, 12, 14), (200, 0, 60), 46, lag=0.4),
+    watching(s, 70, 8, 56),
     chase(s, "hunter", (-40, 10, 12), (200, 0, 70), 66, lag=0.4),
     WIDE,
   )
@@ -567,7 +600,7 @@ def drive(r: Reel) -> None:
     "away",
     90,
     97,
-    chase(s, "skiff", (-30, 0, 4), (40, 0, 24), 46, lag=1.2),
+    toward_planet(s, bar(90), bar(97), (16, 32), (0.3, -0.3), (-3, -5), 46),
     chase(s, "skiff", (-24, 0, 3), (40, 0, 12), 64, lag=1.2),
     WIDE,
   )
