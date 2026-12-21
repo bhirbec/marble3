@@ -145,3 +145,78 @@ describe('VoxelTerrain as its ground changes', () => {
     expect(groundUnder(10, 16, 59)).toBeUndefined();
   });
 });
+
+describe('VoxelTerrain ground shared between bodies', () => {
+  it('builds one set of ground for bodies standing together, not one each', () => {
+    crateOver(10, 12);
+    terrain.update(0, w.engine);
+    const one = bodies.live;
+    // Stacked over the same column: their windows touch the same tiles.
+    for (const y of [64, 68, 72]) {
+      const crate = new Box({ mass: 1 });
+      crate.position = new THREE.Vector3(10.5, y, 12.5);
+      w.add(crate);
+      bodies.live--; // the crate's own body
+    }
+    terrain.update(0, w.engine);
+    expect(bodies.live).toBe(one);
+  });
+
+  it('keeps a shared tile while one of its bodies is still on it', () => {
+    const a = crateOver(10, 12);
+    const b = new Box({ mass: 1 });
+    b.position = new THREE.Vector3(11.5, 60, 12.5);
+    w.add(b);
+    terrain.update(0, w.engine);
+    w.remove(a);
+    terrain.update(0, w.engine);
+    expect(groundUnder(11, 12, 59)).toBe(terrain.heightMap[11][12]);
+  });
+
+  it('rebuilds only the tiles a dug column is in or borders', () => {
+    crateOver(12, 12);
+    terrain.update(0, w.engine);
+    const added = bodies.added;
+    terrain.lower(12, 12, 1); // inside one 8 × 8 tile, away from its edges
+    terrain.update(0, w.engine);
+    const rebuilt = bodies.added - added;
+    expect(rebuilt).toBeGreaterThan(0);
+    expect(rebuilt).toBeLessThan(added);
+  });
+});
+
+describe('VoxelTerrain at the edges of its map', () => {
+  it('gives a body off the map no ground and does not fail', () => {
+    for (const [x, z] of [[-30, 10], [10, -30], [40, 40], [-9, -9], [31 + 6, 5]]) {
+      const crate = crateOver(x, z);
+      expect(() => terrain.update(0, w.engine)).not.toThrow();
+      w.remove(crate);
+    }
+    terrain.update(0, w.engine);
+    expect(bodies.live).toBe(-1);
+  });
+
+  it('gives a body over the corner of the map the columns that are there', () => {
+    crateOver(31, 31);
+    terrain.update(0, w.engine);
+    expect(groundUnder(31, 31, 59)).toBeCloseTo(terrain.heightMap[31][31], 1);
+    expect(groundUnder(28, 30, 59)).toBeCloseTo(terrain.heightMap[28][30], 1);
+  });
+
+  it('ignores a body whose position is not a number', () => {
+    const crate = crateOver(10, 12);
+    crate.position = new THREE.Vector3(NaN, NaN, NaN);
+    expect(() => terrain.update(0, w.engine)).not.toThrow();
+    expect(groundUnder(10, 12, 59)).toBeUndefined();
+  });
+
+  it('digging past the map is ignored, at the map edge rebuilds what stands there', () => {
+    crateOver(31, 0);
+    terrain.update(0, w.engine);
+    expect(() => { terrain.lower(32, 0, 1); terrain.lower(-1, 0, 1); terrain.setHeight(0, 32, 3); }).not.toThrow();
+    const top = terrain.heightMap[31][0];
+    terrain.lower(31, 0, 2);
+    terrain.update(0, w.engine);
+    expect(groundUnder(31, 0, 59)).toBeCloseTo(Math.max(0, top - 2), 1);
+  });
+});

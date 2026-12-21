@@ -7,6 +7,9 @@ import { GraphicEntity, PhysicEntity, CharacterEntity, PhysicsRegistrable } from
 
 const blockSize = 1;
 const halfBlockSize = blockSize * 0.5;
+// Streamed ground is built and shared in tiles of TILE × TILE columns; keys allow maps to 8192 wide.
+const TILE = 8;
+const TILES_ACROSS = 1024;
 
 // A "moving body" is anything that owns a body and can move: characters (which have a
 // CharacterController) and dynamic props (mass > 0). Static props (mass 0, no controller)
@@ -132,7 +135,10 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
   // them instead  of creating new ones each time. This would be more efficient.
   protected makeBlocks(startX: number, endX: number, startZ: number, endZ: number): { [key: string]: Block } {
     const blocks: { [key: string]: Block } = {};
-    const merged = new Array(this.width).fill(null).map(() => new Array(this.width).fill(false));
+    // Only the window being merged, not a width² grid: it runs for every tile built.
+    const spanZ = Math.max(0, endZ - startZ);
+    const merged = new Uint8Array(Math.max(0, endX - startX) * spanZ);
+    const done = (cx: number, cz: number) => merged[(cx - startX) * spanZ + (cz - startZ)] === 1;
 
     const findLargestRectangle = (x: number, z: number): { widthX: number, lengthZ: number } => {
       const height = this.heightMap[x][z];
@@ -140,14 +146,14 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
       let lengthZ = 1;
 
       // Find the largest rectangle with the same height and not merged along x-axis
-      for (let testX = x + 1; testX < endX && this.heightMap[testX][z] === height && !merged[testX][z]; testX++) {
+      for (let testX = x + 1; testX < endX && this.heightMap[testX][z] === height && !done(testX, z); testX++) {
         widthX++;
       }
 
       // Find the largest rectangle with the same height and not merged along z-axis
       outerLoop: for (let testZ = z + 1; testZ < endZ; testZ++) {
         for (let testX = x; testX < x + widthX; testX++) {
-          if (this.heightMap[testX][testZ] !== height || merged[testX][testZ]) {
+          if (this.heightMap[testX][testZ] !== height || done(testX, testZ)) {
             break outerLoop;
           }
         }
@@ -159,7 +165,7 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
 
     for (let x = startX; x < endX; x++) {
       for (let z = startZ; z < endZ; z++) {
-        if (merged[x][z]) {
+        if (done(x, z)) {
           continue;
         }
 
@@ -169,7 +175,7 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
         // Mark relevant blocks as merged
         for (let markX = x; markX < x + widthX; markX++) {
           for (let markZ = z; markZ < z + lengthZ; markZ++) {
-            merged[markX][markZ] = true;
+            merged[(markX - startX) * spanZ + (markZ - startZ)] = 1;
           }
         }
       }
@@ -334,130 +340,153 @@ abstract class BaseVoxelTerrain extends GraphicEntity {
  * origin towards +x and +z. Call `generate()` before adding it to the world.
  *
  * Its collision is streamed. Every frame it gives each moving body (a character or a dynamic
- * body) the ground within `streamRadius` cells of it and frees the ground that body left, so
- * only terrain something can touch is in the physics world. A body that crosses more than
- * `streamRadius` cells in one frame outruns its ground. A column collides from its top down to
- * its lowest neighbour, so cliffs and dug pits have walls.
+ * body) the ground within `streamRadius` cells of it, in 8 × 8 tiles that bodies near each other
+ * share, and frees the tiles nothing stands near, so only terrain something can touch is in the
+ * physics world. A body that crosses more than `streamRadius` cells in one frame outruns its
+ * ground. A column collides from its top down to its lowest neighbour, so cliffs and dug pits
+ * have walls.
  *
  * The ground can change while it runs: `setHeight` and `lower` dig or raise a column, and the
- * collision around it is rebuilt on the next frame. Each block type draws at most 2 × `width`²
+ * tiles round it are rebuilt on the next frame. Each block type draws at most 2 × `width`²
  * blocks: terrain tall enough to need more is drawn incomplete.
  */
 export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable {
-  // Collision bodies currently materialized around each followed entity.
-  private bodiesPerEntity: { [entityId: string]: bullet.btRigidBody[] } = {};
-  // The merged blocks behind those bodies, per entity — used to render the streamed
-  // mesh (renderMode 'streamed').
-  private blocksPerEntity: { [entityId: string]: Block[] } = {};
-  // Last grid cell we streamed around, per entity — skip the rebuild while an
-  // entity stays in the same cell.
-  private lastCell: { [entityId: string]: { x: number, z: number } } = {};
-  // The radius each entity was last streamed with, to know whose ground a changed column is in.
-  private radiusOf: { [entityId: string]: number } = {};
   /**
-   * Cells of collision materialized round each moving body. A body can set its own with a
-   * `streamRadius` property: a small rock needs less ground round it than a walker.
+   * Cells of collision materialized round each moving body, at least. A body can set its own
+   * with a `streamRadius` property: a small rock needs less ground round it than a walker.
    */
   streamRadius = 5;
+  // The ground is built in TILE × TILE tiles shared by every body whose window touches them, so
+  // bodies close together stand on one set of boxes, not one copy each (80 crystals in one pit
+  // made 80 overlapping copies, and Bullet's step went from 1 to 8.5 ms).
+  private tiles = new Map<number, { bodies: bullet.btRigidBody[]; blocks: Block[]; users: number }>();
+  // The tiles each followed entity holds, and the cell it was last seen in.
+  private held: { [entityId: string]: number[] } = {};
+  private lastCell: { [entityId: string]: { x: number, z: number } } = {};
+  // Tiles whose columns changed since the last frame.
+  private stale = new Set<number>();
 
-  // Streaming adds bodies to the world itself (in update/streamAround), so registration is
-  // a no-op. unregisterPhysics frees whatever is currently materialized — called by
-  // FPS.remove(), so the streamed bodies don't leak when the terrain is removed/unmounted.
+  // Streaming adds bodies to the world itself (in update), so registration is a no-op.
+  // unregisterPhysics frees whatever is materialized: FPS.remove() calls it.
   registerPhysics(_world: bullet.btDiscreteDynamicsWorld) {}
 
   unregisterPhysics(world: bullet.btDiscreteDynamicsWorld) {
-    for (const bodies of Object.values(this.bodiesPerEntity)) this.destroyBodies(world, bodies);
-    this.bodiesPerEntity = {};
-    this.blocksPerEntity = {};
+    for (const tile of this.tiles.values()) this.destroyBodies(world, tile.bodies);
+    this.tiles.clear();
+    this.held = {};
     this.lastCell = {};
+    this.stale.clear();
   }
 
   /**
-   * Sets the top of column (`x`, `z`), never below 0, and rebuilds on the next frame the collision
-   * of every body whose streamed ground holds it or borders it. Redrawing is the caller's: the
-   * meshes `generate()` built are left as they are.
+   * Sets the top of column (`x`, `z`), never below 0. The collision of the tiles round it is
+   * rebuilt on the next frame, if anything stands on them. Redrawing is the caller's: the meshes
+   * `generate()` built are left as they are.
    */
   setHeight(x: number, z: number, top: number) {
-    if (x < 0 || z < 0 || x >= this.width || z >= this.width) return;
+    if (!(x >= 0 && z >= 0 && x < this.width && z < this.width)) return;
     this.heightMap[x][z] = Math.max(0, Math.floor(top));
-    for (const id in this.lastCell) {
-      const cell = this.lastCell[id];
-      // A neighbour's wall depth depends on this column too, hence the extra cell.
-      const reach = (this.radiusOf[id] ?? this.streamRadius) + 1;
-      if (Math.abs(cell.x - x) <= reach && Math.abs(cell.z - z) <= reach) delete this.lastCell[id];
+    // A neighbour's wall reaches down to this column, so its tile changes too.
+    for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const [cx, cz] = [x + dx, z + dz];
+      if (cx >= 0 && cz >= 0 && cx < this.width && cz < this.width) this.stale.add(this.tileOf(cx, cz));
     }
   }
 
   /** Takes `by` blocks off the top of column (`x`, `z`); see `setHeight`. */
   lower(x: number, z: number, by = 1) {
-    if (x < 0 || z < 0 || x >= this.width || z >= this.width) return;
+    if (!(x >= 0 && z >= 0 && x < this.width && z < this.width)) return;
     this.setHeight(x, z, this.heightMap[x][z] - by);
   }
 
   update(_delta: number = 0, engine?: FPS): void {
     if (!engine) return;
     const world = engine.world;
+    let changed = false;
 
-    let streamed = false;
-    // Ground streamed for a body that has since left the world goes with it.
-    for (const id in this.bodiesPerEntity) {
+    // Ground held for a body that has since left the world is let go.
+    for (const id in this.held) {
       if (engine.entities[id]) continue;
-      this.destroyBodies(world, this.bodiesPerEntity[id]);
-      delete this.bodiesPerEntity[id];
-      delete this.blocksPerEntity[id];
+      this.release(world, this.held[id]);
+      delete this.held[id];
       delete this.lastCell[id];
-      delete this.radiusOf[id];
-      streamed = true;
+      changed = true;
     }
     for (const id in engine.entities) {
       const entity = engine.entities[id];
       if (!isMovingBody(entity)) continue;
-
       const pos = entity.position;
       const cellX = Math.floor(pos.x);
       const cellZ = Math.floor(pos.z);
-
       const last = this.lastCell[id];
-      if (last && last.x === cellX && last.z === cellZ) continue; // same cell, nothing to do
+      if (last && last.x === cellX && last.z === cellZ) continue;
       this.lastCell[id] = { x: cellX, z: cellZ };
-
-      const own = (entity as { streamRadius?: number }).streamRadius;
-      this.streamAround(world, id, cellX, cellZ, own ?? this.streamRadius);
-      streamed = true;
+      const radius = (entity as { streamRadius?: number }).streamRadius ?? this.streamRadius;
+      const next = this.tilesAround(cellX, cellZ, radius);
+      // Take the new tiles before letting the old go, so a tile both windows share is never rebuilt.
+      for (const key of next) {
+        const tile = this.tiles.get(key);
+        if (tile) tile.users++;
+        else this.tiles.set(key, { ...this.buildTile(world, key), users: 1 });
+      }
+      this.release(world, this.held[id] ?? []);
+      this.held[id] = next;
+      changed = true;
     }
+    for (const key of this.stale) {
+      const tile = this.tiles.get(key);
+      if (!tile) continue;
+      this.destroyBodies(world, tile.bodies);
+      Object.assign(tile, this.buildTile(world, key));
+      changed = true;
+    }
+    this.stale.clear();
 
-    // In 'streamed' mode the visible mesh mirrors the physics: redraw the union of all
-    // entities' streamed blocks whenever the streamed set changed.
-    if (streamed && this.renderMode === 'streamed') {
-      this.generateMeshesFromBodies(Object.values(this.blocksPerEntity).flat());
+    // In 'streamed' mode the visible mesh mirrors the physics.
+    if (changed && this.renderMode === 'streamed') {
+      this.generateMeshesFromBodies([...this.tiles.values()].flatMap((tile) => tile.blocks));
     }
   }
 
-  // Rebuild the collision bodies in a radius around (posX, posZ), replacing whatever
-  // was previously materialized for this entity.
-  private streamAround(world: bullet.btDiscreteDynamicsWorld, entityId: string, posX: number, posZ: number, radius: number) {
-    const startX = Math.max(posX - radius, 0);
-    const startZ = Math.max(posZ - radius, 0);
-    const endX = Math.min(posX + radius, this.width);
-    const endZ = Math.min(posZ + radius, this.width);
-    this.radiusOf[entityId] = radius;
+  private tileOf(x: number, z: number) {
+    return Math.floor(x / TILE) * TILES_ACROSS + Math.floor(z / TILE);
+  }
 
-    this.destroyBodies(world, this.bodiesPerEntity[entityId] || []); // free the old set
+  // The tiles a window of `radius` cells round (x, z) touches; none for a cell far off the map.
+  private tilesAround(x: number, z: number, radius: number): number[] {
+    const last = this.width - 1;
+    if (!Number.isFinite(x + z) || x + radius < 0 || z + radius < 0 || x - radius > last || z - radius > last) return [];
+    const keys: number[] = [];
+    for (let tx = Math.floor(Math.max(0, x - radius) / TILE); tx <= Math.floor(Math.min(last, x + radius) / TILE); tx++) {
+      for (let tz = Math.floor(Math.max(0, z - radius) / TILE); tz <= Math.floor(Math.min(last, z + radius) / TILE); tz++) keys.push(tx * TILES_ACROSS + tz);
+    }
+    return keys;
+  }
 
-    const blocks = Object.values(this.makeBlocks(startX, endX, startZ, endZ));
-    const bodies = blocks.map(block => this.makeBody(block.x, block.z, block.widthX, block.lengthZ));
-    this.bodiesPerEntity[entityId] = bodies;
-    this.blocksPerEntity[entityId] = blocks;
-    bodies.forEach(body => world.addRigidBody(body));
+  private buildTile(world: bullet.btDiscreteDynamicsWorld, key: number) {
+    const [x, z] = [Math.floor(key / TILES_ACROSS) * TILE, (key % TILES_ACROSS) * TILE];
+    const blocks = Object.values(this.makeBlocks(x, Math.min(x + TILE, this.width), z, Math.min(z + TILE, this.width)));
+    const bodies = blocks.map((block) => this.makeBody(block.x, block.z, block.widthX, block.lengthZ));
+    bodies.forEach((body) => world.addRigidBody(body));
+    return { bodies, blocks };
+  }
+
+  private release(world: bullet.btDiscreteDynamicsWorld, keys: number[]) {
+    for (const key of keys) {
+      const tile = this.tiles.get(key);
+      if (!tile || --tile.users > 0) continue;
+      this.destroyBodies(world, tile.bodies);
+      this.tiles.delete(key);
+    }
   }
 
   /**
    * Builds the height map and, in `'full'` mode, the meshes. Call it again after changing
-   * `noiseParams`: the collision around moving bodies is rebuilt on the next frame.
+   * `noiseParams`: the collision under moving bodies is rebuilt on the next frame.
    */
   generate() {
     super.generate();           // builds heightMap; renders the full mesh only in 'full' mode
-    this.lastCell = {};         // force re-stream next frame
+    for (const key of this.tiles?.keys() ?? []) this.stale.add(key);
     if (this.renderMode === 'streamed') this.three.clear(); // drop any stale full mesh
   }
 

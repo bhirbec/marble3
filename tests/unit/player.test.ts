@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Box } from '../../src/object';
-import { Player, type PlayerInput } from '../../src/player';
+import { Player, type PlayerInput, type PlayerOptions } from '../../src/player';
 import { DesktopController } from '../../src/player/desktop-controller';
 import { MobileController } from '../../src/player/mobile-controller';
 import { createWorld, type World } from './world';
@@ -30,8 +30,8 @@ beforeEach(() => {
 afterEach(() => w.dispose());
 
 /** A player standing on the floor at the origin, driven by `source`. */
-const stand = (source: PlayerInput) => {
-  const player = new Player({ camera: new THREE.PerspectiveCamera(), forceTouch: false });
+const stand = (source: PlayerInput, options: Partial<PlayerOptions> = {}) => {
+  const player = new Player({ camera: new THREE.PerspectiveCamera(), forceTouch: false, ...options });
   player.inputController.dispose();
   player.inputController = source;
   player.position = new THREE.Vector3(0, 2, 0);
@@ -117,6 +117,16 @@ describe('Player', () => {
     w.step(120);
     expect(player.controller.grounded).toBe(true);
     expect(Math.hypot(player.position.x, player.position.z)).toBeLessThan(0.01);
+  });
+
+  it('lets ground lower than its landing spot by less than fallReset be walked on', () => {
+    const player = stand(input(), { fallReset: 60 });
+    // A ledge 40 below the floor: past the default 30, inside this player's 60.
+    w.add(new Box({ width: 10, height: 1, depth: 10, mass: 0, position: new THREE.Vector3(100, -40, 100) }));
+    player.position = new THREE.Vector3(100, -37, 100);
+    w.step(120);
+    expect(player.controller.grounded).toBe(true);
+    expect(player.position.x).toBeCloseTo(100, 1);
   });
 
   it('dispose() releases its input source', () => {

@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import { defineConfig } from 'vitest/config';
 
 // Two projects:
@@ -15,6 +17,21 @@ export default defineConfig({
           include: ['tests/unit/**/*.test.ts'],
           // The embedded Bullet TS (src/bullet) must be imported by node itself: its loader finds
           // bullet.wasm through import.meta.url, which vite-node replaces with the jsdom page's URL.
+          server: { deps: { external: [/\/src\/bullet\//] } },
+        },
+      },
+      {
+        // The site's examples that can run without a renderer: they import the engine as `marble3`.
+        resolve: {
+          alias: [
+            { find: /^marble3\/(.*)$/, replacement: fileURLToPath(new URL('./src/$1', import.meta.url)) },
+            { find: /^marble3$/, replacement: fileURLToPath(new URL('./src/index.ts', import.meta.url)) },
+          ],
+        },
+        test: {
+          name: 'demos',
+          environment: 'jsdom',
+          include: ['website/demos/**/*.test.ts'],
           server: { deps: { external: [/\/src\/bullet\//] } },
         },
       },

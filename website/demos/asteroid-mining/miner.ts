@@ -387,6 +387,19 @@ export class Miner extends GraphicEntity {
   /** Ages the thrown blocks out, and draws nearby crystals in to the robot. */
   private tend(t: number) {
     while (this.debris.length && t - this.debris[0].born > DEBRIS_LIFE + 0.8) this.fps.remove(this.debris.shift()!.body);
+    // What went over the rim is gone: under the disc lies only the map's bare floor, and past the
+    // map nothing, to fall through forever.
+    const lost = (body: PhysicEntity) => {
+      const p = body.three.position;
+      return p.y < -8 || (p.y < 2 && this.world.quarry.ground(p.x, p.z) < 0);
+    };
+    for (const list of [this.debris, this.gems] as { body: PhysicEntity }[][]) {
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (!lost(list[i].body)) continue;
+        this.fps.remove(list[i].body);
+        list.splice(i, 1);
+      }
+    }
     for (const d of this.debris) {
       const fade = t - d.born - DEBRIS_LIFE;
       if (fade > 0) d.body.three.scale.setScalar(Math.max(0.01, 1 - fade / 0.8));

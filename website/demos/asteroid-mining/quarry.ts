@@ -234,7 +234,11 @@ export class Quarry extends Asteroid {
 
   /** Where a ray first meets the drawn ground, within `far` units: marched in quarter units, then refined. */
   raycast(origin: THREE.Vector3, direction: THREE.Vector3, far: number): TerrainHit | null {
-    const solid = (v: THREE.Vector3) => v.y < this.ground(v.x, v.z);
+    // Off the asteroid there is no ground at any height: past the rim a ray falls through to space.
+    const solid = (v: THREE.Vector3) => {
+      const [x, z] = [Math.floor(v.x), Math.floor(v.z)];
+      return this.inside(x, z) && v.y < this.heightMap[x][z];
+    };
     const STEP = 0.25;
     prev.copy(origin);
     for (let t = STEP; t <= far; t += STEP) {

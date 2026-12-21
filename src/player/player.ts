@@ -40,6 +40,11 @@ export interface PlayerOptions {
   jumpSpeed?: number;
   /** The tallest ledge walked up without jumping, as `CharacterControllerOptions.stepHeight`. Default 0. */
   stepHeight?: number;
+  /**
+   * How far below the first ground it stood on the player may drop before it is put back there.
+   * Default 30; a world whose own ground falls further, such as a hill or a small planet, needs more.
+   */
+  fallReset?: number;
 }
 
 // Capsule cylinder segment of the default player (total height = this + 2 × radius). A capsule is
@@ -74,6 +79,7 @@ export class Player extends CharacterEntity {
   // Respawn point for fall-recovery: captured lazily as the first spot the player lands on
   // (undefined until then). See update().
   private spawn?: THREE.Vector3;
+  private readonly fallReset: number;
 
   constructor(opts: PlayerOptions) {
     const radius = opts.radius ?? 0.4;
@@ -95,6 +101,7 @@ export class Player extends CharacterEntity {
     // The capsule centre rests (cylinder/2 + radius) above the floor: the camera rides the rest of
     // the eye height above it.
     this.eyeOffset = (opts.eyeHeight ?? EYE_HEIGHT) - (cylinder / 2 + radius);
+    this.fallReset = opts.fallReset ?? FALL_RESET_DROP;
 
     // Player controls: touchscreen → MobileController, otherwise the desktop DesktopController.
     this.inputController = (opts.forceTouch ?? TOUCH_ENABLED) ? new MobileController(this.camera) : new DesktopController(this.camera);
@@ -126,7 +133,7 @@ export class Player extends CharacterEntity {
     // infinite floor (they never fall). Runs before the camera-ride so the reset shows this frame.
     if (!this.spawn) {
       if (this.controller.grounded) this.spawn = this.three.position.clone();
-    } else if (this.three.position.y < this.spawn.y - FALL_RESET_DROP) {
+    } else if (this.three.position.y < this.spawn.y - this.fallReset) {
       // Reappear a little above the spawn and drop in (setter zeroes body velocity + syncs
       // this.three.position); reset() clears the controller's accumulated fall speed.
       this.position = new THREE.Vector3(this.spawn.x, this.spawn.y + RESPAWN_RISE, this.spawn.z);
