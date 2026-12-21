@@ -168,20 +168,20 @@ def stand(
   return cam
 
 
-def blend(a: Cam, b: Cam, t0: float, t1: float) -> Cam:
-  """From camera `a` to camera `b` between scene times `t0` and `t1`, eased: a move between two rigs."""
+def gantry(s: Stage) -> Cam:
+  """The canyon's mouth from a hundred metres back, high over its line: in a tall frame the gantry is
+  72 m wide and only whole from this far, creeping in at 3 m/s."""
+  sign = np.array(s.places["sign"]["at"], float) * np.array([1, 0, 1])
+  along = np.array(s.places["sign"]["heading"], float)
+  t0 = s.bar(31.25)
 
   def cam(t: float):
-    u = min(1.0, max(0.0, (t - t0) / (t1 - t0)))
-    u = u * u * (3 - 2 * u)
-    pa, la, fa, ua = a(t)
-    pb, lb, fb, ub = b(t)
-    up = (
-      None
-      if ua is None and ub is None
-      else (1 - u) * (UP if ua is None else ua) + u * (UP if ub is None else ub)
+    return (
+      sign - (100 - 3 * (t - t0)) * along + np.array([0, 24.0, 0]),
+      sign + np.array([0, 11.0, 0]),
+      72.0,
+      None,
     )
-    return pa + (pb - pa) * u, la + (lb - la) * u, fa + (fb - fa) * u, up
 
   return cam
 
@@ -362,7 +362,7 @@ def desert(r: Reel) -> None:
     31.25,
     33,
     chase(s, "skiff", (-24, 0, 14), (40, 0, 6), 56, lag=0.35),
-    chase(s, "skiff", (-26, 0, 16), (40, 0, 4), 72, lag=0.35),
+    gantry(s),
     CANYON,
   )
 
@@ -588,7 +588,7 @@ def short_cut(s: Stage) -> list[Take]:
     ("hush", 23.75, 24),
     ("ambush", 24, 25.5),
     ("rim", 31, 31.25),
-    ("dive", 31.25, 33),
+    ("dive", 31.25, 32.5),
     ("cockpit", 33, 33.5),
     ("window", 39.5, 40.75),
     ("behind", 40.75, 41),
