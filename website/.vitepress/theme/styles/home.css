@@ -79,6 +79,27 @@
 .m3-btn.ghost:hover { border-color: var(--vp-c-text-1); }
 .m3-btn:focus-visible, .m3h-install button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 3px; }
 
+.m3h-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 64px;
+  margin: 18px 0 0;
+  padding: 0 28px;
+  background: #ff3d8b;
+  color: #1a0613;
+  font: 700 clamp(20px, 2vw, 26px) / 1 var(--m3-font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 0 0 3px #1a0613, 6px 6px 0 3px #3de0ff;
+  transition: background-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.m3h-play svg { flex: none; width: 0.8em; height: 0.8em; }
+.m3h-play:hover { background: #ff6aa6; color: #1a0613; transform: translate(-2px, -2px); box-shadow: 0 0 0 3px #1a0613, 8px 8px 0 3px #3de0ff; }
+.m3h-play:focus-visible { outline: 3px solid #ffe14d; outline-offset: 5px; }
+
 .m3h-watch { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 16px 0 0; font: 500 15px/1.4 var(--m3-font-text, var(--vp-font-family-base)); }
 .m3h-watch a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; color: var(--vp-c-text-1); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .m3h-watch a:hover { color: var(--vp-c-brand-1); }
@@ -140,5 +161,6 @@
 .VPHome .vp-doc div[class*='language-'] { margin-left: 0; margin-right: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .m3h-canvas canvas, .m3-btn, .m3h-set i { transition: none; }
+  .m3h-canvas canvas, .m3-btn, .m3h-set i, .m3h-play { transition: none; }
+  .m3h-play:hover { transform: none; }
 }

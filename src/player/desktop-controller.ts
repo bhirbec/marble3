@@ -4,6 +4,10 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 import type { PlayerInput } from './player';
 
 const DOWN = new THREE.Vector3(0, -1, 0);
+// PointerLockControls' radians per count of mouse movement, at pointerSpeed 1.
+const RADIANS_PER_COUNT = 0.002;
+const HALF_PI = Math.PI / 2;
+const _look = new THREE.Euler(0, 0, 0, 'YXZ');
 
 /**
  * Keyboard and mouse input: WASD to walk, Space to jump (repeating while held), and mouse-look
@@ -30,9 +34,28 @@ export class DesktopController implements PlayerInput {
     'Space'
   ];
 
-  constructor(camera: THREE.PerspectiveCamera) {
+  /**
+   * Seconds the view trails the mouse; 0 turns it on every mouse event. Above 0 each frame turns by
+   * the mouse movement of one frame's worth of time that long ago, every report spread over the
+   * time since the one before it. A mouse reporting at 125 Hz lands 2 or 3 reports in a 60 Hz
+   * frame: turned by as they come, the view steps unevenly though the hand moves evenly. 0.012
+   * covers reports 8 ms apart.
+   */
+  readonly lookSmoothing: number;
+  // Mouse movement not yet turned, each spread over [from, to] in event time (ms).
+  private pending: { from: number; to: number; yaw: number; pitch: number }[] = [];
+  private lastReport = -Infinity;
+  private turnedUpTo = -Infinity;
+
+  constructor(camera: THREE.PerspectiveCamera, { lookSmoothing = 0 }: { lookSmoothing?: number } = {}) {
     this.camera = camera;
+    this.lookSmoothing = lookSmoothing;
     this.controls = new PointerLockControls(camera, document.body);
+    if (lookSmoothing > 0) {
+      // The controls keep the lock; the turning is this controller's.
+      this.controls.pointerSpeed = 0;
+      document.addEventListener('mousemove', this.onMouseMove);
+    }
     // Arrow handlers (stable refs) so dispose() can remove them — `.bind(this)` would make
     // a new function each time and leak the listeners.
     document.addEventListener('keydown', this.onKeyDown);
@@ -43,6 +66,7 @@ export class DesktopController implements PlayerInput {
   dispose() {
     document.removeEventListener('keydown', this.onKeyDown);
     document.removeEventListener('keyup', this.onKeyUp);
+    document.removeEventListener('mousemove', this.onMouseMove);
     this.controls.dispose();
     // PointerLockControls.dispose() only detaches listeners — it doesn't release the OS lock. Do
     // it here so the mouse cursor reappears in the next world (e.g. tic-tac-toe) without pressing Esc.
@@ -53,8 +77,34 @@ export class DesktopController implements PlayerInput {
     return this.controls.isLocked;
   }
 
-  // Per-frame look is handled by PointerLockControls on mousemove, so nothing to do here.
-  update(_delta: number) {}
+  /** With `lookSmoothing`, turns the view by the mouse movement due this frame; otherwise nothing to do. */
+  update(_delta: number) {
+    if (this.lookSmoothing <= 0) return;
+    const until = performance.now() - this.lookSmoothing * 1000;
+    const from = Math.max(this.turnedUpTo, until - 100); // after a pause, no backlog to replay
+    this.turnedUpTo = until;
+    let yaw = 0;
+    let pitch = 0;
+    for (const p of this.pending) {
+      const share = Math.max(0, Math.min(p.to, until) - Math.max(p.from, from)) / (p.to - p.from);
+      yaw += p.yaw * share;
+      pitch += p.pitch * share;
+    }
+    this.pending = this.pending.filter((p) => p.to > until);
+    if (!yaw && !pitch) return;
+    _look.setFromQuaternion(this.camera.quaternion, 'YXZ');
+    _look.set(Math.max(-HALF_PI, Math.min(HALF_PI, _look.x + pitch)), _look.y + yaw, 0, 'YXZ');
+    this.camera.quaternion.setFromEuler(_look);
+  }
+
+  private onMouseMove = (event: MouseEvent) => {
+    if (!this.enabled || !this.controls.isLocked) return;
+    const at = event.timeStamp;
+    // A report covers the time since the one before, but no more than 20 ms after a pause.
+    const from = Math.min(at - 0.5, Math.max(this.lastReport, at - 20));
+    this.lastReport = at;
+    this.pending.push({ from, to: at, yaw: -(event.movementX || 0) * RADIANS_PER_COUNT, pitch: -(event.movementY || 0) * RADIANS_PER_COUNT });
+  };
 
   // Desktop jump: Space held (fires each frame it's down — the character controller only jumps when grounded).
   wantsJump() {

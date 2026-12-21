@@ -34,7 +34,11 @@ export type SeedWorld = {
   dispose(): void;
 };
 
-export function buildWorld(host: Host, camera: THREE.PerspectiveCamera, { shadowSize = 2048 } = {}): SeedWorld {
+/**
+ * `samples` multisamples the grade's targets. The film's 4 at 1.5 device pixels took an Apple M1
+ * 50 ms a frame (1512 × 945 window); 2 take 17, as do 4 at 1 device pixel.
+ */
+export function buildWorld(host: Host, camera: THREE.PerspectiveCamera, { shadowSize = 2048, samples = 2 } = {}): SeedWorld {
   const manager = THREE.DefaultLoadingManager;
   manager.setURLModifier(urlOf);
   const sky = new Sky();
@@ -43,7 +47,7 @@ export function buildWorld(host: Host, camera: THREE.PerspectiveCamera, { shadow
   host.scene.environment = sky.texture;
   host.scene.environmentIntensity = 0.5;
 
-  const look = new Look(host as FPS, camera, [sky.three]);
+  const look = new Look(host as FPS, camera, [sky.three], samples);
   look.sun.shadow.mapSize.set(shadowSize, shadowSize);
   // Look's own resize, kept before anyone wraps the hook it set.
   const resize = host.onResizeHook!;

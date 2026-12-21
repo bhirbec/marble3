@@ -31,7 +31,7 @@ export default defineConfig({
         test: {
           name: 'demos',
           environment: 'jsdom',
-          include: ['website/demos/**/*.test.ts'],
+          include: ['website/demos/**/*.test.ts', 'website/.vitepress/theme/**/*.test.ts'],
           server: { deps: { external: [/\/src\/bullet\//] } },
         },
       },

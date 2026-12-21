@@ -21,15 +21,24 @@ asks for reduced motion.
 
 ## Performance
 
-- Target: 60 fps on a desktop or laptop GPU at the window's size, the play page capping the
-  device pixel ratio at 1.5. Measured on an Apple M1, production build, 1280 × 720: 60 fps while
-  mining.
+Measured on an Apple M1 in headless Chrome on its GPU (Metal), a 1512 × 945 window at 2 device
+pixels, the production build; GPU time from WebGL timer queries while turning.
+
+- The film's grade took 42 ms of GPU a frame at the play page's 1.5 device pixels with its 4×
+  multisampling, 31 ms with 2× and 16 ms with 2× at 1 device pixel; its bloom alone was 15 ms at
+  1.5. So the demo multisamples 2× and keeps to 1.6 million device pixels a frame, never below 1
+  device pixel per CSS pixel: 60 fps (p50 16.7 ms, p99 17.7 ms) through a minute of walking,
+  turning, mining and collecting.
+- Mouse look is applied once a frame, by the movement of one frame's worth of time 12 ms ago
+  (`lookSmoothing`): turned by each report of a 125 Hz mouse, 13% of frames (at 40 fps) turned by
+  a third more or less than their neighbours; with it, none (at 60 fps).
 - Terrain blocks within 44 units of the camera are bevelled (44 triangles), farther ones plain
-  boxes (12); a cut redraws only the 16 × 16 column chunks it touched.
+  boxes (12); a cut redraws only the 16 × 16 column chunks it touched, and the ground's collision
+  is built in 8 × 8 tiles that nearby bodies share.
 - At most 44 thrown blocks and 80 loose crystals are Bullet bodies at once; a thrown block goes
-  after 9 seconds.
-- Phones get a 1024 shadow map instead of 2048. The homepage backdrop draws 30 frames a second at
-  no more than 1.25 device pixels, and only while the tab is visible.
+  after 9 seconds, and anything that goes over the rim at once.
+- Phones get a 1024 shadow map instead of 2048. The homepage backdrop draws at 1 device pixel,
+  every display frame up to 75 a second (every other on phones), only while the tab is visible.
 
 ## Limits
 

@@ -30,7 +30,9 @@
 /* The ground comes up under the menu: a night falls over it there, so the menu reads. */
 [data-art='arcade'] .m3h::after { content: ''; position: absolute; inset: 52% 0 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, transparent, rgba(5, 4, 11, 0.72) 45%, rgba(5, 4, 11, 0.86)); }
 [data-art='arcade'] .m3h-copy { display: contents; }
-[data-art='arcade'] :is(.m3h-over, .m3h-cta, .m3h-watch, .m3h-tag) { position: relative; z-index: 2; }
+[data-art='arcade'] :is(.m3h-over, .m3h-cta, .m3h-watch, .m3h-tag, .m3h-play) { position: relative; z-index: 2; }
+/* The demo's button right under the command, as wide as its terminal. */
+[data-art='arcade'] .m3h-play { order: 3; width: min(100%, 540px); margin-top: clamp(14px, 2.2vh, 22px); text-shadow: none; }
 
 [data-art='arcade'] .m3h-over { order: 1; margin: clamp(14px, 3vh, 30px) 0 14px; font: 600 clamp(13px, 1.15vw, 15px) / 1.4 var(--vp-font-family-base); letter-spacing: 0.1em; color: var(--m3-hi-2); }
 [data-art='arcade'] .m3h-title { order: 2; position: relative; z-index: 2; }
