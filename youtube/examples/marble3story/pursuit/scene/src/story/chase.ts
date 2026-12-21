@@ -396,10 +396,10 @@ export class Chase {
     const boost = smooth((t - T.boost + 0.3) / 0.8);
     // Far away the engines stay a spark of a few pixels rather than vanishing.
     const far = Math.max(1, camera.position.distanceTo(sp.p) / 60);
-    const dim = 1 - 0.6 * inside;
+    const dim = 1 - 0.75 * inside;
     for (const side of [1, -1]) {
       a.set(side * 0.42, -0.02, -1.56).applyQuaternion(sp.q).add(sp.p);
-      this.glows.add(a, (0.45 + 0.7 * boost) * far, CYAN, (0.7 + 1.2 * boost) * dim);
+      this.glows.add(a, (0.45 + 0.5 * boost) * far, CYAN, (0.7 + 0.8 * boost) * dim);
     }
     const hp = this.hunterPose;
     for (const x of [-4.6, -2, 2, 4.6]) {

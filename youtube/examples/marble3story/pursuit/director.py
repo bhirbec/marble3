@@ -214,18 +214,18 @@ def watching(s: Stage, back: float, up: float, fov: float) -> Cam:
   return cam
 
 
-def gantry(s: Stage) -> Cam:
-  """The canyon's mouth from a hundred metres back, high over its line: in a tall frame the gantry is
-  72 m wide and only whole from this far, creeping in at 3 m/s."""
+def gantry(s: Stage, back: float = 100, fov: float = 72) -> Cam:
+  """The canyon's mouth from `back` metres, high over its line, creeping in at 3 m/s: the gantry is
+  72 m wide, so a tall frame holds it whole only from a hundred metres."""
   sign = np.array(s.places["sign"]["at"], float) * np.array([1, 0, 1])
   along = np.array(s.places["sign"]["heading"], float)
   t0 = s.bar(31.25)
 
   def cam(t: float):
     return (
-      sign - (100 - 3 * (t - t0)) * along + np.array([0, 24.0, 0]),
+      sign - (back - 3 * (t - t0)) * along + np.array([0, 24.0, 0]),
       sign + np.array([0, 11.0, 0]),
-      72.0,
+      fov,
       None,
     )
 
@@ -407,7 +407,7 @@ def desert(r: Reel) -> None:
     "dive",
     31.25,
     33,
-    chase(s, "skiff", (-24, 0, 14), (40, 0, 6), 56, lag=0.35),
+    gantry(s, 85, 50),
     gantry(s),
     CANYON,
   )
@@ -460,16 +460,16 @@ def canyon(r: Reel) -> None:
   r.add("loop-cockpit", 47.25, 48.25, cockpit(80), cockpit_t(92), CANYON)
   side = (
     np.array(P["loop"]["at"])
-    + 30 * hd("loop")
-    + 9 * np.array([hd("loop")[2], 0, -hd("loop")[0]])
+    + 18 * hd("loop")
+    + 8 * np.array([hd("loop")[2], 0, -hd("loop")[0]])
     + np.array([0, 3.0, 0])
   )
   r.add(
     "loop",
     48.25,
     50,
-    stand(s, side, "skiff", 62, aim=(0, 2, 0)),
-    stand(s, side, "skiff", 78, aim=(0, 2, 0)),
+    stand(s, side, "skiff", 58, aim=(0, 2, 0)),
+    stand(s, side, "skiff", 76, aim=(0, 2, 0)),
     CANYON,
   )
   r.add(

@@ -28,9 +28,9 @@ function skin(size: number, lo: [number, number, number], hi: [number, number, n
   return out;
 }
 
-// A 3 x 5 pixel face for small markings.
+// A 5-row pixel face for small markings, 3 wide but for M and V.
 const SMALL: Record<string, string[]> = {
-  M: ['101', '111', '111', '101', '101'],
+  M: ['10001', '11011', '10101', '10001', '10001'],
   A: ['010', '101', '111', '101', '101'],
   R: ['110', '101', '110', '101', '101'],
   B: ['110', '101', '110', '101', '110'],
@@ -39,7 +39,7 @@ const SMALL: Record<string, string[]> = {
   '3': ['111', '001', '011', '001', '111'],
   '.': ['0', '0', '0', '0', '1'],
   D: ['110', '101', '101', '101', '110'],
-  V: ['101', '101', '101', '101', '010'],
+  V: ['10001', '10001', '10001', '01010', '00100'],
 };
 
 /** Marble3's pixel marble (website/public/logo.svg), 8 x 8: 1 body, 2 highlight, 3 shade. */
@@ -90,20 +90,22 @@ export function skiffVoxels(): Voxel[] {
     if (ax < 0.05 && y > 0.1 && z < 0.05) return [PINK.clone(), 0.25];
     return [z > 1.3 ? PANEL : WHITE, 0];
   });
-  // The name on each flank, readable from that side: pink on a dark band, 0.035 m pixels.
-  const P = 0.035;
+  // The name on each flank, readable from that side: pink on a dark band, 3 cm pixels.
+  const P = 0.03;
   const text = 'MARBLE3.DEV';
   const glyphs = [...text].map((ch) => SMALL[ch]);
   const width = glyphs.reduce((w, g) => w + g[0].length + 1, -1);
+  // Raised clear of the wing root and the engine, which hid the lower rows from a level camera.
+  const LIFT = 0.15;
   for (const side of [1, -1]) {
-    const x = side * 0.272;
+    const x = side * 0.315;
     // From the left flank the text runs nose to tail; from the right, tail to nose.
     const z0 = side > 0 ? 0.44 : 0.44 - width * P;
     const dir = side > 0 ? -1 : 1;
     for (let c = -1; c <= width; c++) {
       for (let r = -1; r <= 5; r++) {
         const zc = z0 + dir * (c + 0.5) * P;
-        voxels.push({ x, y: (2 - r) * P, z: zc, size: P, color: NAVY, glow: 0 });
+        voxels.push({ x, y: (2 - r) * P + LIFT, z: zc, size: P, color: NAVY, glow: 0 });
       }
     }
     let at = 0;
@@ -113,7 +115,7 @@ export function skiffVoxels(): Voxel[] {
           if (bit !== '1') return;
           const c = at + cc;
           const zc = z0 + dir * (c + 0.5) * P;
-          voxels.push({ x: x + side * 0.012, y: (2 - r) * P, z: zc, size: P * 1.02, color: PINK.clone(), glow: 0.9 });
+          voxels.push({ x: x + side * 0.012, y: (2 - r) * P + LIFT, z: zc, size: P * 1.02, color: PINK.clone(), glow: 0.9 });
         }),
       );
       at += g[0].length + 1;
