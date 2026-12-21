@@ -1,5 +1,5 @@
 ---
-description: "Marble3 examples running live in the page: a voxel platformer, a walkable solar system, an asteroid diamond hunt, a wave shooter, a board game and an instanced crate field, each with its source."
+description: "Marble3 examples running live in the page: mining the asteroid of the film SEED as its robot, a voxel platformer, a walkable solar system, an asteroid diamond hunt, a wave shooter, a board game and an instanced crate field, each with its source."
 ---
 
 # Examples
@@ -15,6 +15,31 @@ Each example is one directory under
 the small contract this page embeds; its [README](https://github.com/bhirbec/marble3/blob/main/website/demos/README.md)
 explains it. At its core every one is still the engine's whole integration story: build a world,
 `start()` it, mount the element it returns.
+
+## Asteroid mining {#asteroid-mining}
+
+<ExampleStage id="asteroid-mining" />
+
+The asteroid of the film **SEED**, with the robot a tiny capsule built from its hills standing on
+the landing floor. Press **Play** and you are inside the robot: walk the basin and the ring of
+hills, hold the button to fire the mining lance, and the beam cuts bowls out of the ground. Cut
+blocks fly off, and the lit ore in the hills breaks into crystals; walk close and they come to
+you. [Watch the film](https://youtu.be/5yCF-AnfY1k) on YouTube.
+
+**Source:** [`website/demos/asteroid-mining/`](https://github.com/bhirbec/marble3/tree/main/website/demos/asteroid-mining): [`index.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-mining/index.ts) (the example), [`miner.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-mining/miner.ts) (the lance, cuts, crystals and feel), [`quarry.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-mining/quarry.ts) (the diggable asteroid), [`figure.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-mining/figure.ts) (the robot), [`audio.ts`](https://github.com/bhirbec/marble3/blob/main/website/demos/asteroid-mining/audio.ts) (the sounds); the world itself is the film's, in [`youtube/examples/marble3story/seed/`](https://github.com/bhirbec/marble3/tree/main/youtube/examples/marble3story/seed).
+
+Things to notice:
+
+- Digging is the height map going down: `VoxelTerrain.setHeight` lowers a column and rebuilds
+  only the collision round it, which now reaches down every exposed face, so a dug pit has walls.
+  The terrain stays a height map: hills are cut from above and from the side, never tunnelled.
+- The cut blocks are Bullet bodies on that terrain, each streaming only the ground round itself
+  (`streamRadius`); a crystal is a `Collectible` that the robot picks up from its own footprint.
+- The robot is a `Player` of its own size, 13.6 units tall with its eye at the visor, and it walks
+  up ledges of two blocks (`stepHeight`) instead of jumping each one.
+- Every sound is synthesized with Web Audio when it plays, and starts only with your first click.
+  Head bob follows your stride, and is off when your system asks for reduced motion (**B** turns
+  it on or off).
 
 <span id="block-world" class="m3-anchor-alias"></span>
 

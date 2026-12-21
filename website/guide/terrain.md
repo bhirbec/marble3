@@ -51,9 +51,26 @@ Materials are shared across instances (and deliberately never disposed by the te
 ## Streamed physics
 
 Wherever a dynamic entity moves, the terrain materializes static bodies for the columns in a
-radius around it, and drops the ones nothing is near. Neighbouring columns of one height merge
-into a single box, and only the top block of a column collides. The player walks on solid ground
-everywhere, but the world only ever holds a working set of bodies.
+radius around it (`streamRadius`, 5 cells), and drops the ones nothing is near or that belong to a
+body that has left the world. Neighbouring columns of one height merge into a single box, which
+reaches from their top down to their lowest neighbour, so every face that is drawn also collides:
+a cliff stops the player, a pit has walls. The player walks on solid ground everywhere, but the
+world only ever holds a working set of bodies. A small body can ask for less ground round it with
+a `streamRadius` property of its own.
+
+## Digging
+
+The height map can change while the game runs. `setHeight(x, z, top)` sets a column and
+`lower(x, z, by)` takes blocks off it; the collision of every body near that column is rebuilt on
+the next frame. Redrawing is yours: the meshes `generate()` built stay as they were, so a game
+that digs draws its own (the [Asteroid mining](/examples/#asteroid-mining) example redraws the
+16 × 16 chunks a cut touched). It is a height map still: a column loses blocks from its top, and
+nothing can be tunnelled under.
+
+```ts
+const hit = /* where the player aimed, in columns */;
+terrain.lower(hit.x, hit.z, 2);
+```
 
 Render mode `'streamed'` draws **only** those materialized bodies instead of the full mesh —
 a live visualization of the physics working set, useful for debugging and tests.

@@ -79,6 +79,13 @@
 .m3-btn.ghost:hover { border-color: var(--vp-c-text-1); }
 .m3-btn:focus-visible, .m3h-install button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 3px; }
 
+.m3h-watch { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 16px 0 0; font: 500 15px/1.4 var(--m3-font-text, var(--vp-font-family-base)); }
+.m3h-watch a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; color: var(--vp-c-text-1); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.m3h-watch a:hover { color: var(--vp-c-brand-1); }
+.m3h-watch a:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 3px; }
+.m3h-watch svg { flex: none; width: 22px; height: 22px; color: #ff3b3b; }
+.m3h-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 .m3h-install { display: inline-flex; align-items: center; gap: 12px; margin: 22px 0 0; font: 500 14px/1 var(--vp-font-family-mono); color: var(--vp-c-text-1); }
 .m3h-install code { font: inherit; padding: 0; background: none; color: inherit; }
 .m3h-install code::before { content: '$ '; color: var(--vp-c-text-2); }

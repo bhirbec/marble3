@@ -29,8 +29,9 @@ The Milky Way's credit also stays on screen beside the sky, as ESO asks.
   Neptune, by [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: resized to 1024 × 512 and
   converted to WebP.
-- **Milky Way sky** in the [Solar system](/examples/#solar-system) and
-  [Asteroid world](/examples/#asteroid-world) examples: “The Milky Way panorama”,
+- **Milky Way sky** in the [Solar system](/examples/#solar-system),
+  [Asteroid world](/examples/#asteroid-world) and [Asteroid mining](/examples/#asteroid-mining)
+  examples and behind the homepage: “The Milky Way panorama”,
   [ESO/S. Brunier](https://www.eso.org/public/images/eso0932a/), licensed under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: cut into six cube faces
   and converted to 1024 px WebP.

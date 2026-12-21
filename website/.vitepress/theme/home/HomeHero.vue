@@ -2,7 +2,9 @@
 /* The homepage's first screen, the same words in every art direction: each direction lays them out
    its own way (styles/home-<art>.css) around its own live scene (hero/scenes/<art>.ts). The set
    pieces and the page are there at first paint; the canvas joins them with its first frame, and
-   stays out with no WebGL, where the set alone is the picture. */
+   stays out with no WebGL, where the set alone is the picture. Arcade's scene is the backdrop of
+   the whole page: its canvas goes in a layer of its own behind everything (styles/home-arcade.css),
+   since the hero is a stacking context of its own and would draw it over the sections below. */
 import { onMounted, onUnmounted, ref } from 'vue';
 import { useData, withBase } from 'vitepress';
 
@@ -15,6 +17,8 @@ type Home = {
   tagline: string;
   install: string;
   actions: { text: string; link: string }[];
+  /** Links to watch Marble3 on YouTube: off the site, unlike the actions. */
+  watch: { text: string; link: string }[];
   facts: { k: string; v: string }[];
   scenes: Record<string, string>;
 };
@@ -28,6 +32,7 @@ const state = ref<'loading' | 'live' | 'still' | 'fallback'>('loading');
 const copied = ref(false);
 let stop = () => {};
 let gone = false;
+let backdrop: HTMLElement | undefined;
 
 const hasWebGL = () => {
   try {
@@ -53,7 +58,14 @@ onMounted(async () => {
   try {
     const { mountHero } = await import('../hero/core');
     if (gone) return;
-    stop = mountHero(stage.value!, readout.value, (s) => { state.value = s === 'lost' ? 'fallback' : s; }).dispose;
+    let host = stage.value!;
+    if (document.documentElement.dataset.art === 'arcade') {
+      backdrop = host = document.createElement('div');
+      host.className = 'm3-backdrop';
+      host.setAttribute('aria-hidden', 'true');
+      document.body.prepend(host);
+    }
+    stop = mountHero(host, readout.value, (s) => { state.value = s === 'lost' ? 'fallback' : s; }).dispose;
   } catch (err) {
     console.error(err);
     state.value = 'fallback';
@@ -63,6 +75,7 @@ onMounted(async () => {
 onUnmounted(() => {
   gone = true;
   stop();
+  backdrop?.remove();
 });
 </script>
 
@@ -86,6 +99,12 @@ onUnmounted(() => {
       <div class="m3h-cta">
         <a v-for="(a, i) in home.actions" :key="a.link" :class="['m3-btn', i === 0 ? 'primary' : 'ghost']" :href="withBase(a.link)">{{ a.text }}</a>
       </div>
+      <p v-if="home.watch?.length" class="m3h-watch">
+        <a v-for="w in home.watch" :key="w.link" :href="w.link" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z" /></svg>
+          <span>{{ w.text }}</span><span class="m3h-sr"> (YouTube, opens in a new tab)</span>
+        </a>
+      </p>
       <p class="m3h-install">
         <code>{{ home.install }}</code>
         <!-- A word in most styles, an icon in the ones that draw the command as a terminal. -->

@@ -9,12 +9,19 @@ home:
   tagline: A lightweight 3D game engine for people making small browser games. Write TypeScript on <a href="https://threejs.org" target="_blank" rel="noreferrer">Three.js</a>; <a href="https://github.com/bulletphysics/bullet3" target="_blank" rel="noreferrer">Bullet</a> physics runs as WebAssembly. An FPS player with desktop and touch controls, voxel terrain and a DOM HUD come in the box.
   install: npm install marble3
   actions:
+    - text: Play the demo
+      link: /play/asteroid-mining
     - text: Get started
       link: /guide/getting-started
     - text: Examples
       link: /examples/
     - text: Build an FPS →
       link: /tutorials/build-an-fps/
+  watch:
+    - text: Watch the robot film
+      link: https://youtu.be/5yCF-AnfY1k
+    - text: Marble3 on YouTube
+      link: https://www.youtube.com/@Marble3-Game-Engine
   facts:
     - k: Language
       v: TypeScript
@@ -30,7 +37,7 @@ home:
     wireframe: debug draw, live. What the physics engine sees.
     riso: Chain reaction. Dominoes, printed live in two inks.
     flat: Three steps. Flat colour, real gravity.
-    arcade: Move the pointer to tilt the board. Collect the coins.
+    arcade: The asteroid and the robot of the film SEED, drawn live by the engine. Play puts you inside it.
 
 cardsTitle: In the box
 cards:
@@ -80,6 +87,14 @@ export const createGame = (): HTMLElement => {
 Install it with `npm install marble3` (or `yarn add marble3`); the
 [getting-started guide](/guide/getting-started) covers the setup, including the two Vite
 settings that projects on Vite 7 or older need.
+
+## The asteroid behind this page
+
+Behind this page is the world of **SEED**, the short film made with Marble3: its asteroid, its
+Milky Way and the robot a tiny capsule built from the hills, drawn live by the engine in your
+browser. **[Play the demo](/play/asteroid-mining)** to stand inside the robot, cut the hills with
+its mining lance and collect the crystals in the ore. The film itself is on YouTube:
+[watch it](https://youtu.be/5yCF-AnfY1k), or see [every Marble3 video](https://www.youtube.com/@Marble3-Game-Engine).
 
 ## Live, in this page
 
