@@ -3,7 +3,7 @@ name = "marble3-youtube"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "studio33-shorts @ git+https://github.com/bhirbec/studio33.git@shortkit-v0.1.0#subdirectory=shorts",
+    "studio33-shorts @ git+https://github.com/bhirbec/studio33.git@shortkit-v0.2.0#subdirectory=shorts",
 ]
 
 [dependency-groups]

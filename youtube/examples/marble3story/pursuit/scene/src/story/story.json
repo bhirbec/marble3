@@ -1,0 +1,42 @@
+{
+  "title": "Pursuit",
+  "about": "Every moment of the chase, in bars of its score. The bars are the score's own (measured: Assets/music/analysis in the ticket's artifacts): bar 24 is the drop after a beat of silence, bar 56 the breakdown, bar 64 the second drop after another silence. Move a mark and the flight, the camera and the sound follow; nothing else holds a time.",
+  "score": "kevin-macleod-furious-freak",
+  "tempo": { "bpm": 127, "offset_s": -0.0203, "beats_per_bar": 4 },
+  "sections": {
+    "intro": [0, 16],
+    "build": [16, 24],
+    "drop": [24, 56],
+    "breakdown": [56, 64],
+    "drive": [64, 96],
+    "tail": [96, 97]
+  },
+  "marks": {
+    "open": 0,
+    "skiff": 1,
+    "marking": 9,
+    "shadow": 16,
+    "reveal": 18,
+    "charge": 22,
+    "hush": 23.75,
+    "ambush": 24,
+    "rim": 31,
+    "dive": 32,
+    "cockpit": 32.5,
+    "slot": 36,
+    "window": 40,
+    "rockfall": 43,
+    "loop": 48,
+    "mouth": 55.75,
+    "cave": 56,
+    "light": 63.25,
+    "burst": 64,
+    "needle": 72,
+    "collapse": 72.75,
+    "out": 76,
+    "boost": 80,
+    "lost": 84,
+    "planet": 88,
+    "end": 97
+  }
+}
