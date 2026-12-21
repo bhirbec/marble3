@@ -50,8 +50,8 @@ Kevin MacLeod's "Furious Freak" (CC BY 4.0), measured, not heard: 127 BPM, beats
 | 64–96 | second drop | out of the cave in a roll; the hunter back; under the bridge; the bridge comes down; out over the dunes; the boost and a roll; the climb; the hunter circling the dust, lost |
 | 96–97 | the track's last bar, falling away | the skiff a spark under the rings |
 
-The Short is eighteen stretches of the same shots at their own speed, 39.7 s: the guns charge, the
-ambush lands on the drop at 2.8 s, then the dive, the window, the loop, the cave on the breakdown,
+The Short is nineteen stretches of the same shots at their own speed, 37.8 s: the guns charge, the
+ambush lands on the drop at 2.8 s, then the gantry over the canyon's mouth, the window, the loop, the cave on the breakdown,
 the burst on the second drop, the bridge, the boost and the track's own ending. Its music is the
 film's score at each take's moments (`music_edit_s`), so every hit is where the film has it.
 

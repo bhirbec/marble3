@@ -601,7 +601,7 @@ def drive(r: Reel) -> None:
     90,
     97,
     toward_planet(s, bar(90), bar(97), (16, 32), (0.3, -0.3), (-3, -5), 46),
-    chase(s, "skiff", (-24, 0, 3), (40, 0, 12), 64, lag=1.2),
+    toward_planet(s, bar(94.5), bar(97), (13, 19), (0.25, -0.25), (-2, -3), 64),
     WIDE,
   )
 
@@ -687,21 +687,16 @@ def titles(cam: dict[str, Any], layout: dict[str, Any], cut: str) -> list[Title]
       Title(
         "THE DUNE SEA  ·  UNDER THE RINGS", 1.9, 7.0, 0.0615, 0.884, 0.0175, tracking=0.32, **small
       ),
-      Title(MUSIC, seconds - 9.5, seconds - 1.2, 0.0605, 0.915, 0.0165, tracking=0.12, **small),
+      Title(MUSIC, seconds - 9.5, seconds - 1.2, 0.0605, 0.91, 0.0195, tracking=0.1, **small),
     ]
-  # A Short's top and bottom fifths are under the feed's own buttons: the credit sits inside them.
+  # A Short's top and bottom fifths are under the feed's own buttons: the credit sits inside them,
+  # on two lines large enough to read on a phone.
+  lines = ("MUSIC  “FURIOUS FREAK”  KEVIN MACLEOD", "INCOMPETECH.COM  ·  CC BY 4.0")
   return [
     Title(
-      MUSIC,
-      seconds - 4.6,
-      seconds - 0.2,
-      0.5,
-      0.772,
-      0.0125,
-      align="centre",
-      tracking=0.06,
-      **small,
+      line, seconds - 4.6, seconds - 0.2, 0.5, y, 0.0165, align="centre", tracking=0.06, **small
     )
+    for line, y in zip(lines, (0.745, 0.772), strict=True)
   ]
 
 
