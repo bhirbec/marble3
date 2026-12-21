@@ -153,7 +153,7 @@ export class Asteroid extends VoxelTerrain {
   }
 
   /** Regolith greys, lighter on the crests; rock the story uncovers is darker and a little warm. */
-  private colourOf(x: number, y: number, z: number, cut: boolean, out: THREE.Color): THREE.Color {
+  protected colourOf(x: number, y: number, z: number, cut: boolean, out: THREE.Color): THREE.Color {
     const d = Math.hypot(x + 0.5 - CENTRE, z + 0.5 - CENTRE);
     const rise = clamp((y - this.ball(d)) / 16, -0.2, 1);
     const tone = this.simplex.noise(x / 23 + 9, z / 23 - 4);

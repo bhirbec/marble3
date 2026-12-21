@@ -32,12 +32,20 @@ export interface PlayerOptions {
   walkSpeed?: number;
   /** Where the body starts, as `PhysicEntityOptions.position`. Default: the origin. */
   position?: THREE.Vector3Like;
+  /** The capsule's full height, feet to crown. Default 1.8; never less than twice `radius`. */
+  height?: number;
+  /** How far above the feet the camera rides. Default 2. */
+  eyeHeight?: number;
+  /** Take-off speed of a jump, in units per second. Default 6. */
+  jumpSpeed?: number;
+  /** The tallest ledge walked up without jumping, as `CharacterControllerOptions.stepHeight`. Default 0. */
+  stepHeight?: number;
 }
 
-// Capsule cylinder segment (total height ≈ HEIGHT + 2*radius). A capsule is the Bullet
-// manual's recommended character shape — more upright/human than a sphere and it doesn't
-// catch on edges. Y-axis aligned; angularFactor 0 keeps it upright.
+// Capsule cylinder segment of the default player (total height = this + 2 × radius). A capsule is
+// the Bullet manual's recommended character shape: upright, and it doesn't catch on edges.
 const CAPSULE_HEIGHT = 1.0;
+const EYE_HEIGHT = 2.0;
 
 // Respawn the player when it falls this many units below its captured spawn (i.e. walked off a
 // finite platform). Relative to the spawn, not an absolute Y, so it's world-agnostic; generous so
@@ -48,8 +56,8 @@ const FALL_RESET_DROP = 30;
 const RESPAWN_RISE = 2;
 
 /**
- * The first-person player: a capsule that walks where its input points, with the camera riding 2
- * units above its feet. It picks its controls for the device: keyboard and mouse-look
+ * The first-person player: a capsule that walks where its input points, with the camera riding
+ * `eyeHeight` (2 units) above its feet. It picks its controls for the device: keyboard and mouse-look
  * (`DesktopController`) or an on-screen stick, swipe and jump button (`MobileController`).
  *
  * It moves only while its input is captured (on desktop, while the pointer is locked). If it
@@ -69,22 +77,24 @@ export class Player extends CharacterEntity {
 
   constructor(opts: PlayerOptions) {
     const radius = opts.radius ?? 0.4;
+    const cylinder = opts.height === undefined ? CAPSULE_HEIGHT : Math.max(0, opts.height - 2 * radius);
     // Visual is a red wireframe capsule matching the collision shape (debug body — PhysicEntity
     // builds + adds the mesh). Shadows off. (TODO: drop the debug mesh.)
     super({
-      shape: new bullet.btCapsuleShape(radius, CAPSULE_HEIGHT),
+      shape: new bullet.btCapsuleShape(radius, cylinder),
       walkSpeed: opts.walkSpeed,
+      jumpSpeed: opts.jumpSpeed,
+      stepHeight: opts.stepHeight,
       position: opts.position,
-      geometry: new THREE.CapsuleGeometry(radius, CAPSULE_HEIGHT),
+      geometry: new THREE.CapsuleGeometry(radius, cylinder),
       material: new THREE.MeshBasicMaterial({ color: 0xff0000, wireframe: true }),
       castShadow: false,
       receiveShadow: false,
     });
     this.camera = opts.camera;
-    // Keep the eye at the same height above the floor as the old sphere player (which put the
-    // eye 2.0 above the floor = 0.5 radius + 1.5 camera). The capsule centre rests
-    // (HEIGHT/2 + radius) above the floor, so place the camera the remainder above the centre.
-    this.eyeOffset = 2.0 - (CAPSULE_HEIGHT / 2 + radius);
+    // The capsule centre rests (cylinder/2 + radius) above the floor: the camera rides the rest of
+    // the eye height above it.
+    this.eyeOffset = (opts.eyeHeight ?? EYE_HEIGHT) - (cylinder / 2 + radius);
 
     // Player controls: touchscreen → MobileController, otherwise the desktop DesktopController.
     this.inputController = (opts.forceTouch ?? TOUCH_ENABLED) ? new MobileController(this.camera) : new DesktopController(this.camera);

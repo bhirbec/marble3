@@ -16,8 +16,10 @@ export interface CollectibleOptions extends Omit<PhysicEntityOptions, 'shape' | 
   item: string;
   /** Default `'both'`. */
   pickup?: PickupMode;
-  /** Radius of the default icosahedron; the walk pickup reaches 1.2 units beyond it. Default 0.5. */
+  /** Radius of the default icosahedron, and where the walk pickup is measured from. Default 0.5. */
   radius?: number;
+  /** How far beyond `radius` the walk pickup reaches, from the player's centre line. Default 1.2. */
+  reach?: number;
   /** Default: a random tilt, so it lands off-balance and settles on a face. */
   quaternion?: THREE.QuaternionLike;
 }
@@ -40,7 +42,7 @@ export class Collectible extends PhysicEntity {
   private player?: Player;
   private onCollect?: (c: Collectible, player: Player) => void;
 
-  constructor({ item, pickup = 'both', radius = 0.5, ...rest }: CollectibleOptions) {
+  constructor({ item, pickup = 'both', radius = 0.5, reach = 1.2, ...rest }: CollectibleOptions) {
     // Collision shape is the convex hull of the *visual* geometry (not a circumscribing
     // sphere), so the item rests on its actual surface instead of floating on the sphere's
     // larger radius.
@@ -61,7 +63,7 @@ export class Collectible extends PhysicEntity {
     });
     this.item = item;
     this.mode = pickup;
-    this.pickupRadius = radius + 1.2;
+    this.pickupRadius = radius + reach;
     // PhysicEntity sets a 0.05 collision margin (a skin that inflates the hull); resting on a
     // flat face that margin becomes a thin lit slot between the face and the floor, so trim it.
     this.shape.setMargin(0.0005);

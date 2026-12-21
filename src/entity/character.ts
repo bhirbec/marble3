@@ -17,6 +17,8 @@ export interface CharacterEntityOptions extends Omit<PhysicEntityOptions, 'shape
   walkSpeed?: number;
   /** Take-off speed of a jump, in units per second. Default 6. */
   jumpSpeed?: number;
+  /** The tallest ledge it walks up without jumping. Default 0. */
+  stepHeight?: number;
 }
 
 /**
@@ -29,7 +31,7 @@ export class CharacterEntity extends PhysicEntity {
   controller: CharacterController;
 
   constructor(opts: CharacterEntityOptions = {}) {
-    const { shape = new bullet.btSphereShape(0.5), mass = 1, walkSpeed, jumpSpeed, ...visual } = opts;
+    const { shape = new bullet.btSphereShape(0.5), mass = 1, walkSpeed, jumpSpeed, stepHeight, ...visual } = opts;
     super({ ...visual, mass, shape }); // dynamic (mass > 0): PhysicEntity builds the body + inertia
 
     // Recommended character setup: can't tip over, never sleeps, and isn't slowed by
@@ -39,7 +41,7 @@ export class CharacterEntity extends PhysicEntity {
     this.body.setDamping(0, 0);
     this.body.setActivationState(DISABLE_DEACTIVATION);
 
-    this.controller = new CharacterController(this.body, { walkSpeed, jumpSpeed });
+    this.controller = new CharacterController(this.body, { walkSpeed, jumpSpeed, stepHeight });
   }
 
   /** The controller's walk speed, in units per second. */

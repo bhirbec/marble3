@@ -5,7 +5,6 @@
    the boxes are flat. */
 
 [data-art='arcade'] .m3h {
-  --maze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h11v1h-11zM0 1h1v1h-1zM4 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h3v1h-3zM10 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM2 4h5v1h-5zM8 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM2 6h3v1h-3zM6 6h3v1h-3zM10 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM6 7h1v1h-1zM10 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h3v1h-3zM8 8h1v1h-1zM10 8h1v1h-1zM0 9h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM0 10h11v1h-11z'/%3E%3C/svg%3E");
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -14,9 +13,24 @@
   padding: 0 var(--m3-pad) 0;
   text-align: center;
 }
-/* A CRT's scanlines over the whole screen in dark; the LCD has none. */
-[data-art='arcade'].dark .m3h-set .s1 { display: block; inset: 0; z-index: 5; background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.2) 2px 4px); }
+/* The backdrop: the film SEED's asteroid behind the whole page (hero/scenes/arcade.ts). Its poster
+   is the scene's own frame, there from the first paint until the canvas has drawn, and for good
+   without WebGL. Both sit under everything: the hero is a stacking context and would cover them. */
+:root[data-art='arcade'] .VPHome::before { content: ''; position: fixed; inset: 0; z-index: -2; background: #05040b url('/home/seed-backdrop.webp') 50% 62% / cover no-repeat; }
+.m3-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.m3-backdrop canvas { display: block; width: 100%; height: 100%; }
+/* The hero always stands on the night of the asteroid, so its words keep the dark palette. */
+:root[data-art='arcade']:not(.dark) .m3h { --vp-c-text-1: #f4f0ff; --vp-c-text-2: #b3a9d9; --vp-c-divider: #4a3f8a; --vp-c-brand-1: #ffe14d; --m3-hi: #ff3d8b; --m3-hi-2: #3de0ff; }
+[data-art='arcade'] .m3h :is(.m3h-over, .m3h-line, .m3h-tag, .m3h-cta, .m3h-watch, .m3h-facts) { text-shadow: 0 1px 2px rgba(5, 4, 11, 0.9), 0 0 18px rgba(5, 4, 11, 0.85); }
+/* Below the hero, what is read sits on the page's own colour; the asteroid shows round it. */
+:root[data-art='arcade'] .m3f, :root[data-art='arcade'] .VPHome > .vp-doc.container { background: color-mix(in srgb, var(--vp-c-bg) 90%, transparent); }
+:root[data-art='arcade'] .VPHome > .vp-doc.container { padding-top: clamp(32px, 5vw, 56px); }
+:root[data-art='arcade'] .Layout:has(.VPHome) .VPNavBar { background: color-mix(in srgb, var(--vp-c-bg) 84%, transparent); }
+:root[data-art='arcade'] .Layout:has(.VPHome) .VPNavBar :is(.content-body, .title) { background: transparent; }
+/* The ground comes up under the menu: a night falls over it there, so the menu reads. */
+[data-art='arcade'] .m3h::after { content: ''; position: absolute; inset: 52% 0 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, transparent, rgba(5, 4, 11, 0.72) 45%, rgba(5, 4, 11, 0.86)); }
 [data-art='arcade'] .m3h-copy { display: contents; }
+[data-art='arcade'] :is(.m3h-over, .m3h-cta, .m3h-watch, .m3h-tag) { position: relative; z-index: 2; }
 
 [data-art='arcade'] .m3h-over { order: 1; margin: clamp(14px, 3vh, 30px) 0 14px; font: 600 clamp(13px, 1.15vw, 15px) / 1.4 var(--vp-font-family-base); letter-spacing: 0.1em; color: var(--m3-hi-2); }
 [data-art='arcade'] .m3h-title { order: 2; position: relative; z-index: 2; }
@@ -74,6 +88,7 @@
 [data-art='arcade'] .m3h-install button:focus-visible { outline: 2px solid var(--term-text); outline-offset: -2px; }
 
 /* The screen. */
+/* The window the robot stands in: an empty stretch of the page, the backdrop framing the robot in it. */
 [data-art='arcade'] .m3h-stage {
   order: 4;
   width: min(100%, 680px, 70svh);
@@ -81,30 +96,11 @@
   min-height: 0;
   aspect-ratio: 16 / 9;
   margin: clamp(18px, 3vh, 32px) 0 clamp(18px, 3vh, 30px);
-  border: 4px solid var(--vp-c-text-1);
-  /* A screen is dark whatever the page is: the maze keeps its colours in light. */
-  background: var(--m3-screen);
 }
-[data-art='arcade'] .m3h-canvas canvas { image-rendering: pixelated; }
-/* The maze as a plan, on the screen until the board is drawn. */
-[data-art='arcade'] .m3h-stage::before {
-  content: '';
-  position: absolute;
-  inset: 16% 0 14%;
-  background: #3a2f7a;
-  -webkit-mask: var(--maze) center / contain no-repeat;
-  mask: var(--maze) center / contain no-repeat;
-  transition: opacity 0.3s;
-}
-[data-art='arcade'] .m3h[data-state='live'] .m3h-stage::before, [data-art='arcade'] .m3h[data-state='still'] .m3h-stage::before { opacity: 0; }
 [data-art='arcade'] .m3h-caption, [data-art='arcade'] .m3h-readout { left: 0; right: 0; padding: 8px 12px; font: 400 clamp(9px, 1.1vw, 12px) / 1.4 var(--m3-font-display); letter-spacing: 0.06em; text-transform: uppercase; text-align: center; color: var(--m3-screen-text); }
 [data-art='arcade'] .m3h-readout { top: 0; bottom: auto; white-space: pre; }
 /* The instruction is read, not displayed: the text face. */
-[data-art='arcade'] .m3h-caption { bottom: 0; font: 500 13px/1.4 var(--vp-font-family-base); letter-spacing: 0; text-transform: none; color: var(--m3-screen-dim); }
-/* With no pointer to tilt with, the board plays itself and says so. */
-@media (pointer: coarse) {
-  [data-art='arcade'] .m3h-caption { visibility: hidden; }
-}
+[data-art='arcade'] .m3h-caption { bottom: -8px; font: 500 13px/1.4 var(--vp-font-family-base); letter-spacing: 0; text-transform: none; color: var(--m3-screen-dim); text-shadow: 0 1px 2px #05040b, 0 0 12px #05040b; }
 
 /* The menu: the cursor sits on the first entry and moves to whichever is pointed at or focused. */
 [data-art='arcade'] .m3h-cta { order: 5; justify-content: center; gap: 6px 18px; margin: 0; }
@@ -116,6 +112,7 @@
 [data-art='arcade'] .m3h-cta .m3-btn:hover, [data-art='arcade'] .m3h-cta .m3-btn:focus-visible { color: var(--m3-hi); transform: none; }
 [data-art='arcade'].dark .m3h-cta .m3-btn:hover, [data-art='arcade'].dark .m3h-cta .m3-btn:focus-visible { color: var(--m3-gold); }
 
+[data-art='arcade'] .m3h-watch { order: 5; justify-content: center; }
 [data-art='arcade'] .m3h-tag { order: 6; max-width: 60ch; margin-top: 22px; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5; }
 
 /* The score line: what the engine is made of, closing the screen before what comes in the box. */

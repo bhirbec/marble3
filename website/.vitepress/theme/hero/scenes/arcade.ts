@@ -1,235 +1,129 @@
-import { AmbientLight, BoxGeometry, CylinderGeometry, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, NearestFilter, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderTarget } from 'three';
+import { NoToneMapping, PCFSoftShadowMap, PerspectiveCamera, Scene, Vector3 } from 'three';
 
-import type { HeroContext, HeroScene, Phys } from '../core';
-import { Bin, fitDistance } from '../kit';
+import type { SeedWorld } from '../../../../demos/asteroid-mining/world';
+import type { HeroContext, HeroScene } from '../core';
 
-/* Arcade: a tilt maze. The board leans where the pointer is and the ball rolls downhill to the
-   coins; left alone, it plays itself (an attract mode). Drawn small and scaled up without
-   smoothing, then cut to a few colours with an ordered dither, as a CRT would show it. */
+/* Arcade: the asteroid of the film SEED behind the whole homepage, the robot standing where it was
+   built, breathing and looking over the hills. The world is the mining example's (it needs the
+   engine, so it arrives after the page; the poster under the canvas stands in until then, and for
+   good without WebGL). It is a backdrop: 30 frames a second, at most 1.25 device pixels. */
 
-const MAZE = [
-  '###########',
-  '#o..#....o#',
-  '#.#.#.###.#',
-  '#.#...#...#',
-  '#.#####.#.#',
-  '#...o...#.#',
-  '#.###.###.#',
-  '#.#o..#..o#',
-  '#.#.###.#.#',
-  '#o..#...#o#',
-  '###########',
-];
-const N = MAZE.length;
-const R = 0.3;
-const MAX_TILT = 0.22;
-const cell = (i: number, j: number) => new Vector3(j - (N - 1) / 2, 0, i - (N - 1) / 2);
-const open = (i: number, j: number) => MAZE[i]?.[j] !== undefined && MAZE[i][j] !== '#';
-
-// Breadth-first through the corridors: the cells from one to another, the second included.
-const route = (from: number[], to: number[]) => {
-  const key = (c: number[]) => c[0] * N + c[1];
-  const came = new Map<number, number[] | null>([[key(from), null]]);
-  const queue = [from];
-  while (queue.length) {
-    const at = queue.shift()!;
-    if (key(at) === key(to)) break;
-    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const next = [at[0] + di, at[1] + dj];
-      if (!open(next[0], next[1]) || came.has(key(next))) continue;
-      came.set(key(next), at);
-      queue.push(next);
-    }
-  }
-  const cells: number[][] = [];
-  for (let at: number[] | null | undefined = to; at && key(at) !== key(from); at = came.get(key(at))) cells.unshift(at);
-  return cells;
-};
-
-const screen = () =>
-  new ShaderMaterial({
-    depthTest: false,
-    depthWrite: false,
-    transparent: true,
-    uniforms: { src: { value: null }, low: { value: new Vector2(1, 1) }, scale: { value: 1 } },
-    vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `
-      uniform sampler2D src;
-      uniform vec2 low;
-      uniform float scale;
-      float bayer(vec2 p) {
-        int x = int(mod(p.x, 4.0));
-        int y = int(mod(p.y, 4.0));
-        int i = x + y * 4;
-        float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
-        return (m[i] + 0.5) / 16.0;
-      }
-      void main() {
-        vec2 pixel = floor(gl_FragCoord.xy / scale);
-        vec4 t = texture2D(src, (pixel + 0.5) / low);
-        if (t.a < 0.5) discard;
-        float d = bayer(pixel) - 0.5;
-        // Cut to four steps a channel in display values, where the steps look even.
-        vec3 shown = pow(t.rgb, vec3(1.0 / 2.2));
-        vec3 colour = pow(floor(shown * 3.0 + 0.5 + d * 0.4) / 3.0, vec3(2.2));
-        gl_FragColor = vec4(colour, 1.0);
-        #include <colorspace_fragment>
-      }`,
-  });
+const FRAME = 1 / 30;
+const PIXEL_RATIO = 1.25;
+/** The robot's height (seed/world/robot.ts) and the share of the stage's window it fills. */
+const ROBOT = 13.7;
+const FILL = 0.9;
+const FOV = 50;
 
 export const mount = (ctx: HeroContext): HeroScene => {
   const { renderer } = ctx;
-  const bin = new Bin();
+  const canvas = renderer.domElement;
+  canvas.style.opacity = '0';
+  canvas.style.transition = ctx.still ? '' : 'opacity 0.8s ease-out';
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
   const scene = new Scene();
-  const board = new Group();
-  scene.add(board);
-  const camera = new PerspectiveCamera(28, 1, 0.5, 200);
-
-  scene.add(new AmbientLight(0xffffff, 0.42 * Math.PI));
-  const sun = new DirectionalLight(0xffffff, 0.72 * Math.PI);
-  sun.position.set(-3, 9, 5);
-  scene.add(sun);
-
-  const tone = { floor: bin.add(new MeshLambertMaterial()), wall: bin.add(new MeshLambertMaterial()), ball: bin.add(new MeshLambertMaterial()), coin: bin.add(new MeshLambertMaterial()) };
-  const base = new Mesh(bin.add(new BoxGeometry(N, 0.4, N)), tone.floor);
-  base.position.y = -0.2;
-  board.add(base);
-
-  const wallCells: Vector3[] = [];
-  const coinCells: number[][] = [];
-  MAZE.forEach((row, i) => [...row].forEach((c, j) => {
-    if (c === '#') wallCells.push(cell(i, j));
-    if (c === 'o') coinCells.push([i, j]);
-  }));
-  const walls = new InstancedMesh(bin.add(new BoxGeometry(1, 0.7, 1)), tone.wall, wallCells.length);
-  wallCells.forEach((p, i) => walls.setMatrixAt(i, new Matrix4().makeTranslation(p.x, 0.35, p.z)));
-  board.add(walls);
-
-  const coinGeometry = bin.add(new CylinderGeometry(0.26, 0.26, 0.07, 14));
-  const coins = coinCells.map(([i, j]) => {
-    const mesh = new Mesh(coinGeometry, tone.coin);
-    mesh.position.copy(cell(i, j)).setY(0.42);
-    mesh.rotation.z = Math.PI / 2;
-    board.add(mesh);
-    return { mesh, at: cell(i, j) };
-  });
-
-  // The ball starts on the first coin's cell and tours them in order, for ever.
-  const start = coinCells[0];
-  const ball = new Mesh(bin.add(new SphereGeometry(R, 20, 14)), tone.ball);
-  ball.position.copy(cell(start[0], start[1])).setY(R);
-  board.add(ball);
-  const tour: Vector3[] = [];
-  coinCells.forEach((from, k) => tour.push(...route(from, coinCells[(k + 1) % coinCells.length]).map(([i, j]) => cell(i, j))));
-
-  const target = bin.add(new WebGLRenderTarget(1, 1, { minFilter: NearestFilter, magFilter: NearestFilter }));
-  const glass = bin.add(screen());
-  glass.uniforms.src.value = target.texture;
-  const front = new Scene();
-  front.add(new Mesh(bin.add(new PlaneGeometry(2, 2)), glass));
-  const flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
-
-  const paint = () => {
-    tone.floor.color.set(ctx.css('--m3-s2', '#3a2f7a'));
-    tone.wall.color.set(ctx.css('--m3-s3', '#3de0ff'));
-    tone.ball.color.set(ctx.css('--m3-s4', '#f4f0ff'));
-    tone.coin.color.set(ctx.css('--m3-s6', '#ffe14d'));
-  };
-  paint();
-
-  let world: InstanceType<Phys['World']> | undefined;
-  let body: InstanceType<Phys['PhysicEntity']> | undefined;
+  const camera = new PerspectiveCamera(FOV, 1, 0.1, 4000);
+  let world: SeedWorld | undefined;
   let gone = false;
-  if (!ctx.still) {
-    void ctx.physics().then(({ World }) => {
+  let wait = 0;
+  let shown = false;
+  let poll: ReturnType<typeof setInterval> | undefined;
+  let size = [1, 1];
+  // Where the hero's window for the robot is, as the page lays it out unscrolled.
+  let frame = { x: 0.5, y: 0.6, height: 0.45 };
+  const centre = new Vector3();
+  const way = new Vector3();
+
+  const measure = () => {
+    const window_ = document.querySelector('.m3h-stage')?.getBoundingClientRect();
+    if (!window_ || !window_.height) return;
+    const top = window_.top + scrollY;
+    frame = { x: (window_.left + window_.width / 2) / size[0], y: (top + window_.height / 2) / size[1], height: Math.min(0.75, (window_.height * FILL) / size[1]) };
+  };
+
+  const place = (time: number) => {
+    if (!world) return;
+    const { figure, forward, quarry } = world;
+    const base = figure.robot.base;
+    centre.copy(base).setY(base.y + ROBOT / 2);
+    // Far enough for the robot to fill its window; in front of it, swinging slowly, the pointer leaning it.
+    const distance = ROBOT / frame.height / (2 * Math.tan((FOV * Math.PI) / 360));
+    const swing = 0.32 * Math.sin(time * 0.045) + 0.18 + (ctx.pointer.active ? 0.06 * ctx.pointer.x : 0);
+    way.copy(forward).applyAxisAngle(new Vector3(0, 1, 0), swing);
+    camera.position.copy(base).addScaledVector(way, distance);
+    // Over whatever hill lies between, then a little higher still, looking at the robot's middle.
+    let clear = base.y + 10;
+    for (let s = 0.3; s <= 1; s += 0.05) clear = Math.max(clear, quarry.ground(base.x + way.x * distance * s, base.z + way.z * distance * s) + 6);
+    camera.position.y = clear + 0.8 * Math.sin(time * 0.06) - (ctx.pointer.active ? 0.6 * ctx.pointer.y : 0);
+    camera.lookAt(centre);
+    // The robot's middle on the window's middle, wherever the page put it.
+    const [w, h] = size;
+    camera.setViewOffset(w, h, w / 2 - frame.x * w, h / 2 - frame.y * h, w, h);
+    quarry.detail(camera.position);
+  };
+
+  const draw = (time: number) => {
+    if (!world) return;
+    const still = ctx.still;
+    world.figure.idle(time, still);
+    place(still ? 0 : time);
+    world.sky.turn(time, renderer.getPixelRatio());
+    world.look.set({ bloom: 0.5 }, time);
+    world.render();
+  };
+
+  // The canvas replaces the poster only once the galaxy is in: before that it is the poster minus its sky.
+  const reveal = () => {
+    if (shown || !world || world.sky.texture.version === 0) return;
+    shown = true;
+    clearInterval(poll);
+    draw(0);
+    canvas.style.opacity = '1';
+  };
+
+  const fit = (w: number, h: number) => {
+    size = [w, h];
+    renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), PIXEL_RATIO));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    measure();
+    world?.resize(w, h);
+  };
+
+  void import('../../../../demos/asteroid-mining/world')
+    .then(({ buildWorld }) => {
       if (gone) return;
-      // The bodies live in the board's frame: the board only looks tilted, gravity is what leans.
-      world = new World(board);
-      world.place(world.box(N, 1, N, undefined, { friction: 0.6, restitution: 0.2 }), 0, -0.5, 0);
-      for (const p of wallCells) world.place(world.box(1, 2, 1, undefined, { friction: 0.2, restitution: 0.45 }), p.x, 1, p.z);
-      body = world.sphere(R, ball, { mass: 1, friction: 0.6, restitution: 0.3, damping: [0.35, 0.3] });
-    });
-  }
+      world = buildWorld({ renderer, scene }, camera, { shadowSize: ctx.coarse ? 1024 : 2048 });
+      scene.add(world.sky.three, world.quarry.three);
+      world.look.setShadow(world.site.x, world.site.y, world.site.z, 46);
+      fit(size[0], size[1]);
+      draw(0);
+      // A still scene is drawn once: it waits here for the sky instead of in frame().
+      poll = setInterval(reveal, 200);
+    })
+    .catch((err) => console.error(err));
 
-  const tilt = new Vector2();
-  const want = new Vector2();
-  let next = 0;
-  let stuck = 0;
-  let score = 0;
-  let left = coins.length;
-  let cleared = -1;
-  let aspect = 1;
-  let told = 0;
   return {
-    resize(width, height) {
-      aspect = width / height;
-      camera.aspect = aspect;
-      camera.updateProjectionMatrix();
-      const buffer = renderer.getDrawingBufferSize(new Vector2());
-      // About 190 rows whatever the screen: each drawn pixel is a block of `scale` real ones.
-      const scale = Math.max(2, Math.round(buffer.y / 190));
-      const low = new Vector2(Math.ceil(buffer.x / scale), Math.ceil(buffer.y / scale));
-      target.setSize(low.x, low.y);
-      glass.uniforms.low.value.copy(low);
-      glass.uniforms.scale.value = scale;
-    },
-    paint,
+    resize: fit,
+    paint() {},
     frame(dt, time) {
-      for (const c of coins) c.mesh.rotation.y = time * 3;
-      const manual = ctx.pointer.active && !ctx.coarse;
-      if (world && body) {
-        const p = body.three.position;
-        if (manual) want.set(ctx.pointer.x, ctx.pointer.y).clampLength(0, 1);
-        else {
-          // Lean towards the next cell of the tour, easing off with the speed already made.
-          const goal = tour[next];
-          const v = body.body.getLinearVelocity();
-          want.set((goal.x - p.x) * 1.5 - v.x() * 0.3, (goal.z - p.z) * 1.5 - v.z() * 0.3).clampLength(0, 1);
-          stuck += dt;
-          if (Math.hypot(goal.x - p.x, goal.z - p.z) < 0.4 || stuck > 5) {
-            next = (next + 1) % tour.length;
-            stuck = 0;
-          }
-        }
-        tilt.lerp(want, Math.min(1, dt * 6));
-        world.gravity(tilt.x * 13, -10, tilt.y * 13);
-        world.step(dt);
-        for (const c of coins) {
-          if (!c.mesh.visible || Math.hypot(c.at.x - p.x, c.at.z - p.z) > 0.5) continue;
-          c.mesh.visible = false;
-          score += 100;
-          if (--left === 0) cleared = 0;
-        }
-        if (cleared >= 0 && (cleared += dt) > 1.6) {
-          cleared = -1;
-          left = coins.length;
-          for (const c of coins) c.mesh.visible = true;
-        }
-        if (time - told > 0.25) {
-          told = time;
-          ctx.readout(`${manual ? '1P' : 'DEMO'}  SCORE ${String(score).padStart(6, '0')}  ${cleared >= 0 ? 'STAGE CLEAR' : `COINS ${coins.length - left}/${coins.length}`}`);
-        }
-      } else if (!ctx.still) {
-        // Until the physics lands the board rocks on its own.
-        tilt.set(Math.sin(time * 1.3) * 0.5, Math.cos(time * 0.9) * 0.5);
-      }
-      board.rotation.set(tilt.y * MAX_TILT, 0, -tilt.x * MAX_TILT);
-
-      const distance = fitDistance(camera, aspect > 1.2 ? 6.2 : 7.5, aspect);
-      camera.position.set(0, distance * 0.83, distance * 0.56);
-      camera.lookAt(0, 0, 0.5);
-      renderer.setRenderTarget(target);
-      renderer.setClearColor(0x000000, 0);
-      renderer.clear();
-      renderer.render(scene, camera);
-      renderer.setRenderTarget(null);
-      renderer.render(front, flat);
+      wait += dt;
+      if (wait < FRAME) return;
+      wait = 0;
+      draw(time);
+      reveal();
     },
     dispose() {
       gone = true;
+      clearInterval(poll);
       world?.dispose();
-      walls.dispose();
-      bin.dispose();
+      world?.quarry.dispose();
+      world?.sky.dispose();
+      renderer.toneMapping = NoToneMapping;
+      renderer.toneMappingExposure = 1;
+      canvas.style.opacity = canvas.style.transition = '';
     },
   };
 };

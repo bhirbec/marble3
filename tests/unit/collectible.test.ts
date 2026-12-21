@@ -33,6 +33,14 @@ describe('Collectible', () => {
     expect(w.engine.entities[item.id]).toBeUndefined();
   });
 
+  it('walk: reach widens the pickup for a wide player', () => {
+    const item = w.add(new Collectible({ item: 'gem', pickup: 'walk', reach: 4 }));
+    item.enablePickup(w.engine, player, onCollect);
+    player.position.set(4.3, 0, 0);
+    w.step();
+    expect(onCollect).toHaveBeenCalledOnce();
+  });
+
   it('look: walking into it does nothing; selecting it with the cursor collects it once', () => {
     const item = gem('look');
     player.position.set(0, 0, 0);

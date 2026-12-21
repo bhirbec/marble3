@@ -7,7 +7,8 @@
     "noEmit": true,
     "skipLibCheck": true,
     "lib": ["es2022", "dom", "dom.iterable"],
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": { "marble3": ["./node_modules/marble3/dist/index.d.ts"], "marble3/*": ["./node_modules/marble3/dist/*"] }
   },
   "include": ["demos", ".vitepress/theme/**/*.ts"]
 }

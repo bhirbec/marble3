@@ -14,8 +14,12 @@ fps.add(player);
 const el = fps.start(player);
 ```
 
-Options: `radius` (capsule radius, default 0.4), `walkSpeed` (default 6 units/s), and
-`forceTouch` to override the input autodetection.
+Options: `radius` (capsule radius, default 0.4), `height` (the capsule feet to crown, default
+1.8), `eyeHeight` (the camera above the feet, default 2), `walkSpeed` (default 6 units/s),
+`jumpSpeed` (default 6), `stepHeight` (the tallest ledge walked up without jumping, default 0) and
+`forceTouch` to override the input autodetection. A giant is the same player with other numbers:
+the [Asteroid mining](/examples/#asteroid-mining) robot is `{ radius: 2, height: 13.6,
+eyeHeight: 13, stepHeight: 2.2 }`.
 
 ## Desktop
 
