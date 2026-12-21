@@ -47,13 +47,14 @@ Kevin MacLeod's "Furious Freak" (CC BY 4.0), measured, not heard: 127 BPM, beats
 | 24–56 | drop | the ambush; the jinks; the dive under the gantry into the canyon; the knife edge through the slot; the roll through the window; rocks off the rim; the loop that makes the hunter overshoot; the cave's mouth |
 | 56–63.75 | breakdown | the cave: dark, the headlight, the crystals; light ahead |
 | 63.75 | silence | — |
-| 64–96 | second drop | out of the cave in a roll; the hunter back; under the bridge; the bridge comes down; out over the dunes; the boost and a roll; the climb; the hunter circling the dust, lost |
-| 96–97 | the track's last bar, falling away | the skiff a spark under the rings |
+| 64–96 | second drop | out of the cave in a roll; the hunter back; under the bridge; the bridge comes down; out over the dunes; the boost and a roll; the climb; the hunter, lost, turning away |
+| 96–97 | the track's last bar, falling away | round the skiff as it climbs towards the rings |
 
 The Short is nineteen stretches of the same shots at their own speed, 37.8 s: the guns charge, the
-ambush lands on the drop at 2.8 s, then the gantry over the canyon's mouth, the window, the loop, the cave on the breakdown,
-the burst on the second drop, the bridge, the boost and the track's own ending. Its music is the
-film's score at each take's moments (`music_edit_s`), so every hit is where the film has it.
+ambush lands on the drop at 2.8 s, then the gantry over the canyon's mouth, the window, the loop,
+the cave on the breakdown, the burst on the second drop, the bridge, the boost and the track's own
+ending. Its music is the film's score at each take's moments (`music_edit_s`), so every hit is where
+the film has it.
 
 ## Making it
 

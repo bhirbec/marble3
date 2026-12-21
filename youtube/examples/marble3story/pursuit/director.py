@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
-from shortkit.cine import Shot, Take, Tempo, Title, solve, when, whole
+from shortkit.cine import Shot, Take, Tempo, Title, ease, solve, when, whole
 from shortkit.frames import FPS
 from shortkit.sound import RATE, Stem
 
@@ -172,20 +172,33 @@ def stand(
 PLANET = np.array([0.86, 0.33, -0.3]) / np.linalg.norm([0.86, 0.33, -0.3])
 
 
-def toward_planet(s: Stage, t0: float, t1: float, r: tuple, a: tuple, h: tuple, fov: float) -> Cam:
+def toward_planet(
+  s: Stage,
+  t0: float,
+  t1: float,
+  r: tuple,
+  a: tuple,
+  h: tuple,
+  fov: float,
+  glide: bool = False,
+  lead: float = 45,
+) -> Cam:
   """Round the skiff and back from it while it climbs, looking past it at the planet: radius `r`,
-  angle `a` (radians off straight behind) and height `h` each eased from first to second over the shot."""
+  angle `a` (radians off straight behind) and height `h` each eased from first to second over the shot.
+
+  The camera looks `lead` metres past the skiff towards the planet. `glide` starts the move already under way: eased from rest, the film's first pictures of a high sky
+  were too alike for QA (repeats at 170.08 s)."""
   ahead = PLANET * np.array([1, 0, 1])
   ahead /= np.linalg.norm(ahead)
   side = np.array([ahead[2], 0, -ahead[0]])
 
   def cam(t: float):
     u = min(1.0, max(0.0, (t - t0) / (t1 - t0)))
-    u = 0.5 - 0.5 * math.cos(math.pi * u)
+    u = ease(u) if glide else 0.5 - 0.5 * math.cos(math.pi * u)
     rr, aa, hh = (x[0] + (x[1] - x[0]) * u for x in (r, a, h))
     base = s.smooth("skiff", t, 0.3)
     pos = base + rr * (-math.cos(aa) * ahead + math.sin(aa) * side) + hh * UP
-    return pos, base + 45 * PLANET, fov, None
+    return pos, base + lead * PLANET, fov, None
 
   return cam
 
@@ -600,7 +613,7 @@ def drive(r: Reel) -> None:
     "away",
     90,
     97,
-    toward_planet(s, bar(90), bar(97), (16, 32), (0.3, -0.3), (-3, -5), 46),
+    toward_planet(s, bar(90), bar(97), (14, 36), (0.7, -0.7), (-2, -7), 46, glide=True, lead=18),
     toward_planet(s, bar(94.5), bar(97), (13, 19), (0.25, -0.25), (-2, -3), 64),
     WIDE,
   )
