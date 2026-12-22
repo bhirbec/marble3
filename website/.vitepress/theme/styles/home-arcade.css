@@ -13,12 +13,15 @@
   padding: 0 var(--m3-pad) 0;
   text-align: center;
 }
-/* The backdrop: the film SEED's asteroid behind the whole page (hero/scenes/arcade.ts). Its poster
-   is the scene's own frame, there from the first paint until the canvas has drawn, and for good
-   without WebGL. Both sit under everything: the hero is a stacking context and would cover them. */
-:root[data-art='arcade'] .VPHome::before { content: ''; position: fixed; inset: 0; z-index: -2; background: #05040b url('/home/seed-backdrop.webp') 50% 62% / cover no-repeat; }
+/* A quiet violet night from the first paint. The live asteroid fades in above it once its first
+   complete frame is ready; without WebGL this stays as the background, with no loading message.
+   Both sit under everything: the hero is a stacking context and would cover them. */
+:root[data-art='arcade'] .VPHome::before { content: ''; position: fixed; inset: 0; z-index: -2; background: #0c0814; }
 .m3-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 .m3-backdrop canvas { display: block; width: 100%; height: 100%; }
+.m3-backdrop::after { content: ''; position: absolute; inset: 0; background: #0c0814; opacity: 1; transition: opacity 1.2s ease-in-out; }
+.m3-backdrop[data-scene-ready]::after { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .m3-backdrop::after { transition: none; } }
 /* The hero always stands on the night of the asteroid, so its words keep the dark palette. */
 :root[data-art='arcade']:not(.dark) .m3h { --vp-c-text-1: #f4f0ff; --vp-c-text-2: #b3a9d9; --vp-c-divider: #4a3f8a; --vp-c-brand-1: #ffe14d; --m3-hi: #ff3d8b; --m3-hi-2: #3de0ff; }
 [data-art='arcade'] .m3h :is(.m3h-over, .m3h-line, .m3h-tag, .m3h-cta, .m3h-watch, .m3h-facts) { text-shadow: 0 1px 2px rgba(5, 4, 11, 0.9), 0 0 18px rgba(5, 4, 11, 0.85); }
