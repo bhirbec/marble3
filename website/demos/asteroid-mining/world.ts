@@ -3,18 +3,12 @@ import type { FPS } from 'marble3';
 
 import { RobotFigure } from './figure';
 import { Quarry } from './quarry';
-import { CENTRE, FACE, Look, Sky } from './seed';
+import { CENTRE, FACE, Look } from './seed';
+import { Sky } from './sky';
 
 /* The SEED world as the film left it after "Landfall": the asteroid, the Milky Way arched over it,
    the low sun and the film's grade, the robot standing where it was built. The mining game and the
    homepage's backdrop both start from here. */
-
-// The film's sky faces, from the film's own folder: the Sky asks for them beside its page.
-const FACES = import.meta.glob<string>('../../../youtube/examples/marble3story/seed/scene/public/sky/milkyway/*.webp', { eager: true, query: '?url', import: 'default' });
-const urlOf = (url: string) => {
-  const face = /milkyway\/(\w+)\.webp$/.exec(url)?.[1];
-  return (face && Object.entries(FACES).find(([path]) => path.endsWith(`/${face}.webp`))?.[1]) || url;
-};
 
 /** What a world is drawn into: an engine, or anything with a renderer and a scene. */
 export type Host = Pick<FPS, 'renderer' | 'scene'> & Partial<Pick<FPS, 'renderFrame' | 'onResizeHook'>>;
@@ -39,12 +33,9 @@ export type SeedWorld = {
  * 50 ms a frame (1512 × 945 window); 2 take 17, as do 4 at 1 device pixel.
  */
 export function buildWorld(host: Host, camera: THREE.PerspectiveCamera, { shadowSize = 2048, samples = 2 } = {}): SeedWorld {
-  const manager = THREE.DefaultLoadingManager;
-  manager.setURLModifier(urlOf);
   const sky = new Sky();
-  manager.setURLModifier(undefined as unknown as (url: string) => string);
   sky.arch(FACE + Math.PI + 0.54, 0.4, -0.3);
-  host.scene.environment = sky.texture;
+  host.scene.environment = sky.cube;
   host.scene.environmentIntensity = 0.5;
 
   const look = new Look(host as FPS, camera, [sky.three], samples);

@@ -1,5 +1,6 @@
 import { NoToneMapping, PCFSoftShadowMap, PerspectiveCamera, Scene, Vector3 } from 'three';
 
+import type { Quarry } from '../../../../demos/asteroid-mining/quarry';
 import type { SeedWorld } from '../../../../demos/asteroid-mining/world';
 import type { HeroContext, HeroScene } from '../core';
 import { follow, pacer } from '../pace';
@@ -22,6 +23,18 @@ const LEAN_EASE = 0.35;
 const ROBOT = 13.7;
 const FILL = 0.9;
 const FOV = 50;
+
+/**
+ * The ground's height between the middles of its columns. Block tops are whole units apart, and a
+ * camera clearing them stepped a unit up or down whenever a sample crossed into the next column:
+ * 24 jumps a minute with the pointer still, 36 with it moving (1512 x 945, ticket #1486).
+ */
+export const level = (quarry: Quarry, x: number, z: number) => {
+  const [i, k] = [Math.floor(x - 0.5), Math.floor(z - 0.5)];
+  const [u, v] = [x - 0.5 - i, z - 0.5 - k];
+  const at = (a: number, b: number) => quarry.ground(a + 0.5, b + 0.5);
+  return (at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v;
+};
 
 export const mount = (ctx: HeroContext): HeroScene => {
   const { renderer } = ctx;
@@ -65,7 +78,7 @@ export const mount = (ctx: HeroContext): HeroScene => {
     camera.position.copy(base).addScaledVector(way, distance);
     // Over whatever hill lies between, then a little higher still, looking at the robot's middle.
     let clear = base.y + 10;
-    for (let s = 0.3; s <= 1; s += 0.05) clear = Math.max(clear, quarry.ground(base.x + way.x * distance * s, base.z + way.z * distance * s) + 6);
+    for (let s = 0.3; s <= 1; s += 0.05) clear = Math.max(clear, level(quarry, base.x + way.x * distance * s, base.z + way.z * distance * s) + 6);
     camera.position.y = clear + 0.8 * Math.sin(time * 0.06) - 0.6 * lean.y;
     camera.lookAt(centre);
     // The robot's middle on the window's middle, wherever the page put it.
@@ -83,14 +96,13 @@ export const mount = (ctx: HeroContext): HeroScene => {
     }
     world.figure.idle(time, still);
     place(still ? 0 : time);
-    world.sky.turn(time, renderer.getPixelRatio());
     world.look.set({ bloom: 0.5 }, time);
     world.render();
   };
 
   // The canvas replaces the poster only once the galaxy is in: before that it is the poster minus its sky.
   const reveal = () => {
-    if (shown || !world || world.sky.texture.version === 0) return;
+    if (shown || !world || world.sky.cube.version === 0) return;
     shown = true;
     clearInterval(poll);
     draw(0);
