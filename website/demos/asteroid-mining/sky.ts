@@ -21,13 +21,14 @@ const UNGRADE = /* glsl */ `
   vec3 ungrade(vec3 shown) {
     vec3 c = clamp(shown, 0.0, 0.98);
     vec3 lin = mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, vec3(lessThanEqual(c, vec3(0.04045))));
-    const mat3 ACESOutputMat = mat3(vec3(1.60475, -0.10208, -0.00327), vec3(-0.53108, 1.10813, -0.07276), vec3(-0.07367, -0.00605, 1.07602));
-    const mat3 ACESInputMat = mat3(vec3(0.59719, 0.07600, 0.02840), vec3(0.35458, 0.90834, 0.13383), vec3(0.04823, 0.01566, 0.83777));
-    vec3 y = clamp(inverse(ACESOutputMat) * lin, 0.0, 0.99);
+    // Inverses of three's ACESOutputMat and ACESInputMat (tonemapping_pars_fragment), worked out once.
+    const mat3 fromOutput = mat3(vec3(0.64304, 0.05927, 0.00596), vec3(0.31119, 0.93144, 0.06393), vec3(0.04578, 0.00929, 0.93012));
+    const mat3 fromInput = mat3(vec3(1.76474, -0.14703, -0.03634), vec3(-0.67578, 1.16025, -0.16244), vec3(-0.08896, -0.01322, 1.19877));
+    vec3 y = clamp(fromOutput * lin, 0.0, 0.99);
     // RRTAndODTFit solved for its input: (v^2 + a v - b) / (c v^2 + d v + e) = y.
     vec3 p = 1.0 - 0.983729 * y, q = 0.0245786 - 0.432951 * y, r = 0.000090537 + 0.238081 * y;
     vec3 v = (sqrt(q * q + 4.0 * p * r) - q) / (2.0 * p);
-    return min(0.6 * (inverse(ACESInputMat) * v), vec3(1.19));
+    return min(0.6 * (fromInput * v), vec3(1.19));
   }
 `;
 
