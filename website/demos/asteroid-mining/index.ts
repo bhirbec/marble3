@@ -72,7 +72,6 @@ export const mount: MountExample = ({ still }) => {
       camera.position.y = Math.max(base.y + 6, quarry.ground(camera.position.x, camera.position.z) + 3) + 1.2 * Math.sin(t * 0.07);
       camera.lookAt(chest);
       quarry.detail(camera.position);
-      sky.turn(t, devicePixelRatio);
       look.set({}, t);
     },
     play() {

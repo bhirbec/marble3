@@ -1,12 +1,13 @@
 import { NoToneMapping, PCFSoftShadowMap, PerspectiveCamera, Scene, Vector3 } from 'three';
 
+import type { Quarry } from '../../../../demos/asteroid-mining/quarry';
 import type { SeedWorld } from '../../../../demos/asteroid-mining/world';
 import type { HeroContext, HeroScene } from '../core';
 import { follow, pacer } from '../pace';
 
 /* Arcade: the asteroid of the film SEED behind the whole homepage, the robot standing where it was
    built, breathing and looking over the hills. The world is the mining example's (it needs the
-   engine, so it arrives after the page; the poster under the canvas stands in until then, and for
+   engine, so it arrives after the page; the dark violet background stands in until then, and for
    good without WebGL). It is a backdrop at 1 device pixel: the film's grade at 1.25 made an Apple
    M1 draw a 1512 × 945 window in 48 ms. */
 
@@ -23,11 +24,23 @@ const ROBOT = 13.7;
 const FILL = 0.9;
 const FOV = 50;
 
+/**
+ * The ground's height between the middles of its columns. Block tops are whole units apart, and a
+ * camera clearing them stepped a unit up or down whenever a sample crossed into the next column:
+ * 24 jumps a minute with the pointer still, 36 with it moving (1512 x 945, ticket #1486).
+ */
+export const level = (quarry: Quarry, x: number, z: number) => {
+  const [i, k] = [Math.floor(x - 0.5), Math.floor(z - 0.5)];
+  const [u, v] = [x - 0.5 - i, z - 0.5 - k];
+  const at = (a: number, b: number) => quarry.ground(a + 0.5, b + 0.5);
+  return (at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v;
+};
+
 export const mount = (ctx: HeroContext): HeroScene => {
   const { renderer } = ctx;
   const canvas = renderer.domElement;
-  canvas.style.opacity = '0';
-  canvas.style.transition = ctx.still ? '' : 'opacity 0.8s ease-out';
+  const backdrop = canvas.parentElement!;
+  backdrop.removeAttribute('data-scene-ready');
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
   const scene = new Scene();
@@ -36,6 +49,8 @@ export const mount = (ctx: HeroContext): HeroScene => {
   let gone = false;
   const pace = pacer(MAX_RATE, ctx.coarse);
   let shown = false;
+  let warming = false;
+  let revealFrame = 0;
   // The pointer's lean on the camera, eased towards where the pointer is. It stays where the
   // pointer was left: dropping it when the pointer went idle threw the camera 2 units sideways.
   const lean = { x: 0, y: 0 };
@@ -65,7 +80,7 @@ export const mount = (ctx: HeroContext): HeroScene => {
     camera.position.copy(base).addScaledVector(way, distance);
     // Over whatever hill lies between, then a little higher still, looking at the robot's middle.
     let clear = base.y + 10;
-    for (let s = 0.3; s <= 1; s += 0.05) clear = Math.max(clear, quarry.ground(base.x + way.x * distance * s, base.z + way.z * distance * s) + 6);
+    for (let s = 0.3; s <= 1; s += 0.05) clear = Math.max(clear, level(quarry, base.x + way.x * distance * s, base.z + way.z * distance * s) + 6);
     camera.position.y = clear + 0.8 * Math.sin(time * 0.06) - 0.6 * lean.y;
     camera.lookAt(centre);
     // The robot's middle on the window's middle, wherever the page put it.
@@ -83,18 +98,27 @@ export const mount = (ctx: HeroContext): HeroScene => {
     }
     world.figure.idle(time, still);
     place(still ? 0 : time);
-    world.sky.turn(time, renderer.getPixelRatio());
     world.look.set({ bloom: 0.5 }, time);
     world.render();
   };
 
-  // The canvas replaces the poster only once the galaxy is in: before that it is the poster minus its sky.
+  // Keep the opaque cover while the loaded sky and its environment get their first GPU renders.
+  // Fade the cover, not the canvas: an uninitialised WebGL frame must never show through.
   const reveal = () => {
-    if (shown || !world || world.sky.texture.version === 0) return;
-    shown = true;
+    if (gone || shown || warming || !world || world.sky.cube.version === 0) return;
+    warming = true;
     clearInterval(poll);
     draw(0);
-    canvas.style.opacity = '1';
+    revealFrame = requestAnimationFrame(() => {
+      if (gone) return;
+      draw(0);
+      revealFrame = requestAnimationFrame(() => {
+        if (gone) return;
+        draw(0);
+        shown = true;
+        backdrop.setAttribute('data-scene-ready', '');
+      });
+    });
   };
 
   const fit = (w: number, h: number) => {
@@ -132,12 +156,13 @@ export const mount = (ctx: HeroContext): HeroScene => {
     dispose() {
       gone = true;
       clearInterval(poll);
+      cancelAnimationFrame(revealFrame);
+      backdrop.removeAttribute('data-scene-ready');
       world?.dispose();
       world?.quarry.dispose();
       world?.sky.dispose();
       renderer.toneMapping = NoToneMapping;
       renderer.toneMappingExposure = 1;
-      canvas.style.opacity = canvas.style.transition = '';
     },
   };
 };
