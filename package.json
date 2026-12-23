@@ -208,7 +208,7 @@
     "prepare": "npm run build",
     "typecheck": "npm run embed:bullet && tsc --noEmit",
     "lint": "eslint src tests",
-    "test": "vitest run --project unit --project demos",
+    "test": "vitest run --project unit --project demos --project room",
     "test:browser": "vitest run --project browser",
     "test:all": "vitest run",
     "embed:bullet": "node scripts/embed-bullet.mjs src/bullet"

@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 import { defineConfig } from 'vitest/config';
 
-// Two projects:
+// The projects:
 //  - unit: node + jsdom. Everything that needs no WebGLRenderer, physics included: Bullet TS
 //    loads its WASM under node.
 //  - browser: real chromium via playwright, for the code paths that construct a
@@ -32,6 +32,21 @@ export default defineConfig({
           name: 'demos',
           environment: 'jsdom',
           include: ['website/demos/**/*.test.ts', 'website/.vitepress/theme/**/*.test.ts'],
+          server: { deps: { external: [/\/src\/bullet\//] } },
+        },
+      },
+      {
+        // The room's page (room/web): how it replays the server's snapshots. It imports the engine as `marble3`.
+        resolve: {
+          alias: [
+            { find: /^marble3\/(.*)$/, replacement: fileURLToPath(new URL('./src/$1', import.meta.url)) },
+            { find: /^marble3$/, replacement: fileURLToPath(new URL('./src/index.ts', import.meta.url)) },
+          ],
+        },
+        test: {
+          name: 'room',
+          environment: 'jsdom',
+          include: ['room/web/src/**/*.test.ts'],
           server: { deps: { external: [/\/src\/bullet\//] } },
         },
       },

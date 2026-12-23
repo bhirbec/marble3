@@ -1,0 +1,27 @@
+[Unit]
+Description=Marble3 multiplayer room
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=marble3-room
+Group=marble3-room
+WorkingDirectory=/opt/marble3-room/current
+ExecStart=/opt/marble3-room/current/room -domain room.marble3.dev -certs /var/lib/marble3-room/certs -web /opt/marble3-room/current/web -addr 127.0.0.1:8787
+Restart=always
+RestartSec=2
+# Ports 80 and 443 without running as root.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/var/lib/marble3-room
+# The room measured holds under 40 MB; a leak restarts it instead of starving the host.
+MemoryMax=256M
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target
