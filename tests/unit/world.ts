@@ -1,33 +1,32 @@
 import type { FPS } from '../../src/index';
-import type { GraphicEntity, PhysicsRegistrable } from '../../src/entity';
-import { CreatePhysics } from '../../src/physics';
+import type { GraphicEntity } from '../../src/entity';
+import { LocalPhysics } from '../../src/physics';
 
-const registrable = (e: unknown): e is PhysicsRegistrable =>
-  typeof (e as PhysicsRegistrable).registerPhysics === 'function';
-
-/* The part of an FPS its entities use — the physics world, the entity map, add/remove and the
-   frame's step-then-update — without the WebGLRenderer an FPS constructs, which jsdom cannot. */
+/* The part of an FPS its entities use — its physics, the entity map, add/remove and the frame's
+   step-then-update — without the WebGLRenderer an FPS constructs, which jsdom cannot. */
 export function createWorld() {
-  const physics = CreatePhysics();
+  const physics = new LocalPhysics();
   const entities: Record<string, GraphicEntity> = {};
   const remove = (entity: GraphicEntity) => {
-    if (registrable(entity)) entity.unregisterPhysics(physics.world);
+    physics.remove(entity);
     delete entities[entity.id];
     entity.dispose();
   };
-  const engine = { world: physics.world, entities, remove } as unknown as FPS;
+  const engine = { physics, world: physics.world, entities, remove } as unknown as FPS;
   return {
     world: physics.world,
+    physics,
     engine,
     add<T extends GraphicEntity>(entity: T): T {
+      physics.add(entity);
       entities[entity.id] = entity;
-      if (registrable(entity)) entity.registerPhysics(physics.world);
       return entity;
     },
     remove,
     step(frames = 1, dt = 1 / 60) {
       for (let i = 0; i < frames; i++) {
-        physics.world.stepSimulation(dt, 2, 1 / 60);
+        physics.step(dt, 2, 1 / 60);
+        physics.dispatchContacts();
         for (const entity of Object.values(entities)) entity.update(dt, engine);
       }
     },

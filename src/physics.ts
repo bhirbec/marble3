@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import * as bullet from './bullet';
 
+import type { GraphicEntity } from './entity/graphic';
+import type { PhysicsRegistrable } from './entity/physic';
+
 /** The downward acceleration of every world, in units/s². */
 export const GRAVITY = 10
 
@@ -15,8 +18,8 @@ export type Physics = {
 };
 
 /**
- * Creates a Bullet dynamics world with gravity along −y. An `FPS` makes its own; call this for
- * physics without a renderer, in a test or a worker.
+ * Creates a bare Bullet dynamics world with gravity along −y. `LocalPhysics` builds on one; call
+ * this for a world to manage by hand, in a test or a worker.
  */
 export const CreatePhysics = (): Physics => {
   // Set up the physics world
@@ -49,6 +52,117 @@ export const CreatePhysics = (): Physics => {
   };
 
   return { world, dispose };
+}
+
+// Duck-typed: cursors, sky and other GraphicEntity-only entities have no bodies to register.
+const isPhysicsRegistrable = (e: unknown): e is PhysicsRegistrable =>
+  typeof (e as PhysicsRegistrable | undefined)?.registerPhysics === 'function';
+
+// The LocalPhysics each entity's bodies are in. Bullet keeps one broadphase handle per body, so a
+// body added to a second world corrupts the first, and freeing it there leaves the first a dangling one.
+const holders = new WeakMap<GraphicEntity, LocalPhysics>();
+
+const pairKey = (a: string, b: string) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+
+/**
+ * A Bullet world on this page and the entities whose bodies are in it: what an `FPS` simulates.
+ * Each one is a world of its own, and any number can run side by side. An entity is in one at a
+ * time: `add()` throws for one already in a world, and `remove()` for one in another.
+ */
+export class LocalPhysics {
+  // Unset once disposed.
+  private physics?: Physics;
+  // By id: contacts resolve to these.
+  private entities = new Map<string, GraphicEntity>();
+  private contacts = new Map<string, (a: GraphicEntity, b: GraphicEntity) => void>();
+
+  constructor() {
+    this.physics = CreatePhysics();
+  }
+
+  /** The Bullet world. Throws once disposed, instead of handing out freed memory. */
+  get world(): bullet.btDiscreteDynamicsWorld {
+    if (!this.physics) throw new Error('LocalPhysics: the world was disposed');
+    return this.physics.world;
+  }
+
+  /** Puts the entity's bodies in the world through its `registerPhysics`, when it has any. */
+  add(entity: GraphicEntity) {
+    if (!isPhysicsRegistrable(entity)) return;
+    const holder = holders.get(entity);
+    if (holder) throw new Error(`LocalPhysics.add: entity ${entity.id} is already in ${holder === this ? 'this' : 'another'} world`);
+    entity.registerPhysics(this.world);
+    holders.set(entity, this);
+    this.entities.set(entity.id, entity);
+  }
+
+  /** Takes the entity's bodies out of the world. Does nothing for an entity in none. */
+  remove(entity: GraphicEntity) {
+    if (!isPhysicsRegistrable(entity)) return;
+    const holder = holders.get(entity);
+    if (!holder) return;
+    if (holder !== this) throw new Error(`LocalPhysics.remove: entity ${entity.id} is in another world`);
+    entity.unregisterPhysics(this.world);
+    holders.delete(entity);
+    this.entities.delete(entity.id);
+  }
+
+  /** Advances the world `delta` seconds in fixed steps of `timeStep`, at most `maxSubSteps` of them. */
+  step(delta: number, maxSubSteps: number, timeStep: number) {
+    this.world.stepSimulation(delta, maxSubSteps, timeStep);
+  }
+
+  /**
+   * Calls `callback` from `dispatchContacts()` while the two entities' bodies touch. One callback
+   * per pair: registering the pair again, in either order, replaces it.
+   */
+  onContact<E extends GraphicEntity>(a: E, b: E, callback: (a: E, b: E) => void) {
+    this.contacts.set(pairKey(a.id, b.id), callback as (a: GraphicEntity, b: GraphicEntity) => void);
+  }
+
+  /** Runs the `onContact` callbacks of the pairs touching after the last step, with the two in Bullet's order. */
+  dispatchContacts() {
+    // With nothing subscribed the manifold scan is skipped: a dense pile has thousands of pairs,
+    // each a call into WASM, to match none.
+    if (this.contacts.size === 0) return;
+
+    const dispatcher = this.world.getDispatcher();
+    const numManifolds = dispatcher.getNumManifolds();
+    for (let i = 0; i < numManifolds; i++) {
+      const manifold = dispatcher.getManifoldByIndexInternal(i);
+      // Shapes carry their entity's id (EntityShape): setUserPointer proved unreliable for it.
+      const a = this.entities.get((manifold.getBody0().getCollisionShape() as EntityShape).getEntityId());
+      const b = this.entities.get((manifold.getBody1().getCollisionShape() as EntityShape).getEntityId());
+      if (!a || !b) continue;
+      const callback = this.contacts.get(pairKey(a.id, b.id));
+      if (!callback) continue;
+
+      const numContacts = manifold.getNumContacts();
+      // A ghost object's overlap has a manifold and no contact point.
+      if (numContacts === 0) {
+        callback(a, b);
+        continue;
+      }
+      for (let j = 0; j < numContacts; j++) {
+        if (manifold.getContactPoint(j).getDistance() < 0) {
+          callback(a, b);
+          break;
+        }
+      }
+    }
+  }
+
+  /**
+   * Frees the world. Idempotent. Throws while entities are still in it, rather than leave their
+   * bodies pointing into freed memory: remove them first.
+   */
+  dispose() {
+    if (!this.physics) return;
+    if (this.entities.size > 0) throw new Error(`LocalPhysics.dispose: ${this.entities.size} entities are still in the world`);
+    this.contacts.clear();
+    this.physics.dispose();
+    this.physics = undefined;
+  }
 }
 
 /**
@@ -104,7 +218,7 @@ export const computeClosestCollision = (world: bullet.btDiscreteDynamicsWorld, s
     const hitNormalWorld = rayCallback.get_m_hitNormalWorld();
 
     // Resolve the hit collision object back to its engine entity id — same pattern
-    // the engine's collision loop uses (FPS.manageCollisions in index.ts).
+    // the engine's collision loop uses (LocalPhysics.dispatchContacts).
     const hitObject = rayCallback.get_m_collisionObject();
     const entityId: string | undefined = (hitObject.getCollisionShape() as EntityShape).getEntityId();
 

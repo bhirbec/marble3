@@ -34,6 +34,23 @@ Bodies enter the world through entities: `fps.add(entity)` calls the entity's
 `registerPhysics(world)`. Anything implementing that pair of methods participates —
 including [voxel terrain](/guide/terrain), which registers bodies lazily.
 
+The world and its entities are held by a `LocalPhysics`, `fps.physics`; `fps.world` is its
+`world`. To keep the world yourself, make one and pass it in:
+
+```ts
+import { LocalPhysics } from 'marble3/physics';
+
+const physics = new LocalPhysics();
+const fps = new FPS({ physics });
+// …
+disposeGame(el);   // takes the game's entities out of the world, and leaves the world
+physics.dispose(); // yours to free
+```
+
+A physics `new FPS()` made itself goes with the game. Each `LocalPhysics` is a world of its
+own, so several run side by side; one serves a single live `FPS` at a time, and an entity is in
+one world at a time: adding it to a second throws.
+
 ## Raycasts
 
 ```ts

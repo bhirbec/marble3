@@ -71,7 +71,10 @@ export interface PhysicEntityOptions {
 const createDefaultMaterial = () =>
   new THREE.MeshBasicMaterial({ color: Math.random() * 0xffffff, wireframe: true });
 
-/** Implemented by entities that own physics bodies: `FPS.add()` and `FPS.remove()` call these. */
+/**
+ * Implemented by entities that own physics bodies: `LocalPhysics.add()` and `remove()` call
+ * these, from `FPS.add()` and `FPS.remove()`.
+ */
 export interface PhysicsRegistrable {
   registerPhysics(world: bullet.btDiscreteDynamicsWorld): void;
   unregisterPhysics(world: bullet.btDiscreteDynamicsWorld): void;
