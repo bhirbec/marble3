@@ -454,8 +454,9 @@ func TestMalformedInputIsCountedThenCutOff(t *testing.T) {
 			t.Fatalf("a bad input reached the ball: %v", b.state(b.welcome.You))
 		}
 	}
-	if moved := dist(b.state(b.welcome.You)[:3], start[:3]); moved > 0.6 {
-		t.Fatalf("malformed inputs moved the ball %v", moved)
+	// Across the floor only: the ball is still dropping onto it from its spawn.
+	if now := b.state(b.welcome.You); math.Hypot(now[0]-start[0], now[2]-start[2]) > 0.05 {
+		t.Fatalf("malformed inputs moved the ball from %v to %v", start[:3], now[:3])
 	}
 
 	for i := 0; i < malformedLimit; i++ {
@@ -520,7 +521,8 @@ func TestAFloodIsDroppedWithoutSlowingTheRoom(t *testing.T) {
 			snaps++
 		}
 	}
-	if sent < 3000 {
+	// The allowance is 90 a second; five times that over the window is a flood on any machine.
+	if sent < 1000 {
 		t.Skipf("only %d frames sent: not a flood on this machine", sent)
 	}
 	if rate := float64(snaps) / elapsed; rate < 14 {
