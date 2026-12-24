@@ -126,6 +126,7 @@ export default defineConfig({
             { text: 'Entities', link: '/guide/entities' },
             { text: 'Player and controls', link: '/guide/player-and-controls' },
             { text: 'Physics', link: '/guide/physics' },
+            { text: 'Remote physics', link: '/guide/remote-physics' },
             { text: 'Voxel terrain', link: '/guide/terrain' },
             { text: 'HUD', link: '/guide/hud' },
             { text: 'Interaction', link: '/guide/interaction' },

@@ -4,6 +4,7 @@ import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 
 import type { FPS } from '../index';
 import { GraphicEntity, PhysicEntity, CharacterEntity, PhysicsRegistrable } from '../entity';
+import { localWorld } from '../physics/provider';
 
 const blockSize = 1;
 const halfBlockSize = blockSize * 0.5;
@@ -400,8 +401,9 @@ export class VoxelTerrain extends BaseVoxelTerrain implements PhysicsRegistrable
   }
 
   update(_delta: number = 0, engine?: FPS): void {
-    if (!engine) return;
-    const world = engine.world;
+    // Where the world is simulated elsewhere the terrain is only drawn: there is nothing to stream.
+    const world = localWorld(engine);
+    if (!engine || !world) return;
     let changed = false;
 
     // Ground held for a body that has since left the world is let go.

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import * as bullet from '../bullet';
 
-import { GRAVITY, computeClosestCollision } from '../physics';
+import { GRAVITY, computeClosestCollision } from '../physics/world';
 
 // --- Tunables -------------------------------------------------------------------------------------
 
@@ -103,6 +103,16 @@ export class CharacterController {
   /** Jumps on the next `update()` if grounded then; otherwise the request is dropped, not queued. */
   jump() {
     this.jumpRequested = true;
+  }
+
+  /**
+   * What it was last told, for a simulation that is not this page's: the walk direction, and
+   * whether a jump was asked for since the last call, which this forgets.
+   */
+  takeIntent(): { x: number; z: number; jump: boolean } {
+    const jump = this.jumpRequested;
+    this.jumpRequested = false;
+    return { x: this.walkDir.x, z: this.walkDir.z, jump };
   }
 
   /** Forgets the fall speed built up so far. Call it when teleporting a character that was falling. */

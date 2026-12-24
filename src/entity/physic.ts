@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import * as bullet from '../bullet';
 
 import type { FPS } from '../index';
-// For its side effect too: physics.ts gives shapes their entity id methods.
-import '../physics';
-import type { EntityShape } from '../physics';
+import { UnsupportedPhysicsError } from '../physics/provider';
+// For its side effect too: world.ts gives shapes their entity id methods.
+import '../physics/world';
+import type { EntityShape } from '../physics/world';
 import { GraphicEntity } from './graphic';
 import { BatchInstance, type InstancedBatch } from './instanced';
 
@@ -21,7 +22,8 @@ const scratchQuat = new bullet.btQuaternion(0, 0, 0, 1);
 
 /**
  * Where an entity's mesh takes its pose from when it is not its own body in the local world: the
- * state a server simulates, a recording. Give one as `PhysicEntityOptions.pose`.
+ * state a room simulates, a recording. A game whose physics is remote gives its entities theirs
+ * (`FPS.add()`); give one yourself as `PhysicEntityOptions.pose` for anything else.
  */
 export interface PoseSource {
   /**
@@ -32,6 +34,11 @@ export interface PoseSource {
 }
 
 export interface PhysicEntityOptions {
+  /**
+   * The entity's `id`, instead of a random one. A game whose physics is remote draws the entity
+   * as the room's body of that `key`; locally it changes nothing.
+   */
+  id?: string;
   /** Above 0 the body is dynamic; at 0 it is static and never moves. Default 1. */
   mass?: number;
   /** The collision shape. The entity owns it from here on and destroys it on dispose. */
@@ -93,10 +100,14 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
    * shows and hides it; it is removed with the entity.
    */
   readonly instance?: BatchInstance;
-  /** The source the mesh follows instead of the body, when the entity was built with `pose`. */
-  readonly pose?: PoseSource;
+  /**
+   * The source the mesh follows instead of the body: the one the entity was built with, or the
+   * one a remote physics gave it in `FPS.add()`. While set, the body is in no world.
+   */
+  pose?: PoseSource;
 
   constructor({
+    id,
     mass = 1,
     shape,
     geometry,
@@ -110,6 +121,7 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     pose,
   }: PhysicEntityOptions) {
     super();
+    if (id !== undefined) this.id = id;
     this.pose = pose;
     if (batch && (geometry || material || castShadow !== undefined || receiveShadow !== undefined)) {
       throw new Error('PhysicEntity: a batched entity takes its geometry, material and shadows from its batch');
@@ -203,15 +215,18 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
 
   /**
    * Where the body is, as a new vector. Setting it teleports the body and its mesh, and leaves
-   * the body's velocity as it was. Many bodies are cheapest placed before `FPS.add()`.
+   * the body's velocity as it was. Many bodies are cheapest placed before `FPS.add()`. A body
+   * with a `pose` source is where the source last put it, and setting it throws.
    */
   get position(): THREE.Vector3 {
+    if (this.pose) return this.three.position.clone();
     const transform = this.body.getWorldTransform();
     const pos = transform.getOrigin();
     return new THREE.Vector3(pos.x(), pos.y(), pos.z());
   }
 
   set position(position: THREE.Vector3) {
+    if (this.pose) throw new UnsupportedPhysicsError('PhysicEntity.position', 'this body is placed by its pose source (a room, a recording), not by the page');
     const transform = this.body.getWorldTransform();
     scratchVec.setValue(position.x, position.y, position.z); // reused — setOrigin copies it
     transform.setOrigin(scratchVec);

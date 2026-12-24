@@ -42,10 +42,13 @@ const SHOW_UI_MS = 700;
  * whatever is still pending; a failed asset counts as loaded.
  *
  * @param fps Paused now and resumed when the screen goes away.
+ * @param until Something else the world waits for, such as a remote physics' first state: the
+ * screen stays until it settles too, either way.
  * @returns `overlay`, to append to the game's container, and `dismiss()` to end it at once.
  */
 export function mountLoadingScreen(
   fps: { pause(): void; resume(): void },
+  until?: Promise<unknown>,
 ): { overlay: HTMLElement; dismiss: () => void } {
   const overlay = document.createElement('div');
   applyStyles(overlay, {
@@ -132,22 +135,37 @@ export function mountLoadingScreen(
     setTimeout(() => overlay.remove(), 300);
   };
 
+  // The assets are in: the screen goes, unless `until` is still pending, and then when it settles.
+  let waiting = until !== undefined;
+  let quiet = false;
+  const assetsIn = () => {
+    quiet = true;
+    if (!waiting) dismiss();
+    else label.textContent = 'Connecting…';
+  };
+  const settled = () => {
+    waiting = false;
+    if (quiet) dismiss();
+  };
+  until?.then(settled, settled);
+
   // (Re)arm the quiet timer: dismissal happens only after the queue stays quiet.
   const armSettle = (ms: number) => {
     clearTimeout(settleTimer);
-    settleTimer = setTimeout(dismiss, ms);
+    settleTimer = setTimeout(assetsIn, ms);
   };
 
-  manager.onStart = (url, loaded, total) => {
+  manager.onStart = (url, itemsLoaded, total) => {
     clearTimeout(settleTimer); // new traffic — stay covered
-    relative(loaded, total); // seed the baseline from the first item's start
-    previous.onStart?.(url, loaded, total);
+    quiet = false;
+    relative(itemsLoaded, total); // seed the baseline from the first item's start
+    previous.onStart?.(url, itemsLoaded, total);
   };
-  manager.onProgress = (url, loaded, total) => {
-    const r = relative(loaded, total);
+  manager.onProgress = (url, itemsLoaded, total) => {
+    const r = relative(itemsLoaded, total);
     barFill.style.width = `${Math.round((r.loaded / Math.max(r.total, 1)) * 100)}%`;
     label.textContent = `Loading… ${r.loaded}/${r.total}`;
-    previous.onProgress?.(url, loaded, total);
+    previous.onProgress?.(url, itemsLoaded, total);
   };
   manager.onLoad = () => {
     barFill.style.width = '100%';

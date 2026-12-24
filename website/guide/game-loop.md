@@ -31,12 +31,15 @@ attached. Orbit controls exist but you decide whether they're enabled.
 ## FPS — physics worlds
 
 `new FPS()` creates a [Bullet](https://github.com/bulletphysics/bullet3) dynamics world and arms the [loading screen](/guide/loading-and-assets)
-before any of your code can request an asset. Then:
+before any of your code can request an asset. `new FPS({ physics: url })` has the room at that
+address simulate the world instead: the same class, the same loop, see
+[Remote physics](/guide/remote-physics). Then:
 
 - `fps.add(entity)` / `fps.remove(entity)` — put entities in and out of the scene **and** the
-  physics world (anything implementing `registerPhysics`/`unregisterPhysics` is wired in).
-- `fps.start(player)` — the playable form: ticks physics with a fixed 60 Hz step, updates
-  every entity, dispatches collisions, renders.
+  physics (`fps.physics`; locally, anything implementing `registerPhysics`/`unregisterPhysics`
+  is wired into the world).
+- `fps.start(player)` — the playable form: advances the physics (locally, a fixed 60 Hz step and
+  the collision callbacks), updates every entity, renders.
 - `fps.start({ camera })` — the same world watched through a fixed camera, for scenes where
   nobody walks (a demo reel, a menu background).
 - `fps.pause()` / `fps.resume()` — freeze and unfreeze simulation + entity updates (rendering

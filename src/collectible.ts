@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 import { PhysicEntity, PhysicEntityOptions } from './entity';
 import { convexHullShape } from './object';
+import { UnsupportedPhysicsError } from './physics/provider';
 import type { FPS } from './index';
 import type { Player } from './player';
 
@@ -72,6 +73,9 @@ export class Collectible extends PhysicEntity {
 
   /** Starts watching for a pickup by `player`. `onCollect` runs once, just before the item leaves the world. */
   enablePickup(fps: FPS, player: Player, onCollect: (c: Collectible, player: Player) => void) {
+    if (fps.physics?.authority === 'remote') {
+      throw new UnsupportedPhysicsError('Collectible.enablePickup', 'who picks what up is decided where the world is simulated: draw the room\'s items, and listen to `itemGone`');
+    }
     this.fps = fps;
     this.player = player;
     this.onCollect = onCollect;

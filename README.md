@@ -34,6 +34,11 @@ fps.add(player);
 document.body.appendChild(fps.start(player));
 ```
 
+The world is simulated on the page unless the game is given a room's address:
+`new FPS({ physics: 'https://room.example.com' })` draws a world that a server simulates for
+everyone connected to it, with the same entities, player and loop. Marble3 has the page's side
+and the protocol, not the server: see [Remote physics](https://marble3.dev/guide/remote-physics).
+
 ## Install
 
 ```sh
@@ -74,7 +79,7 @@ every subpath is the same. wasmotion.com no longer serves the site.
 
 | Path | What |
 | --- | --- |
-| `src/` | the engine (published as `dist/` + `src/`); `src/bullet/` is the generated Bullet TS copy |
+| `src/` | the engine (published as `dist/` + `src/`); `src/bullet/` is the generated Bullet TS copy, `src/physics/` the local and remote physics providers |
 | `tests/unit/` | vitest, node + jsdom — what needs no WebGL: physics, entities, player and controls, cursors, terrain streaming, HUD |
 | `tests/browser/` | vitest browser mode (chromium) — the `FPS`/`Game` loop and lifecycle, canvas labels, more physics and terrain |
 | `website/` | VitePress docs site with live demos, deployed to GitHub Pages at marble3.dev |

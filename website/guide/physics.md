@@ -9,6 +9,10 @@ Marble3 uses [Bullet](https://github.com/bulletphysics/bullet3), compiled to WAS
 the ceremony but not the world: `fps.world` is a real `btDiscreteDynamicsWorld` you can reach for
 anything the wrappers don't cover.
 
+This page is about physics simulated on the page, the default: `fps.physics` is then a
+`LocalPhysics`. `new FPS({ physics: url })` has a room simulate the world instead; what changes is
+in [Remote physics](/guide/remote-physics).
+
 ## The world
 
 `new FPS()` builds the world (dispatcher, broadphase, solver, ghost-pair callback, gravity
@@ -30,8 +34,8 @@ bullet.destroy(gravity); // the world copied it
 Do not install or import `bullet-ts` next to Marble3: it would load a second WASM runtime whose
 objects the engine's world cannot use.
 
-Bodies enter the world through entities: `fps.add(entity)` calls the entity's
-`registerPhysics(world)`. Anything implementing that pair of methods participates —
+Bodies enter the world through entities: `fps.add(entity)` hands the entity to `fps.physics`, which
+calls its `registerPhysics(world)`. Anything implementing that pair of methods participates —
 including [voxel terrain](/guide/terrain), which registers bodies lazily.
 
 ## Raycasts

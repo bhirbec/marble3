@@ -4,18 +4,12 @@ import Stats from 'three/addons/libs/stats.module.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 
 import * as bullet from './bullet';
-import { CreatePhysics } from './physics';
+import { LocalPhysics, RemotePhysics, UnsupportedPhysicsError, type PhysicsProvider, type RemotePhysicsOptions } from './physics';
 import { createHud, type Hud } from './hud';
 import { mountLoadingScreen } from './loading';
 import { Player } from './player';
 
-import { PhysicEntity, GraphicEntity, CharacterEntity, PhysicsRegistrable, EntityShape } from './entity';
-
-// PhysicEntity and CharacterEntity implement PhysicsRegistrable to wire themselves
-// into / out of a world. GraphicEntity-only entities (cursors, sky…) don't, so we
-// duck-type rather than register them.
-const isPhysicsRegistrable = (e: unknown): e is PhysicsRegistrable =>
-  typeof (e as PhysicsRegistrable | undefined)?.registerPhysics === 'function';
+import { PhysicEntity, GraphicEntity, CharacterEntity } from './entity';
 
 // Maps a game's container element back to its BaseGame. The element is also tagged
 // data-game-root so disposeGame() can find a container nested inside a wrapper element.
@@ -176,16 +170,32 @@ export class Game extends BaseGame {
   }
 }
 
+export interface FPSOptions {
+  /**
+   * Where the world is simulated. Left out: by Bullet on this page (`LocalPhysics`). A room's
+   * address, or `RemotePhysicsOptions`: by that room, which this page draws and sends its
+   * player's input to (`RemotePhysics`). Or a provider of your own. The game disposes it.
+   */
+  physics?: string | RemotePhysicsOptions | PhysicsProvider;
+}
+
+const isProvider = (physics: RemotePhysicsOptions | PhysicsProvider): physics is PhysicsProvider =>
+  typeof (physics as PhysicsProvider).step === 'function';
+
 /**
- * A world with physics, played from inside: a Bullet world stepped every frame, entities added
- * with `add()`, and a loading screen that keeps the world paused until its assets have arrived.
+ * A world with physics, played from inside: entities added with `add()`, a physics provider
+ * advanced every frame, and a loading screen that keeps the world paused until its assets have
+ * arrived and its physics is ready.
+ *
+ * `new FPS()` simulates the world on this page, with Bullet. `new FPS({ physics: url })` has
+ * the room at that address simulate it: the same entities, drawn where the room says they are.
  *
  * Construct it before loading any asset (the loading screen counts loads from that moment), add
  * the entities, then mount what `start()` returns.
  */
 export class FPS extends BaseGame {
-  /** The Bullet world. Entities put their bodies in it through `add()`. */
-  world: bullet.btDiscreteDynamicsWorld;
+  /** What simulates the world: `LocalPhysics` unless the game was built with a `physics` option. */
+  readonly physics: PhysicsProvider;
 
   /** The fixed physics step, in seconds. */
   timeStep: number = 1 / 60;
@@ -206,44 +216,53 @@ export class FPS extends BaseGame {
   /** Every entity in the world, by id. */
   entities: { [id: string]: PhysicEntity | GraphicEntity | Player } = {};
 
-  // Frees the world + its native sub-objects; called from dispose().
-  private disposePhysics: () => void;
   // Hooked to the loading manager in the constructor, before any world code can request an
   // asset (see loading.ts on why timing matters). Its overlay joins the container in start().
   private loadingScreen: { overlay: HTMLElement; dismiss: () => void };
 
-  constructor() {
+  constructor({ physics }: FPSOptions = {}) {
     super();
-    const physics = CreatePhysics();
-    this.world = physics.world;
-    this.disposePhysics = physics.dispose;
-    this.loadingScreen = mountLoadingScreen(this);
+    if (physics === undefined) this.physics = new LocalPhysics();
+    else this.physics = typeof physics === 'string' || !isProvider(physics) ? new RemotePhysics(physics) : physics;
+    this.loadingScreen = mountLoadingScreen(this, this.physics.ready);
   }
 
-  /** Adds an entity to the scene and, when it owns physics bodies, to the world. */
+  /**
+   * The Bullet world, when the game's physics is local. Where a room simulates the world there
+   * is none on this page, and this throws an `UnsupportedPhysicsError`.
+   */
+  get world(): bullet.btDiscreteDynamicsWorld {
+    const world = this.physics.world;
+    if (!world) {
+      throw new UnsupportedPhysicsError('FPS.world', 'this game\'s physics is remote: there is no Bullet world on this page to reach into. `fps.physics` has what the room says');
+    }
+    return world;
+  }
+
+  /** Adds an entity to the scene and hands its bodies, if it has any, to the physics. */
   add(entity: PhysicEntity | GraphicEntity) {
+    this.physics.add(entity); // first: it may refuse the entity
     this.scene.add(entity.three);
     this.entities[entity.id] = entity;
-    if (isPhysicsRegistrable(entity)) entity.registerPhysics(this.world); // wire into the world
   }
 
   /** Takes an entity out of the world and disposes it. It cannot be added again. */
   remove(entity: PhysicEntity | GraphicEntity) {
-    // Remove from the world first (so the solver never holds a destroyed body), then free
+    // Out of the physics first (so the solver never holds a destroyed body), then free
     // the entity's resources (dispose() detaches its group from the scene + frees natives).
-    if (isPhysicsRegistrable(entity)) entity.unregisterPhysics(this.world);
+    this.physics.remove(entity);
     delete this.entities[entity.id];
     entity.dispose();
   }
 
-  /** Stops the loop, then removes and disposes every entity, then frees the physics world. Idempotent. */
+  /** Stops the loop, then removes and disposes every entity, then disposes the physics. Idempotent. */
   dispose() {
     if (this.disposed) return;
-    // Loop first, so update() cannot touch a freed body; the world last, after its bodies.
+    // Loop first, so update() cannot touch a freed body; the physics last, after its bodies.
     this.loadingScreen.dismiss();
     super.dispose();
     for (const id of Object.keys(this.entities)) this.remove(this.entities[id]);
-    this.disposePhysics();
+    this.physics.dispose();
   }
 
   /** Freezes physics and entity updates. The scene keeps rendering. */
@@ -292,8 +311,7 @@ export class FPS extends BaseGame {
       const delta = (currentTime - previousTime) / 1000;
 
       if (!this.paused) {
-        this.world.stepSimulation(Math.min(delta, this.maxStepDelta), this.maxSubSteps, this.timeStep);
-        this.manageCollisions();
+        this.physics.step(delta, this);
         this.update(delta);
       }
 
@@ -339,78 +357,19 @@ export class FPS extends BaseGame {
     }
   }
 
-  // Store registered collision callbacks
-  private collisionCallbacks: Map<string, (entity1: PhysicEntity | CharacterEntity | Player, entity2: PhysicEntity | CharacterEntity | Player) => void> = new Map();
-
   /**
    * Calls `callback` on every frame in which the two entities touch. One callback per pair:
    * registering the pair again, in either order, replaces it. The arguments arrive in Bullet's
-   * order, which may not be the order registered.
+   * order, which may not be the order registered. Local physics only: a room applies its own
+   * rules to its contacts, and this throws an `UnsupportedPhysicsError`.
    */
   registerCollisionCallback(entity1: PhysicEntity | CharacterEntity | Player, entity2: PhysicEntity | CharacterEntity | Player, callback: (entity1: PhysicEntity | CharacterEntity | Player, entity2: PhysicEntity | CharacterEntity | Player) => void): void {
-    const key = this.generateKey(entity1, entity2);
-    this.collisionCallbacks.set(key, callback);
+    this.physics.onContact(entity1, entity2, callback as (a: GraphicEntity, b: GraphicEntity) => void);
   }
 
-  /** Runs the registered collision callbacks for the current contacts. The loop calls it after each physics step. */
+  /** Runs the registered collision callbacks for the current contacts. The loop does it after each local physics step. */
   manageCollisions() {
-    // Nothing subscribed → skip the whole per-frame manifold scan. Otherwise we'd walk every contact
-    // pair (potentially thousands in a dense pile) crossing into WASM for each just to match none — a
-    // pure-waste O(contacts) pass. Worlds that register a callback still run it.
-    if (this.collisionCallbacks.size === 0) return;
-
-    const dispatcher = this.world.getDispatcher();
-    const numManifolds = dispatcher.getNumManifolds();
-
-    // Standard rigid body collisions
-    for (let i = 0; i < numManifolds; i++) {
-      const contactManifold = dispatcher.getManifoldByIndexInternal(i);
-      const body1: bullet.btCollisionObject = contactManifold.getBody0();
-      const body2: bullet.btCollisionObject = contactManifold.getBody1();
-
-      // Mapping entities from btCollisionObject was challenging. Initially, we iterated over
-      // all entities to match collision shapes (entity.body.getCollisionShape() === body1.getCollisionShape()),
-      // which was inefficient. Attempts to use setUserPointer() for ID mapping were unreliable.
-      // Ultimately, we implemented setEntityId/getEntityId for robust entity identification.
-
-      const id1 = (body1.getCollisionShape() as EntityShape).getEntityId()
-      const entity1 = this.entities[id1] as PhysicEntity | CharacterEntity
-
-      const id2 = (body2.getCollisionShape() as EntityShape).getEntityId()
-      const entity2 = this.entities[id2] as PhysicEntity | CharacterEntity;
-
-      if (entity1 && entity2) {
-        const key = this.generateKey(entity1, entity2);
-        if (this.collisionCallbacks.has(key)) {
-          const callback = this.collisionCallbacks.get(key);
-          if (callback) {
-            const numContacts = contactManifold.getNumContacts();
-            // If there are no contacts, this may be a ghost object overlap. Ghost objects (like
-            // Player or CharacterEntity with only a ghost) do not generate contact points in the
-            // manifold.
-            if (numContacts === 0) {
-              callback(entity1, entity2);
-              continue; // next manifold — don't abort the whole scan on a ghost overlap
-            }
-
-            for (let j = 0; j < numContacts; j++) {
-              const pt = contactManifold.getContactPoint(j);
-              if (pt.getDistance() < 0) {
-                callback(entity1, entity2);
-                break;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // Helper method to generate a unique key for entity pairs
-  private generateKey(entity1: PhysicEntity | CharacterEntity | Player, entity2: PhysicEntity | CharacterEntity | Player): string {
-    const idA = entity1.id;
-    const idB = entity2.id;
-    return idA < idB ? `${idA}-${idB}` : `${idB}-${idA}`;
+    if (this.physics instanceof LocalPhysics) this.physics.dispatchContacts(this.entities);
   }
 }
 

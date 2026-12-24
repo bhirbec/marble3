@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import * as bullet from './bullet';
+import * as bullet from '../bullet';
 
 /** The downward acceleration of every world, in units/s². */
 export const GRAVITY = 10
@@ -104,7 +104,7 @@ export const computeClosestCollision = (world: bullet.btDiscreteDynamicsWorld, s
     const hitNormalWorld = rayCallback.get_m_hitNormalWorld();
 
     // Resolve the hit collision object back to its engine entity id — same pattern
-    // the engine's collision loop uses (FPS.manageCollisions in index.ts).
+    // LocalPhysics.dispatchContacts uses.
     const hitObject = rayCallback.get_m_collisionObject();
     const entityId: string | undefined = (hitObject.getCollisionShape() as EntityShape).getEntityId();
 

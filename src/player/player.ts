@@ -127,13 +127,16 @@ export class Player extends CharacterEntity {
     } else {
       this.controller.setWalkDirection(ZERO); // not captured -> stand still
     }
+    this.aim = this.camera.getWorldDirection(this.aim ?? new THREE.Vector3());
 
     super.update(delta, engine);
 
     // Fall-recovery: remember the first spot we land on, then if we ever fall far below it (walked
     // off a finite platform), teleport back to it so we don't fall forever. No-op on worlds with an
     // infinite floor (they never fall). Runs before the camera-ride so the reset shows this frame.
-    if (!this.spawn) {
+    if (this.pose) {
+      // A body simulated elsewhere is put back by whoever simulates it.
+    } else if (!this.spawn) {
       if (this.controller.grounded) this.spawn = this.three.position.clone();
     } else if (this.three.position.y < this.spawn.y - this.fallReset) {
       // Reappear a little above the spawn and drop in (setter zeroes body velocity + syncs

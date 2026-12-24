@@ -1,6 +1,6 @@
 {
   "name": "marble3",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A small TypeScript 3D game engine for the browser: Three.js rendering, Bullet physics in WebAssembly (bundled), an FPS player with desktop + touch controls, voxel terrain, and a DOM HUD.",
   "keywords": [
     "game-engine",
@@ -26,7 +26,7 @@
   },
   "sideEffects": [
     "./dist/bullet/*.js",
-    "./dist/physics.js"
+    "./dist/physics/world.js"
   ],
   "engines": {
     "node": ">=20"
@@ -146,8 +146,12 @@
       "default": "./dist/orientation.js"
     },
     "./physics": {
-      "types": "./dist/physics.d.ts",
-      "default": "./dist/physics.js"
+      "types": "./dist/physics/index.d.ts",
+      "default": "./dist/physics/index.js"
+    },
+    "./physics/remote": {
+      "types": "./dist/physics/remote/index.d.ts",
+      "default": "./dist/physics/remote/index.js"
     },
     "./player/desktop-controller": {
       "types": "./dist/player/desktop-controller.d.ts",
