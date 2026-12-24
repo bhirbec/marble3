@@ -19,18 +19,6 @@ const scratchInertia = new bullet.btVector3(0, 0, 0);
 const scratchVec = new bullet.btVector3(0, 0, 0);
 const scratchQuat = new bullet.btQuaternion(0, 0, 0, 1);
 
-/**
- * Where an entity's mesh takes its pose from when it is not its own body in the local world: the
- * state a server simulates, a recording. Give one as `PhysicEntityOptions.pose`.
- */
-export interface PoseSource {
-  /**
-   * Writes the pose to show this frame into the two targets. Returns false to leave them as they
-   * are, when it has none yet.
-   */
-  read(position: THREE.Vector3, quaternion: THREE.Quaternion): boolean;
-}
-
 export interface PhysicEntityOptions {
   /** Above 0 the body is dynamic; at 0 it is static and never moves. Default 1. */
   mass?: number;
@@ -59,12 +47,6 @@ export interface PhysicEntityOptions {
   position?: THREE.Vector3Like;
   /** How the body starts turned. Default: unrotated. */
   quaternion?: THREE.QuaternionLike;
-  /**
-   * Takes the pose from this source every frame instead of from the local simulation. The body
-   * then stays out of the world, so nothing here simulates it a second time: it is drawn, and
-   * neither collides nor is hit by a ray.
-   */
-  pose?: PoseSource;
 }
 
 // A random wireframe material — the placeholder used when a mesh has no material.
@@ -93,8 +75,6 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
    * shows and hides it; it is removed with the entity.
    */
   readonly instance?: BatchInstance;
-  /** The source the mesh follows instead of the body, when the entity was built with `pose`. */
-  readonly pose?: PoseSource;
 
   constructor({
     mass = 1,
@@ -107,10 +87,8 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     quaternion,
     batch,
     instanceScale,
-    pose,
   }: PhysicEntityOptions) {
     super();
-    this.pose = pose;
     if (batch && (geometry || material || castShadow !== undefined || receiveShadow !== undefined)) {
       throw new Error('PhysicEntity: a batched entity takes its geometry, material and shadows from its batch');
     }
@@ -180,11 +158,11 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
   }
 
   registerPhysics(world: bullet.btDiscreteDynamicsWorld) {
-    if (!this.pose) world.addRigidBody(this.body);
+    world.addRigidBody(this.body);
   }
 
   unregisterPhysics(world: bullet.btDiscreteDynamicsWorld) {
-    if (!this.pose) world.removeRigidBody(this.body);
+    world.removeRigidBody(this.body);
   }
 
   /**
@@ -224,12 +202,6 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
   }
 
   update(_delta: number = 0, _engine?: FPS): void {
-    if (this.pose) {
-      if (this.pose.read(this.three.position, this.three.quaternion)) {
-        this.instance?.setPose(this.three.position, this.three.quaternion);
-      }
-      return;
-    }
     // Sync the mesh from the body for dynamic bodies (solver-driven). Static bodies
     // never move, so skip.
     if (this.mass > 0) {

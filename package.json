@@ -1,6 +1,6 @@
 {
   "name": "marble3",
-  "version": "0.6.0",
+  "version": "0.5.0",
   "description": "A small TypeScript 3D game engine for the browser: Three.js rendering, Bullet physics in WebAssembly (bundled), an FPS player with desktop + touch controls, voxel terrain, and a DOM HUD.",
   "keywords": [
     "game-engine",

@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 
 import { defineConfig } from 'vitest/config';
 
-// The projects:
+// Two projects:
 //  - unit: node + jsdom. Everything that needs no WebGLRenderer, physics included: Bullet TS
 //    loads its WASM under node.
 //  - browser: real chromium via playwright, for the code paths that construct a
