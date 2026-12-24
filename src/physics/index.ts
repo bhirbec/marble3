@@ -18,4 +18,5 @@ export {
   type RoomDescription,
   type RoomStatus,
   type TerrainChange,
+  type TokenStorage,
 } from './remote';

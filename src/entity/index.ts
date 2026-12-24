@@ -8,6 +8,6 @@ export { StaticMesh } from './static-mesh';
 export type { StaticMeshOptions } from './static-mesh';
 export { Cleanup } from './cleanup';
 export type { EntityShape, PhysicEntityOptions, PhysicsRegistrable, PoseSource } from './physic';
-export type { CharacterEntityOptions } from './character';
+export type { CharacterEntityOptions, CharacterIntent, CharacterLink } from './character';
 export { InstancedBatch, BatchInstance, pickInstance } from './instanced';
 export type { InstancedBatchOptions, InstancePose } from './instanced';

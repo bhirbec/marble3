@@ -455,11 +455,25 @@ describe('the player', () => {
     expect(inputs().length).toBeGreaterThan(25);
     expect(inputs().length).toBeLessThanOrEqual(31);
 
-    const before = inputs().length;
+    let before = inputs().length;
     robot.controller.jump();
     clock.t += 1;
     game.frame();
     expect(inputs()[before]).toMatchObject({ jump: true });
+    // Space held down asks every frame: the room hears of it 30 times a second, not 60.
+    for (let i = 0; i < 60; i++) {
+      robot.controller.jump();
+      clock.t += 1000 / 60;
+      game.frame();
+    }
+    const held = inputs().slice(before + 1);
+    expect(held.every((input) => input.jump)).toBe(true);
+    expect(held.length).toBeGreaterThan(25);
+    expect(held.length).toBeLessThanOrEqual(31);
+    clock.t += 100;
+    game.frame();
+    before = inputs().length - 1;
+
     physics.hold('fire');
     clock.t += 1;
     game.frame();

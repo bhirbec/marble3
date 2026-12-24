@@ -180,6 +180,7 @@ export class RemotePhysics implements PhysicsProvider {
   private intent = { x: 0, z: 0, jump: false, yaw: undefined as number | undefined, pitch: undefined as number | undefined };
   private sent = { x: 0, z: 0, yaw: 0, pitch: 0, act: 0 };
   private sentAt = 0;
+  private jumpAt = -Infinity;
   private seq = 0;
   private snapshots = 0;
   private acked = 0;
@@ -273,7 +274,7 @@ export class RemotePhysics implements PhysicsProvider {
   /**
    * What this page's player holds this frame. A `CharacterEntity` added to the game calls it from
    * its `update()`; a page without one calls it itself, every frame. It sends when something
-   * changes, at most 30 times a second, a jump or an action at once.
+   * changes, at most 30 times a second; a jump or an action is not kept waiting for its turn.
    */
   steer({ x, z, jump, aim }: CharacterIntent) {
     Object.assign(this.intent, { x, z, jump: this.intent.jump || jump });
@@ -440,7 +441,9 @@ export class RemotePhysics implements PhysicsProvider {
     const { socket, intent } = this;
     if (!socket || !this.description) return;
     const now = this.now();
-    const { x, z, jump } = intent;
+    const { x, z } = intent;
+    // A key held down asks for a jump every frame: it is one input every INPUT_MS, like any other.
+    const jump = intent.jump && now - this.jumpAt >= INPUT_MS;
     const looks = intent.yaw !== undefined && intent.pitch !== undefined;
     const [yaw, pitch] = [intent.yaw ?? this.sent.yaw, intent.pitch ?? this.sent.pitch];
     let act = 0;
@@ -452,6 +455,7 @@ export class RemotePhysics implements PhysicsProvider {
     const due = now - this.sentAt;
     if (!jump && act === this.sent.act && !(changed && due >= INPUT_MS) && !(holding && due >= KEEPALIVE_MS)) return;
     intent.jump = false; // sent or not: a jump asked for while the connection was down is not owed later
+    if (jump) this.jumpAt = now;
     const round = (v: number) => Math.round(v * 1000) / 1000;
     const sent = socket.send({
       t: 'in', seq: this.seq + 1, x: round(x), z: round(z),
