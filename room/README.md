@@ -107,8 +107,9 @@ archive in the releases bucket. The host fetches it through Systems Manager (the
 unpacks it under `/opt/marble3-room/releases/`, points `/opt/marble3-room/current` at it and
 restarts the service. If the room does not answer as the new release within ten seconds,
 `install.sh` puts the previous one back. The host keeps its five newest releases; `rollback`
-switches between them without a download. systemd restarts the service if it dies, and starts it
-at boot.
+switches between them without a download, in about three seconds. systemd restarts the service if
+it dies (two seconds, measured with `kill -9`) and starts it at boot (the room answered 20 s after
+a reboot request, with the certificate it had).
 
 TLS is in the binary (`golang.org/x/crypto/acme/autocert`): the first request for
 `room.marble3.dev` obtains a Let's Encrypt certificate, kept in `/var/lib/marble3-room/certs` and
@@ -116,18 +117,18 @@ renewed by the server. Running it accepts Let's Encrypt's subscriber agreement.
 
 ### What exists
 
-AWS account `marble3` (090847047672), region us-west-2: 38 ms from the owner's network, against 53
-for us-east-2 and 61 for us-east-1, at the same prices.
+AWS account `marble3`, region us-west-2: 38 ms from the owner's network, against 53 for us-east-2
+and 61 for us-east-1, at the same prices.
 
-| Resource | Id |
+| Stack | What |
 | --- | --- |
-| Stack `marble3-prod-room` | instance `i-05c099cefad30251a` (t4g.nano, Amazon Linux 2023 arm64, 8 GB gp3, standard CPU credits), Elastic IP `44.229.126.174`, a VPC with one public subnet, bucket `marble3-prod-room-releases-090847047672` |
-| Stack `marble3-prod-room-dns` | hosted zone `room.marble3.dev` (`Z00161722ONCF1SQ3R6E9`) with an A record to that address |
+| `marble3-prod-room` | one t4g.nano (Amazon Linux 2023 arm64, 8 GB gp3, standard CPU credits) with an Elastic IP, a VPC with one public subnet and no NAT gateway, the releases bucket |
+| `marble3-prod-room-dns` | the hosted zone `room.marble3.dev`, with an A record to that address |
 | `CDKToolkit` | CDK's own bootstrap stack |
 
-Inbound, the instance accepts ports 443 and 80 only. Its role can use Systems Manager and read the
-releases bucket, nothing else. Deploying takes the `marble3` profile: IAM user `benoit`, in
-`Administrators`.
+The stacks' outputs and `room/deploy status` give the ids. Inbound, the instance accepts ports 443
+and 80 only. Its role can use Systems Manager and read the releases bucket, nothing else.
+Deploying takes the `marble3` profile, an administrator of that account.
 
 ### DNS
 
@@ -165,9 +166,9 @@ one line in `aws/room-stack.ts` and $3.07 more a month.
 
 ## Measured
 
-2026-12-23, release `20261223T235558Z-dbd6755` on the t4g.nano (2 Graviton2 vCPUs, 0.5 GiB),
-clients in Colorado. `checks/play.mjs` passed its 16 checks against the public URL from three
-headless Chromium browsers; `checks/bots.mjs` gave the rest.
+2026-12-23, on the t4g.nano (2 Graviton2 vCPUs, 0.5 GiB), clients in Colorado. `checks/play.mjs`
+passed its 16 checks against the public URL, from three headless Chromium browsers, on releases
+`20261223T235558Z-dbd6755` and `20261224T001130Z-1957f24`; `checks/bots.mjs` gave the table.
 
 | | 2 players | 4 players |
 | --- | --- | --- |
@@ -185,9 +186,10 @@ At rest a player receives 1.5 kB/s. A player sends 0.2 kB/s holding a key, and u
 while also turning the view (30 inputs a second). The host uses 136 MB of its 412 MB. Nothing was
 dropped, rate-limited or respawned in any run.
 
-**Key press to the ball moving on screen**: 163 ms median (141 to 194, eight presses) in a
-headless browser at 24 frames a second against the public room. With no network (same machine, 60
-frames a second) it is 117 ms: the 100 ms the room is drawn back, plus a tick and a frame.
+**Key press to the ball moving on screen**: 163 ms and 192 ms median in two runs (141 to 221 over
+16 presses) in a headless browser at 24 frames a second against the public room. With no network
+(same machine, 60 frames a second) it is 117 ms: the 100 ms the room is drawn back, plus a tick
+and a frame.
 
 **Connections and physics are separate budgets.** Connections are capped by configuration, 8
 players, and each costs bandwidth, not physics. Physics is capped by the step: on this instance,

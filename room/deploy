@@ -11,7 +11,6 @@ set -euo pipefail
 
 export AWS_PROFILE="${AWS_PROFILE:-marble3}" AWS_REGION=us-west-2 AWS_PAGER=""
 export GOWORK=off # a go.work above the checkout must not reach this module
-ACCOUNT=090847047672
 STACK=marble3-prod-room
 URL=https://room.marble3.dev
 # What the Linux binary is built with; the README says why zig.
@@ -22,10 +21,11 @@ root="$(cd "$room/.." && pwd)"
 
 die() { echo "deploy: $*" >&2; exit 1; }
 
+# Refuses any account but Marble3's, told by its alias: the wrong profile must not build a room elsewhere.
 account() {
-  local me
-  me="$(aws sts get-caller-identity --query Account --output text)"
-  [ "$me" = "$ACCOUNT" ] || die "credentials are for account $me, not Marble3's $ACCOUNT"
+  local alias
+  alias="$(aws iam list-account-aliases --query 'AccountAliases[0]' --output text)"
+  [ "$alias" = marble3 ] || die "credentials are for the account '$alias', not 'marble3'"
 }
 output() {
   aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text

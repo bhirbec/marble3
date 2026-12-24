@@ -26,13 +26,18 @@ export class RoomDnsStack extends cdk.Stack {
 
 /** One small instance with a fixed address, reached by Systems Manager only, and the bucket its releases come from. */
 export class RoomStack extends cdk.Stack {
+  // One zone, named here: asking the account for its zones would write its number into cdk.context.json.
+  get availabilityZones(): string[] {
+    return [`${this.region}a`];
+  }
+
   constructor(scope: Construct, id: string, props: cdk.StackProps & { zone: route53.IPublicHostedZone }) {
     super(scope, id, props);
 
     // One public subnet and no NAT gateway: nothing here is billed but the instance and its address.
     const vpc = new ec2.Vpc(this, 'Vpc', {
       ipAddresses: ec2.IpAddresses.cidr('10.90.0.0/24'),
-      availabilityZones: [`${this.region}a`],
+      maxAzs: 1,
       natGateways: 0,
       subnetConfiguration: [{ name: 'public', subnetType: ec2.SubnetType.PUBLIC, cidrMask: 26 }],
     });
