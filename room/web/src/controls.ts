@@ -26,6 +26,9 @@ export class Controls {
       this.desktop = new DesktopController(camera, { lookSmoothing: 0.012 });
       // The arrows too: up and down roll, left and right turn the view, for a trackpad or a child.
       this.desktop.KEYS.push('ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight');
+      // A key released while another window has the focus is never heard of: let go of them all.
+      const desktop = this.desktop;
+      addEventListener('blur', () => { desktop.keys = {}; });
     }
   }
 

@@ -21,6 +21,7 @@ const NAMES: Record<string, string> = {
   '#b57bff': 'Purple', '#ff8a3d': 'Orange', '#38d6d6': 'Cyan', '#ff6fb5': 'Pink',
 };
 const INPUT_MS = 33; // at most 30 inputs a second
+const HIDDEN_MS = 20_000; // how long a hidden tab keeps its place in the room
 const KEEPALIVE_MS = 250; // a held direction is repeated: the server drops one it has not heard for a second
 
 async function describe(): Promise<WorldDescription> {
@@ -106,7 +107,7 @@ if (local) {
       connecting: 'Joining the room…',
       open: `You are ${name} · ${players} in the room`,
       full: 'The room is full. Trying again…',
-      idle: 'Paused after a while without moving. Press a key or tap to come back.',
+      idle: 'You left the room after a while away. Press a key or tap to come back.',
       lost: 'Connection lost. Reconnecting…',
     };
     hud.text('status', line[status], 'top');
@@ -177,6 +178,14 @@ if (local) {
     if (event.code === 'KeyR') socket.send({ t: 'reset' });
   });
   addEventListener('pointerdown', () => socket.wake());
+  // A hidden tab's timers slow to one a minute, which the server would take for a dead connection
+  // over and over. Leave after a while instead, and come back with the tab.
+  let hidden = 0;
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(hidden);
+    if (document.hidden) hidden = window.setTimeout(() => socket.rest(), HIDDEN_MS);
+    else socket.wake();
+  });
 
   // `?debug`: what the checks read, and the time from a key going down to the ball being seen to move.
   const latencies: number[] = [];

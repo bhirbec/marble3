@@ -42,9 +42,17 @@ export class RoomSocket {
     return true;
   }
 
-  /** Rejoins after an idle disconnection. */
+  /** Rejoins after an idle disconnection or a `rest()`. */
   wake() {
     if (this.status === 'idle') this.connect();
+  }
+
+  /** Leaves the room until `wake()`: a tab nobody looks at should not hold a slot. */
+  rest() {
+    if (this.status === 'idle') return;
+    this.clearTimers();
+    this.setStatus('idle');
+    this.socket?.close();
   }
 
   /** Drops the connection as a network would, to try the reconnection. */
@@ -101,7 +109,7 @@ export class RoomSocket {
     };
     socket.onclose = (event) => {
       clearInterval(ping);
-      if (this.closed || this.socket !== socket) return;
+      if (this.closed || this.socket !== socket || this.status === 'idle') return;
       if (event.code === CLOSE_IDLE) return this.setStatus('idle');
       const full = event.code === CLOSE_FULL;
       this.setStatus(full ? 'full' : 'lost');
