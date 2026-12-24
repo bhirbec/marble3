@@ -48,18 +48,18 @@ export const memory = () => {
 };
 
 // The world messages.json is about: a terrain of 21 columns a side, 10 high, one shared crate,
-// two kinds of item, three counters, one action. The names are a game's; the library reads none.
+// two kinds of item, three counters, one action. The names are some game's: the library reads none.
 export const description: RoomDescription = {
-  protocol: PROTOCOL, version: '0f3a9c21d4e7', tick: 60, snap: 20, grace: 120, name: 'Mine', players: 4, gravity: -10,
+  protocol: PROTOCOL, version: '0f3a9c21d4e7', tick: 60, snap: 20, grace: 120, name: 'Yard', players: 4, gravity: -10,
   extent: 40, fallBelow: -10, statics: [],
   terrain: { n: 21, heights: Array(21 * 21).fill(10), void: -20 },
   bodies: [{ id: 1, name: 'crate', kind: 'box', size: [1, 1, 1], pos: [20, 0.5, 20], quat: [0, 0, 0, 1], mass: 1, look: 'crate' }],
-  player: { radius: 0.5, mass: 2, accel: 22, airControl: 0.3, maxSpeed: 9, jump: 6.5, brake: 4, upright: true, eye: 3, look: 'robot' },
+  player: { radius: 0.5, mass: 2, accel: 22, airControl: 0.3, maxSpeed: 9, jump: 6.5, brake: 4, upright: true, eye: 3, look: 'walker' },
   spawns: [[0, 1, 0], [10, 1, 0], [0, 1, 10], [10, 1, 10]],
-  items: [{ kind: 'gold', reach: 1.5 }, { kind: 'diamond', reach: 0.3 }],
-  counters: [{ name: 'gold', start: 0, max: 3 }, { name: 'diamonds', start: 0, max: 1e9 }, { name: 'score', start: 0, max: 1e9 }],
-  actions: ['fire'],
-  game: { dig: { range: 40 } },
+  items: [{ kind: 'coin', reach: 1.5 }, { kind: 'key', reach: 0.3 }],
+  counters: [{ name: 'coins', start: 0, max: 3 }, { name: 'keys', start: 0, max: 1e9 }, { name: 'points', start: 0, max: 1e9 }],
+  actions: ['use'],
+  game: { season: 3 },
 };
 
 /** Lets what was awaited inside the library run: its description has arrived after this. */

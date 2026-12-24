@@ -212,11 +212,11 @@ describe('the room, from its messages', () => {
     physics.on('player', (player) => seen.players.push({ ...player }));
     socket.deliver(welcome);
 
-    expect(seen.bodies.map((body) => [body.id, body.key, body.look, !!body.player])).toEqual([[1, 'crate', 'crate', false], [2, '2', 'robot', true], [3, '3', 'robot', true]]);
-    expect(seen.items.map(([item, isPut]) => [item.id, item.kind, item.reach, isPut])).toEqual([[2, 'gold', 1.5, false], [3, 'gold', 1.5, false], [5, 'diamond', 0.3, false]]);
+    expect(seen.bodies.map((body) => [body.id, body.key, body.look, !!body.player])).toEqual([[1, 'crate', 'crate', false], [2, '2', 'walker', true], [3, '3', 'walker', true]]);
+    expect(seen.items.map(([item, isPut]) => [item.id, item.kind, item.reach, isPut])).toEqual([[2, 'coin', 1.5, false], [3, 'coin', 1.5, false], [5, 'key', 0.3, false]]);
     expect(seen.players).toEqual([
-      { id: 2, slot: 0, you: false, away: false, counters: { gold: 2, diamonds: 0, score: 20 }, actions: ['fire'] },
-      { id: 3, slot: 1, you: true, away: false, counters: { gold: 0, diamonds: 0, score: 0 }, actions: [] },
+      { id: 2, slot: 0, you: false, away: false, counters: { coins: 2, keys: 0, points: 20 }, actions: ['use'] },
+      { id: 3, slot: 1, you: true, away: false, counters: { coins: 0, keys: 0, points: 0 }, actions: [] },
     ]);
     expect(physics.top(-10.5 + 10, -10.5 + 10)).toBe(8); // column 220, which the welcome says was cut
     expect(physics.top(500, 0)).toBe(-20);
@@ -245,13 +245,13 @@ describe('the room, from its messages', () => {
     expect(physics.bodies.get(4)!.player).toBe(physics.players.get(4));
     socket.deliver(take);
     socket.deliver(counted);
-    expect(physics.me!.counters).toEqual({ gold: 0, diamonds: 1, score: 50 });
+    expect(physics.me!.counters).toEqual({ coins: 0, keys: 1, points: 50 });
     socket.deliver(away);
     expect(physics.players.get(2)!.away).toBe(true);
     socket.deliver(back);
     expect(physics.players.get(2)!.away).toBe(false);
     socket.deliver(actOn);
-    expect(physics.me!.actions).toEqual(['fire']);
+    expect(physics.me!.actions).toEqual(['use']);
     socket.deliver(terrain);
     expect(cuts).toEqual([{ columns: [[220, 7], [199, 9], [241, 9]], by: physics.me, at: [0.4, 9.2, 0.6] }]);
     expect(physics.heights[199]).toBe(9);
@@ -270,7 +270,7 @@ describe('the room, from its messages', () => {
     physics.on('sync', ({ resumed: again }) => synced.push(again));
     socket.deliver(restarted);
     expect(synced).toEqual([false]);
-    expect(physics.me!.counters).toEqual({ gold: 0, diamonds: 0, score: 0 });
+    expect(physics.me!.counters).toEqual({ coins: 0, keys: 0, points: 0 });
     expect(physics.heights.every((top) => top === 10)).toBe(true);
     expect([...physics.items.keys()]).toEqual([8, 9, 10, 11, 12]);
     // A welcome may carry the game's events for whoever arrives in the middle of something.
@@ -391,7 +391,7 @@ describe('entities', () => {
     expect(() => physics.raycast(from, from)).toThrow(/raycast: this world is simulated in a room/);
     expect(() => physics.onContact()).toThrow(UnsupportedPhysicsError);
     expect(() => (crate.position = new THREE.Vector3(1, 2, 3))).toThrow(/placed by its pose source/);
-    expect(() => physics.hold('teleport')).toThrow(/no action 'teleport' \(it has: fire\)/);
+    expect(() => physics.hold('teleport')).toThrow(/no action 'teleport' \(it has: use\)/);
     const gem = new Collectible({ item: 'gem' });
     expect(() => gem.enablePickup(game.engine, {} as Player, () => {})).toThrow(/decided where the world is simulated/);
     gem.dispose();
@@ -403,9 +403,9 @@ describe('the player', () => {
   const walker = async () => {
     const opened = await open();
     const game = createGame(opened.physics);
-    const robot = game.add(new CharacterEntity());
+    const walking = game.add(new CharacterEntity());
     opened.socket.deliver(welcome);
-    return { ...opened, game, robot, inputs: () => opened.socket.of('in') };
+    return { ...opened, game, robot: walking, inputs: () => opened.socket.of('in') };
   };
 
   it('a character is this page\'s own body: it stands where the room has it', async () => {
@@ -474,12 +474,12 @@ describe('the player', () => {
     game.frame();
     before = inputs().length - 1;
 
-    physics.hold('fire');
+    physics.hold('use');
     clock.t += 1;
     game.frame();
     expect(inputs()[before + 1]).toMatchObject({ act: 1 });
     expect(inputs()[before + 1]).not.toHaveProperty('jump'); // asked once, sent once
-    physics.hold('fire', false);
+    physics.hold('use', false);
     clock.t += 1;
     game.frame();
     expect(inputs()[before + 2]).not.toHaveProperty('act');
