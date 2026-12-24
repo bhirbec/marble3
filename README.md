@@ -78,6 +78,7 @@ every subpath is the same. wasmotion.com no longer serves the site.
 | `tests/unit/` | vitest, node + jsdom — what needs no WebGL: physics, entities, player and controls, cursors, terrain streaming, HUD |
 | `tests/browser/` | vitest browser mode (chromium) — the `FPS`/`Game` loop and lifecycle, canvas labels, more physics and terrain |
 | `website/` | VitePress docs site with live demos, deployed to GitHub Pages at marble3.dev |
+| `room/` | the multiplayer prototype at room.marble3.dev: a Go server over native Bullet, its page and its AWS stack ([README](room/README.md)) |
 
 ## Contributing
 

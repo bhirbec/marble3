@@ -36,6 +36,21 @@ export default defineConfig({
         },
       },
       {
+        // The room's page (room/web): how it replays the server's snapshots. It imports the engine as `marble3`.
+        resolve: {
+          alias: [
+            { find: /^marble3\/(.*)$/, replacement: fileURLToPath(new URL('./src/$1', import.meta.url)) },
+            { find: /^marble3$/, replacement: fileURLToPath(new URL('./src/index.ts', import.meta.url)) },
+          ],
+        },
+        test: {
+          name: 'room',
+          environment: 'jsdom',
+          include: ['room/web/src/**/*.test.ts'],
+          server: { deps: { external: [/\/src\/bullet\//] } },
+        },
+      },
+      {
         test: {
           name: 'browser',
           include: ['tests/browser/**/*.test.ts'],
