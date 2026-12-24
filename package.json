@@ -1,6 +1,6 @@
 {
   "name": "marble3",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "A small TypeScript 3D game engine for the browser: Three.js rendering, Bullet physics in WebAssembly (bundled), an FPS player with desktop + touch controls, voxel terrain, and a DOM HUD.",
   "keywords": [
     "game-engine",
@@ -208,7 +208,7 @@
     "prepare": "npm run build",
     "typecheck": "npm run embed:bullet && tsc --noEmit",
     "lint": "eslint src tests",
-    "test": "vitest run --project unit --project demos --project room",
+    "test": "vitest run --project unit --project demos",
     "test:browser": "vitest run --project browser",
     "test:all": "vitest run",
     "embed:bullet": "node scripts/embed-bullet.mjs src/bullet"
