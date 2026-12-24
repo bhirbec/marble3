@@ -1,5 +1,0 @@
-server/third_party/
-build/
-node_modules/
-web/dist/
-aws/cdk.out/
