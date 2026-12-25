@@ -14,11 +14,19 @@ export type Physics = {
   dispose: () => void;
 };
 
+/** How `CreatePhysics()` sets up its world. */
+export type PhysicsOptions = {
+  /** Default: `GRAVITY` along −y. */
+  gravity?: THREE.Vector3Like;
+  /** The constraint solver's iterations a step. Default: Bullet's, 10. */
+  solverIterations?: number;
+};
+
 /**
- * Creates a Bullet dynamics world with gravity along −y. An `FPS` makes its own; call this for
- * physics without a renderer, in a test or a worker.
+ * Creates a Bullet dynamics world, with gravity along −y unless told otherwise. An `FPS` makes its
+ * own; call this, or make a `Simulation`, for physics without a renderer, in a test or a worker.
  */
-export const CreatePhysics = (): Physics => {
+export const CreatePhysics = ({ gravity: down = { x: 0, y: -GRAVITY, z: 0 }, solverIterations }: PhysicsOptions = {}): Physics => {
   // Set up the physics world
   const collisionConfiguration = new bullet.btDefaultCollisionConfiguration();
   const dispatcher = new bullet.btCollisionDispatcher(collisionConfiguration);
@@ -31,9 +39,10 @@ export const CreatePhysics = (): Physics => {
     collisionConfiguration
   );
 
-  const gravity = new bullet.btVector3(0, -GRAVITY, 0);
+  const gravity = new bullet.btVector3(down.x, down.y, down.z);
   world.setGravity(gravity);
   bullet.destroy(gravity); // copied into the world
+  if (solverIterations !== undefined) world.getSolverInfo().set_m_numIterations(solverIterations);
 
   // Needed for ghost objects (kinematic overlap detection).
   const ghostPairCallback = new bullet.btGhostPairCallback();

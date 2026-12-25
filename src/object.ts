@@ -100,19 +100,36 @@ export class Torus extends PhysicEntity {
 }
 
 /**
- * Builds a collision shape from a geometry's vertices: its convex hull, so holes and dents are
- * filled in. The geometry must be centred on the origin. Unlike a bounding sphere, a faceted
- * shape built this way rests on its faces instead of floating above the floor.
+ * Builds a collision shape from a geometry's vertices, or from points as flat x, y, z: their
+ * convex hull, so holes and dents are filled in. A geometry must be centred on the origin. Unlike a
+ * bounding sphere, a faceted shape built this way rests on its faces instead of floating above the
+ * floor. `optimize` keeps only the hull's corners, which every contact test then skips the rest of.
  */
-export const convexHullShape = (geometry: THREE.BufferGeometry): bullet.btConvexHullShape => {
+export const convexHullShape = (source: THREE.BufferGeometry | ArrayLike<number>, { optimize = false } = {}): bullet.btConvexHullShape => {
   const shape = new bullet.btConvexHullShape();
-  const pos = geometry.attributes.position;
   const v = new bullet.btVector3(0, 0, 0);
-  for (let i = 0; i < pos.count; i++) {
-    v.setValue(pos.getX(i), pos.getY(i), pos.getZ(i));
-    shape.addPoint(v, false); // btConvexHullShape copies the point; recalc once below
+  if (source instanceof THREE.BufferGeometry) {
+    const pos = source.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      v.setValue(pos.getX(i), pos.getY(i), pos.getZ(i));
+      shape.addPoint(v, false); // btConvexHullShape copies the point; recalc once below
+    }
+  } else {
+    for (let i = 0; i + 2 < source.length; i += 3) {
+      v.setValue(source[i], source[i + 1], source[i + 2]);
+      shape.addPoint(v, false);
+    }
   }
+  if (optimize) shape.optimizeConvexHull();
   shape.recalcLocalAabb();
   bullet.destroy(v);
+  return shape;
+};
+
+/** An infinite plane facing `normal`, `offset` along it from the origin: static ground. */
+export const planeShape = (normal: THREE.Vector3Like = { x: 0, y: 1, z: 0 }, offset = 0): bullet.btStaticPlaneShape => {
+  const n = new bullet.btVector3(normal.x, normal.y, normal.z);
+  const shape = new bullet.btStaticPlaneShape(n, offset);
+  bullet.destroy(n);
   return shape;
 };
