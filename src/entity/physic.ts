@@ -47,7 +47,57 @@ export interface PhysicEntityOptions {
   position?: THREE.Vector3Like;
   /** How the body starts turned. Default: unrotated. */
   quaternion?: THREE.QuaternionLike;
+  /**
+   * The moments of inertia about the body's own axes, for a body placed at its centre of mass
+   * turned to its principal axes. Default: Bullet's estimate from the shape, which treats it as
+   * its bounding box.
+   */
+  inertia?: THREE.Vector3Like;
+  /** The shape's collision margin. Default 0.05. */
+  margin?: number;
+  /** Default 0.8 for a dynamic body, Bullet's 0.5 for a static one. */
+  friction?: number;
+  /** Linear and angular damping. Default 0.05 and 0.2 for a dynamic body, none for a static one. */
+  damping?: [number, number];
+  /** Whether Bullet may put the body to sleep once it rests. Default true. */
+  sleeps?: boolean;
 }
+
+const DISABLE_DEACTIVATION = 4;
+
+// The children `compoundShape` gave a compound, as the wrappers they were made as: one read back
+// from the compound is typed btCollisionShape, whose destructor Bullet TS cannot call. A compound
+// built elsewhere, as `StaticMesh`'s with its shared children, frees its own.
+const ownedChildren = new WeakMap<bullet.btCollisionShape, bullet.btCollisionShape[]>();
+
+/** A child of a `compoundShape`, placed in the compound's frame. */
+export type CompoundChild = {
+  shape: bullet.btCollisionShape;
+  position?: THREE.Vector3Like;
+  quaternion?: THREE.QuaternionLike;
+};
+
+/**
+ * One shape made of several, each where `position` and `quaternion` put it, for a body that is no
+ * single convex piece. The entity given it owns the children too and destroys them with it.
+ */
+export const compoundShape = (children: CompoundChild[]): bullet.btCompoundShape => {
+  const compound = new bullet.btCompoundShape();
+  const transform = new bullet.btTransform();
+  const v = new bullet.btVector3(0, 0, 0);
+  const q = new bullet.btQuaternion(0, 0, 0, 1);
+  for (const { shape, position, quaternion } of children) {
+    transform.setIdentity();
+    if (position) transform.setOrigin((v.setValue(position.x, position.y, position.z), v));
+    if (quaternion) transform.setRotation((q.setValue(quaternion.x, quaternion.y, quaternion.z, quaternion.w), q));
+    compound.addChildShape(transform, shape);
+  }
+  ownedChildren.set(compound, children.map((c) => c.shape));
+  bullet.destroy(transform);
+  bullet.destroy(v);
+  bullet.destroy(q);
+  return compound;
+};
 
 // A random wireframe material — the placeholder used when a mesh has no material.
 const createDefaultMaterial = () =>
@@ -87,6 +137,11 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     quaternion,
     batch,
     instanceScale,
+    inertia,
+    margin = 0.05,
+    friction,
+    damping,
+    sleeps = true,
   }: PhysicEntityOptions) {
     super();
     if (batch && (geometry || material || castShadow !== undefined || receiveShadow !== undefined)) {
@@ -108,7 +163,7 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
 
     this.mass = mass;
     this.shape = shape;
-    shape.setMargin(0.05);
+    shape.setMargin(margin);
 
     // The motion state is built from this pose, and the body reads its world and interpolation
     // transforms from the motion state, so all three start where the caller asked.
@@ -126,9 +181,8 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
 
     // Only calculate inertia for non-static bodies (mass > 0); static bodies ignore it.
     scratchInertia.setValue(0, 0, 0);
-    if (mass > 0) {
-      shape.calculateLocalInertia(mass, scratchInertia);
-    }
+    if (mass > 0 && inertia) scratchInertia.setValue(inertia.x, inertia.y, inertia.z);
+    else if (mass > 0) shape.calculateLocalInertia(mass, scratchInertia);
 
     // btDefaultMotionState copies the transform; rbInfo copies the inertia and references the
     // motionState + shape by pointer — so rbInfo is free to destroy once the body is built (the
@@ -144,6 +198,9 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
       this.body.setFriction(0.8);
       this.body.setDamping(0.05, 0.2);
     }
+    if (friction !== undefined) this.body.setFriction(friction);
+    if (damping) this.body.setDamping(damping[0], damping[1]);
+    if (!sleeps) this.body.setActivationState(DISABLE_DEACTIVATION);
 
     (this.body.getCollisionShape() as EntityShape).setEntityId(this.id)
 
@@ -174,6 +231,7 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     const motionState = this.body.getMotionState();
     bullet.destroy(this.body);
     if (motionState) bullet.destroy(motionState);
+    for (const child of ownedChildren.get(this.shape) ?? []) bullet.destroy(child);
     bullet.destroy(this.shape);
     this.instance?.remove();
     super.dispose();
@@ -199,6 +257,36 @@ export class PhysicEntity extends GraphicEntity implements PhysicsRegistrable {
     this.body.getMotionState().setWorldTransform(transform);
     this.three.position.copy(position);
     this.instance?.setPose(position, this.three.quaternion);
+  }
+
+  /** How the body is turned, as a new quaternion. */
+  get quaternion(): THREE.Quaternion {
+    const r = this.body.getWorldTransform().getRotation();
+    return new THREE.Quaternion(r.x(), r.y(), r.z(), r.w());
+  }
+
+  /** Its velocity, units/s, as a new vector. */
+  get linearVelocity(): THREE.Vector3 {
+    const v = this.body.getLinearVelocity();
+    return new THREE.Vector3(v.x(), v.y(), v.z());
+  }
+
+  /** Its spin, rad/s about the world's axes, as a new vector. */
+  get angularVelocity(): THREE.Vector3 {
+    const w = this.body.getAngularVelocity();
+    return new THREE.Vector3(w.x(), w.y(), w.z());
+  }
+
+  /** Pushes at the centre of mass until the next step, which clears it: apply it before every step. */
+  applyCentralForce(force: THREE.Vector3Like) {
+    scratchVec.setValue(force.x, force.y, force.z);
+    this.body.applyCentralForce(scratchVec);
+  }
+
+  /** Turns about the centre of mass, in the world's axes, until the next step, which clears it. */
+  applyTorque(torque: THREE.Vector3Like) {
+    scratchVec.setValue(torque.x, torque.y, torque.z);
+    this.body.applyTorque(scratchVec);
   }
 
   update(_delta: number = 0, _engine?: FPS): void {

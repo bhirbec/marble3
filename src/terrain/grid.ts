@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import * as bullet from '../bullet';
 
 import { PhysicEntity } from '../entity';
+import { planeShape } from '../object';
 
 /**
  * Flat ground at y = 0. The collision plane is infinite; the grid drawn on it is `width` units
@@ -11,8 +11,7 @@ export class Grid extends PhysicEntity {
   width: number;
 
   constructor(width: number = 50) {
-    const normal = new bullet.btVector3(0, 1, 0); // plane normal points up
-    super({ mass: 0, shape: new bullet.btStaticPlaneShape(normal, 0) });
+    super({ mass: 0, shape: planeShape() });
     this.width = width;
 
     const colorCenterLine = 0xff0000; // red center line

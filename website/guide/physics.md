@@ -83,3 +83,30 @@ unit-ish vector (shorter = throttle).
 `FPS.start` steps the world at a fixed 60 Hz with at most 2 substeps per frame and a capped
 frame delta — overload degrades to slow motion, never to a spiral. See
 [Games and the loop](/guide/game-loop#fps--physics-worlds).
+
+## Without a renderer {#simulation}
+
+`marble3/simulation` is a world nobody draws: a mechanism in a CAD view, a test, a worker.
+
+```ts
+const { Simulation, PhysicEntity, compoundShape, convexHullShape } = await import('marble3/simulation');
+
+const sim = new Simulation({ gravity: { x: 0, y: 0, z: 0 }, timeStep: 1 / 1000, maxSteps: 40, solverIterations: 30 });
+const gear = sim.add(new PhysicEntity({
+  shape: compoundShape(teeth.map((points) => ({ shape: convexHullShape(points, { optimize: true }) }))),
+  mass, inertia, position: centreOfMass, quaternion: principalAxes, // your own mass properties
+  margin: 0, friction: 0.1, damping: [0, 0], sleeps: false,
+}));
+sim.hinge({ body: gear, pivot, axis });       // to the world; a second end hinges two bodies
+sim.beforeStep = () => gear.applyTorque(torque); // a step clears forces
+sim.advance(frameSeconds);                    // whole steps, at most maxSteps
+gear.quaternion; gear.angularVelocity; sim.contacts();
+sim.dispose();                                // hinges, bodies, their shapes and children, the world
+```
+
+- `inertia` is the body's principal moments, for a body placed at its centre of mass turned to
+  its principal axes. Left out, Bullet estimates it from the shape's bounding box.
+- A `compoundShape`'s children belong to the entity given it and go with it.
+- Import it dynamically to keep Bullet's WebAssembly out of a page until it simulates. A page that
+  only draws imports `Game` and `disposeGame` from `marble3/game`, which reaches no Bullet;
+  `marble3` itself, the barrel, loads it.

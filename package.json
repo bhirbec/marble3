@@ -117,6 +117,10 @@
       "types": "./dist/fullscreen.d.ts",
       "default": "./dist/fullscreen.js"
     },
+    "./game": {
+      "types": "./dist/game.d.ts",
+      "default": "./dist/game.js"
+    },
     "./hud": {
       "types": "./dist/hud.d.ts",
       "default": "./dist/hud.js"
@@ -164,6 +168,10 @@
     "./player/player": {
       "types": "./dist/player/player.d.ts",
       "default": "./dist/player/player.js"
+    },
+    "./simulation": {
+      "types": "./dist/simulation.d.ts",
+      "default": "./dist/simulation.js"
     },
     "./skybox": {
       "types": "./dist/skybox.d.ts",
