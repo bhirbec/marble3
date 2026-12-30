@@ -59,8 +59,21 @@ const isPages = (r) => Boolean(r) && !r.AliasTarget && same(values(r), r.Type ==
 /** A weighted set as this migration or the stack writes it on Pages: Pages' addresses, weight 1, 5 minutes. */
 const isPagesSet = (r) => isPages(r) && r.Weight === 1 && Number(r.TTL) === TTL && !r.HealthCheckId;
 
-/** A weighted set as the stack writes it on CloudFront: an alias of a distribution, weight 1. */
-const isCloudFrontSet = (r) => Boolean(r?.AliasTarget) && /\.cloudfront\.net\.?$/.test(r.AliasTarget.DNSName ?? '') && r.Weight === 1 && !r.ResourceRecords?.length && !r.HealthCheckId;
+/** CloudFront's alias hosted zone, the same for every distribution. */
+export const CLOUDFRONT_ZONE = 'Z2FDTNDATAQYW2';
+const bare = (name) => String(name ?? '').toLowerCase().replace(/\.$/, '');
+/** A weighted set as the stack writes it on CloudFront: an alias of the prod site distribution, weight 1. */
+const isCloudFrontSet = (siteDomain) => (r) =>
+  Boolean(siteDomain && r?.AliasTarget) &&
+  bare(r.AliasTarget.DNSName) === bare(siteDomain) &&
+  r.AliasTarget.HostedZoneId === CLOUDFRONT_ZONE &&
+  !r.AliasTarget.EvaluateTargetHealth &&
+  r.Weight === 1 &&
+  !r.ResourceRecords?.length &&
+  !r.HealthCheckId;
+
+/** The stack states a step may start from: settled, including a rollback that completed (a failed adopt). */
+export const settled = (status) => /^(CREATE|UPDATE|UPDATE_ROLLBACK|IMPORT)_COMPLETE$/.test(status);
 
 /** The arguments: none, or exactly one of these. Anything else stops before any change. */
 export function parseArgs(args) {
@@ -99,10 +112,10 @@ const STACK_KEYS = `A/${STACK_SET},AAAA/${STACK_SET}`;
 const BOTH_KEYS = sorted([`A/${MIGRATION_SET}`, `AAAA/${MIGRATION_SET}`, `A/${STACK_SET}`, `AAAA/${STACK_SET}`]).join(',');
 
 /**
- * The next step, from the stack's logical ids, the zone's record sets named www, and whether the
- * deployed template retains the CNAME. Throws on any state the migration did not make.
+ * The next step, from the stack's logical ids, the zone's record sets named www, whether the
+ * deployed template retains the CNAME, and the prod site distribution's name (once it exists). Throws on any state the migration did not make.
  */
-export function nextStep({ owned, records, retained }) {
+export function nextStep({ owned, records, retained, siteDomain }) {
   const has = (id) => owned.includes(id);
   const holdsRecords = has(LOGICAL.a) && has(LOGICAL.aaaa);
   if (!holdsRecords && (has(LOGICAL.a) || has(LOGICAL.aaaa))) throw new Error('the stack holds one of the www records only');
@@ -136,7 +149,7 @@ export function nextStep({ owned, records, retained }) {
   // aliases of a CloudFront distribution, weight 1 either way.
   if (keys === STACK_KEYS && holdsRecords) {
     const ours = [by[`A/${STACK_SET}`], by[`AAAA/${STACK_SET}`]];
-    if (ours.every(isPagesSet) || ours.every(isCloudFrontSet)) return 'done';
+    if (ours.every(isPagesSet) || ours.every(isCloudFrontSet(siteDomain))) return 'done';
     throw new Error(`the stack's www sets are neither GitHub Pages' addresses nor CloudFront aliases at weight 1`);
   }
   throw new Error(`www has records [${keys}] and the stack ${holdsRecords ? 'holds' : 'does not hold'} A/AAAA: not a state this migration makes`);
@@ -199,14 +212,23 @@ async function main(args) {
     if (mode === 'state' && /does not exist/.test(String(e.stderr))) return console.log('no-stack');
     throw e;
   }
-  if (!/_COMPLETE$/.test(stack.StackStatus) || /ROLLBACK|DELETE/.test(stack.StackStatus)) throw new Error(`${STACK} is ${stack.StackStatus}`);
+  if (!settled(stack.StackStatus)) throw new Error(`${STACK} is ${stack.StackStatus}`);
   const zoneId = aws('cloudformation', 'describe-stack-resource', '--stack-name', STACK, '--logical-resource-id', 'ZoneA5DE4B68').StackResourceDetail.PhysicalResourceId;
 
+  // The prod site distribution's name, once its stack has one (aliases of anything else are not done).
+  const siteDomain = () => {
+    try {
+      return aws('cloudformation', 'describe-stacks', '--stack-name', 'marble3-prod-website').Stacks[0].Outputs?.find((o) => o.OutputKey === 'SiteDomain')?.OutputValue;
+    } catch (e) {
+      if (/does not exist/.test(String(e.stderr))) return undefined;
+      throw e;
+    }
+  };
   const read = () => {
     const owned = aws('cloudformation', 'describe-stack-resources', '--stack-name', STACK).StackResources.map((r) => r.LogicalResourceId);
     const records = aws('route53', 'list-resource-record-sets', '--hosted-zone-id', zoneId, '--start-record-name', WWW, '--max-items', '20').ResourceRecordSets.filter((r) => r.Name === WWW);
     const retained = owned.includes(LOGICAL.cname) && retainedIn(aws('cloudformation', 'get-template', '--stack-name', STACK, '--template-stage', 'Original').TemplateBody, LOGICAL.cname);
-    return { owned, records, retained };
+    return { owned, records, retained, siteDomain: siteDomain() };
   };
   function change(batch) {
     work ??= mkdtempSync(join(tmpdir(), 'marble3-www-'));
@@ -240,7 +262,12 @@ async function main(args) {
     if (!same(v4, PAGES_A) || !same(v6.map((ip) => ip.toLowerCase()), PAGES_AAAA)) throw new Error(`${PAGES_HOST} resolves to ${v4} ${v6}, not the addresses the records would hold`);
     const roomOutput = aws('cloudformation', 'describe-stacks', '--region', ROOM_REGION, '--stack-name', ROOM_STACK).Stacks[0].Outputs.find((o) => o.OutputKey === 'PublicIp')?.OutputValue;
     const room = aws('route53', 'list-resource-record-sets', '--hosted-zone-id', zoneId, '--start-record-name', ROOM, '--start-record-type', 'A', '--max-items', '1').ResourceRecordSets[0];
-    if (room?.Name !== ROOM || room.Type !== 'A' || !same(values(room), [roomOutput])) throw new Error(`room.marble3.dev is [${room ? values(room) : 'none'}] but ${ROOM_STACK} says ${roomOutput}: a deploy would change it, so not migrating`);
+    // As the stack writes it (dns-stack.ts): one address, 5 minutes, simple routing.
+    if (!/^[0-9.]+$/.test(roomOutput ?? '') || room?.Name !== ROOM || room.Type !== 'A' || Number(room.TTL) !== TTL || room.SetIdentifier || room.AliasTarget || !same(values(room), [roomOutput])) {
+      throw new Error(`room.marble3.dev is [${room ? `${values(room)} TTL ${room.TTL}` : 'none'}] but the stack would write ${roomOutput} TTL ${TTL}: a deploy would change it, so not migrating`);
+    }
+    // The deploys of this run synthesize with exactly the address checked here.
+    env.MARBLE3_ROOM_ADDRESS = roomOutput;
   }
   // `--plan` too, so that it says whether a run would be refused (it reads, it changes nothing).
   await preflight();

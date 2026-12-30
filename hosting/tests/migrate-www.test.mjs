@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { LOGICAL, MIGRATION_SET, PAGES_A, PAGES_AAAA, STACK_SET, WWW, cleanupBatch, nextStep, parseArgs, retainedIn, swapBatch, unswapBatch } from '../migrate-www.mjs';
+import { LOGICAL, MIGRATION_SET, PAGES_A, PAGES_AAAA, STACK_SET, WWW, cleanupBatch, nextStep, parseArgs, retainedIn, settled, swapBatch, unswapBatch } from '../migrate-www.mjs';
 import { STAGES, siteOrigin } from '../stages.mjs';
 
 const rr = (Type, values, extra = {}) => ({ Name: WWW, Type, TTL: 300, ResourceRecords: values.map((Value) => ({ Value })), ...extra });
@@ -24,7 +24,7 @@ describe('nextStep: from what the stack and the zone hold', () => {
     ['adopted: both sets answer, the same addresses', { owned: held, records: [...migration, ...stackSet] }, 'cleanup'],
     ['cleaned up', { owned: held, records: stackSet }, 'done'],
     // After `hosting/deploy dns cloudfront`, still done: the values are the stack's business.
-    ['on CloudFront', { owned: held, records: aliasSet() }, 'done'],
+    ['on CloudFront', { owned: held, records: aliasSet(), siteDomain: 'd111.cloudfront.net' }, 'done'],
   ])('%s → %s', (_name, state, want) => expect(nextStep({ retained: false, ...state })).toBe(want));
 
   it.each([
@@ -48,10 +48,18 @@ describe('nextStep: from what the stack and the zone hold', () => {
     ['the stack\'s set drifted after the migration', { owned: held, records: set(STACK_SET, ['192.0.2.1']) }],
     ['the stack\'s set at weight 0', { owned: held, records: stackSet.map((r) => ({ ...r, Weight: 0 })) }],
     ['the stack\'s set aliasing something else', { owned: held, records: aliasSet('example.s3-website.amazonaws.com.') }],
-    ['one Pages set and one alias', { owned: held, records: [stackSet[0], aliasSet()[1]] }],
+    ['one Pages set and one alias', { owned: held, records: [stackSet[0], aliasSet()[1]], siteDomain: 'd111.cloudfront.net' }],
+    ['aliases of another distribution than prod\'s', { owned: held, records: aliasSet('d999.cloudfront.net.'), siteDomain: 'd111.cloudfront.net' }],
+    ['aliases while there is no prod distribution', { owned: held, records: aliasSet() }],
+    ['aliases evaluating target health', { owned: held, records: aliasSet().map((r) => ({ ...r, AliasTarget: { ...r.AliasTarget, EvaluateTargetHealth: true } })), siteDomain: 'd111.cloudfront.net' }],
     ['a migration set with a health check', { owned: others, records: migration.map((r) => ({ ...r, HealthCheckId: 'h' })) }],
     ['both CNAME and records held', { owned: [...others, LOGICAL.cname, LOGICAL.a, LOGICAL.aaaa], records: [cname] }],
   ])('stops on %s', (_name, state) => expect(() => nextStep({ retained: false, ...state })).toThrow());
+});
+
+describe('settled: the stack states a step may start from', () => {
+  it.each(['CREATE_COMPLETE', 'UPDATE_COMPLETE', 'IMPORT_COMPLETE', 'UPDATE_ROLLBACK_COMPLETE'])('%s', (st) => expect(settled(st)).toBe(true));
+  it.each(['UPDATE_IN_PROGRESS', 'UPDATE_ROLLBACK_FAILED', 'UPDATE_ROLLBACK_IN_PROGRESS', 'ROLLBACK_COMPLETE', 'DELETE_COMPLETE', 'UPDATE_COMPLETE_CLEANUP_IN_PROGRESS'])('not %s', (st) => expect(settled(st)).toBe(false));
 });
 
 describe('parseArgs: no option, or exactly one known', () => {

@@ -45,7 +45,8 @@ output() {
 cdk_() {
   local site="$1"; shift
   local room context=()
-  room="$(aws cloudformation describe-stacks --region "$ROOM_REGION" --stack-name "$ROOM_STACK" --query "Stacks[0].Outputs[?OutputKey=='PublicIp'].OutputValue" --output text)"
+  # migrate-www passes the address it has just checked against the zone, so its deploys change www alone.
+  room="${MARBLE3_ROOM_ADDRESS:-$(aws cloudformation describe-stacks --region "$ROOM_REGION" --stack-name "$ROOM_STACK" --query "Stacks[0].Outputs[?OutputKey=='PublicIp'].OutputValue" --output text)}"
   [[ "$room" =~ ^[0-9.]+$ ]] || die "no address for the room in $ROOM_STACK"
   context=(-c "roomAddress=$room" -c "site=$site")
   if [ "$site" = cloudfront ]; then
