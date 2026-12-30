@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { LOGICAL, MIGRATION_SET, PAGES_A, PAGES_AAAA, STACK_SET, WWW, cleanupBatch, nextStep, retainedIn, swapBatch, unswapBatch } from '../migrate-www.mjs';
+import { LOGICAL, MIGRATION_SET, PAGES_A, PAGES_AAAA, STACK_SET, WWW, cleanupBatch, nextStep, parseArgs, retainedIn, swapBatch, unswapBatch } from '../migrate-www.mjs';
 import { STAGES, siteOrigin } from '../stages.mjs';
 
 const rr = (Type, values, extra = {}) => ({ Name: WWW, Type, TTL: 300, ResourceRecords: values.map((Value) => ({ Value })), ...extra });
@@ -38,8 +38,19 @@ describe('nextStep: from what the stack and the zone hold', () => {
     ['records held the zone lacks', { owned: held, records: [cname] }],
     ['the stack\'s set without the stack holding it', { owned: others, records: stackSet }],
     ['the migration set while the stack holds records', { owned: held, records: migration }],
+    // Cleanup deletes the migration's sets: only when the stack's answer exactly what they do.
+    ['the stack\'s set drifted from Pages before cleanup', { owned: held, records: [...migration, ...set(STACK_SET, ['192.0.2.1'])] }],
+    ['the stack\'s set with another weight before cleanup', { owned: held, records: [...migration, ...stackSet.map((r) => ({ ...r, Weight: 0 }))] }],
+    ['the stack\'s set as an alias before cleanup', { owned: held, records: [...migration, ...stackSet.map((r) => ({ Name: r.Name, Type: r.Type, SetIdentifier: STACK_SET, Weight: 1, AliasTarget: {} }))] }],
+    ['a migration set with another TTL', { owned: others, records: migration.map((r) => ({ ...r, TTL: 60 })) }],
+    ['a migration set with a health check', { owned: others, records: migration.map((r) => ({ ...r, HealthCheckId: 'h' })) }],
     ['both CNAME and records held', { owned: [...others, LOGICAL.cname, LOGICAL.a, LOGICAL.aaaa], records: [cname] }],
   ])('stops on %s', (_name, state) => expect(() => nextStep({ retained: false, ...state })).toThrow());
+});
+
+describe('parseArgs: no option, or exactly one known', () => {
+  it.each([[[], 'run'], [['--plan'], 'plan'], [['--state'], 'state'], [['--unswap'], 'unswap']])('%j → %s', (args, want) => expect(parseArgs(args)).toBe(want));
+  it.each([[['--plna']], [['--unswap', '--plan']], [['--plan', '--plan']], [['plan']], [['--force']]])('refuses %j', (args) => expect(() => parseArgs(args)).toThrow(/usage/));
 });
 
 describe('retainedIn: the deployed template', () => {

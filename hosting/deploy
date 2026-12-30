@@ -61,29 +61,13 @@ site_url() {
     *) echo "https://$(output "$(stack "$1")" SiteDomain)" ;;
   esac
 }
-# The guards below fail closed: an AWS error stops the command, it never reads as "fine".
-# The zone stack's logical ids, or nothing when the stack does not exist yet.
-dns_resources() {
-  local out
-  if ! out="$(aws cloudformation describe-stack-resources --stack-name marble3-prod-dns --query 'StackResources[].LogicalResourceId' --output text 2>&1)"; then
-    [[ "$out" == *"does not exist"* ]] && return 0
-    die "cannot read marble3-prod-dns: $out"
-  fi
-  echo "$out"
-}
-# The zone stack exists but does not hold the www A/AAAA records: `migrate-www` has not finished.
-www_unmigrated() {
-  local ids
-  ids="$(dns_resources)" || exit 1
-  [ -n "$ids" ] && ! grep -qw WwwA1EFC0D36 <<<"$ids"
-}
-# www answers with a CNAME in the zone, which a CA's CAA lookup follows.
-www_is_cname() {
-  local zone found
-  zone="$(aws cloudformation describe-stack-resource --stack-name marble3-prod-dns --logical-resource-id ZoneA5DE4B68 --query StackResourceDetail.PhysicalResourceId --output text)" || die "cannot read the zone of marble3-prod-dns"
-  [[ "$zone" =~ ^Z[A-Z0-9]+$ ]] || die "no zone id in marble3-prod-dns: $zone"
-  found="$(aws route53 list-resource-record-sets --hosted-zone-id "$zone" --query "ResourceRecordSets[?Name=='www.marble3.dev.' && Type=='CNAME'].Name" --output text)" || die "cannot list the marble3.dev zone"
-  [ -n "$found" ] && [ "$found" != None ]
+# Where www is in `migrate-www` (`done`, the next step, or `no-stack`), as migrate-www.mjs reads
+# the stack and the zone. It fails, and so does every command that asks, on a state it does not
+# know or on any AWS error: the guards never read a failure as "fine".
+www_state() {
+  local state
+  state="$(node "$hosting/migrate-www.mjs" --state)" || die "cannot tell where www is (hosting/deploy migrate-www --plan says why)"
+  echo "$state"
 }
 # The records the site's zone must answer, compared between two servers. www is A/AAAA after
 # `migrate-www`; before it, Route 53 answers a CNAME where a resolver answers the addresses.
@@ -121,9 +105,10 @@ case "${1:-}" in
     stage="${2:-}"
     [ "$stage" = preview ] || [ "$stage" = staging ] || [ "$stage" = website ] || die "infra preview|staging|website"
     # ACM's CAA lookup follows a CNAME, and github.io's CAA does not name Amazon.
+    # ACM certifies www only once it is no CNAME, and the stack's records alone answer for it.
     if [ "$stage" = website ]; then
-      cname="$(www_is_cname && echo yes || echo no)"
-      [ "$cname" = no ] || die "www is a CNAME in the zone, which ACM cannot certify (or the zone could not be read): hosting/deploy migrate-www first"
+      state="$(www_state)" || exit 1
+      [ "$state" = done ] || die "www is at '$state', not done: hosting/deploy migrate-www first"
     fi
     cdk_ pages deploy --exclusively "$(stack "$stage")" --require-approval never
     # The catalogue exists from the start, empty, so /games is never the docs' 404.
@@ -133,9 +118,10 @@ case "${1:-}" in
     account
     site="${2:-}"
     [ "$site" = pages ] || [ "$site" = cloudfront ] || die "dns pages|cloudfront"
-    # The deploy would create www A/AAAA beside the CNAME (or the unheld records), which Route 53 refuses.
-    unmigrated="$(www_unmigrated && echo yes || echo no)"
-    [ "$unmigrated" = no ] || die "the stack does not hold www's A/AAAA records yet (or could not be read): hosting/deploy migrate-www first"
+    # Before migrate-www is done the deploy would fail (A/AAAA beside the CNAME) or, between adopt and
+    # cleanup, point the stack's www set elsewhere while the migration's still answers Pages.
+    state="$(www_state)" || exit 1
+    [ "$state" = done ] || [ "$state" = no-stack ] || die "www is at '$state', not done: hosting/deploy migrate-www first"
 
     cdk_ "$site" deploy --exclusively marble3-prod-dns --require-approval never
     echo "Name servers for marble3.dev (GoDaddy → Domain → Nameservers → custom):"

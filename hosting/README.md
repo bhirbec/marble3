@@ -128,9 +128,11 @@ www on Pages after the move, with a second certificate and the same CAA failure 
       same addresses, beside them), `cleanup` (one atomic batch: DELETE the `migrate-www` sets as
       listed). www answers throughout, with the same addresses. Then `hosting/deploy diff dns pages`
       shows no change, and `hosting/deploy zone-check` prints `same` for www once resolvers'
-      5 minutes are past. `hosting/deploy dns` refuses to run until the stack holds the records,
-      and `infra website` while www is a CNAME in the zone; both refuse too if they cannot read
-      the stack or the zone.
+      5 minutes are past. `hosting/deploy dns` and `infra website` ask `migrate-www.mjs --state`
+      first and refuse unless it says `done` (`dns` also when there is no zone stack yet); a state
+      it does not know, or any AWS error, is a refusal. Each step that changes www first checks
+      that the apex A and AAAA are still Pages' and that bhirbec.github.io resolves to exactly
+      them; `--plan` and `--state` change nothing, and any other option is refused.
       *Undo:* before `swap`, nothing visible has changed. Between `swap` and `adopt`,
       `hosting/deploy migrate-www --unswap` puts the CNAME back, atomically, and only if the
       `migrate-www` sets still hold exactly Pages' addresses. If `adopt` fails, CloudFormation rolls
@@ -144,7 +146,8 @@ www on Pages after the move, with a second certificate and the same CAA failure 
       `hosting/deploy check prod --resolve`, which asks CloudFront for `https://marble3.dev`
       itself, certificate included, while DNS still points at GitHub. *Undo:* nothing is visible yet.
 4. **The site moves.** `hosting/deploy diff dns cloudfront`, then `hosting/deploy dns cloudfront`:
-   apex and www A/AAAA become aliases of the distribution, in place (TTL 5 minutes). Then
+   apex and www A/AAAA become aliases of the distribution, in place (the 5-minute TTL of the Pages
+   records is what resolvers may still hold; an alias has its target's). Then
    `hosting/deploy check prod`. Set the repository variable `AWS_WEBSITE_DEPLOY_ROLE` to the
    stack's `GitHubDeployRoleArn` so every push to main releases here as well as to Pages.
    *Undo:* `hosting/deploy dns pages`; GitHub Pages has kept deploying and still has the custom
