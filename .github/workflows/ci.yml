@@ -28,6 +28,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             website/package-lock.json
+            hosting/aws/package-lock.json
       # The prepare script builds dist/, so the install is the package's build check too.
       - run: npm ci
       - run: npm run typecheck
@@ -35,3 +36,7 @@ jobs:
       - run: npm test
       - run: npm ci && npm run typecheck && npm run build
         working-directory: website
+      # The build the AWS distribution would serve differently from GitHub Pages is refused here.
+      - run: node hosting/check-build.mjs website/.vitepress/dist
+      - run: npm ci && npm run typecheck
+        working-directory: hosting/aws

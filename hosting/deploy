@@ -1,0 +1,145 @@
+#!/bin/bash
+# Puts marble3.dev on S3 and CloudFront, in the `marble3` AWS account. See README.md beside this file.
+#
+#   hosting/deploy diff <preview|website|dns> [pages|cloudfront]   what infra would change (changes nothing)
+#   hosting/deploy infra <preview|website>     create or update a stage's buckets and distributions
+#   hosting/deploy dns <pages|cloudfront>      the marble3.dev zone, its site records on GitHub Pages or CloudFront
+#   hosting/deploy zone-check                  does Route 53 answer what the public DNS answers today
+#   hosting/deploy release <preview|prod>      upload website/.vitepress/dist and invalidate
+#   hosting/deploy check <preview|prod> [--resolve] [--game <slug>]   route, asset and HTTPS checks
+#   hosting/deploy status                      the stages' outputs
+#   hosting/deploy destroy preview             empty the preview's buckets and delete its stack
+set -euo pipefail
+
+export AWS_REGION=us-east-1 AWS_PAGER=""
+# GitHub Actions brings the deploy role's credentials; anywhere else, the marble3 profile.
+[ -n "${GITHUB_ACTIONS:-}" ] || export AWS_PROFILE="${AWS_PROFILE:-marble3}"
+hosting="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$hosting/.." && pwd)"
+build="$root/website/.vitepress/dist"
+ROOM_STACK=marble3-prod-room ROOM_REGION=us-west-2
+
+die() { echo "deploy: $*" >&2; exit 1; }
+
+# Refuses any account but Marble3's, told by its alias. In GitHub Actions the role is the check.
+account() {
+  [ -n "${GITHUB_ACTIONS:-}" ] && return 0
+  local alias
+  alias="$(aws iam list-account-aliases --query 'AccountAliases[0]' --output text)"
+  [ "$alias" = marble3 ] || die "credentials are for the account '$alias', not 'marble3'"
+}
+stack() {
+  case "$1" in
+    preview) echo marble3-preview-website ;;
+    prod | website) echo marble3-prod-website ;;
+    dns) echo marble3-prod-dns ;;
+    *) die "no stage '$1'" ;;
+  esac
+}
+output() {
+  aws cloudformation describe-stacks --stack-name "$1" --query "Stacks[0].Outputs[?OutputKey=='$2'].OutputValue" --output text
+}
+# The context every synth needs: the room's address from marble-pro's stack, and where the site records point.
+cdk_() {
+  local site="$1"; shift
+  local room context=()
+  room="$(aws cloudformation describe-stacks --region "$ROOM_REGION" --stack-name "$ROOM_STACK" --query "Stacks[0].Outputs[?OutputKey=='PublicIp'].OutputValue" --output text)"
+  [[ "$room" =~ ^[0-9.]+$ ]] || die "no address for the room in $ROOM_STACK"
+  context=(-c "roomAddress=$room" -c "site=$site")
+  if [ "$site" = cloudfront ]; then
+    context+=(-c "siteDistributionId=$(output marble3-prod-website SiteDistributionId)" -c "siteDomain=$(output marble3-prod-website SiteDomain)")
+  fi
+  (cd "$hosting/aws" && npm ci --no-audit --no-fund >/dev/null && npx cdk "$@" "${context[@]}")
+}
+# The records the site's zone must answer, compared between two servers.
+ZONE_NAMES=(marble3.dev/A marble3.dev/AAAA marble3.dev/TXT www.marble3.dev/CNAME room.marble3.dev/A _dmarc.marble3.dev/TXT _github-pages-challenge-bhirbec.marble3.dev/TXT _domainconnect.marble3.dev/CNAME)
+
+release() {
+  local stage="$1" bucket distribution name unhashed=() asis=()
+  [ -f "$build/index.html" ] || die "no build: cd website && npm run build"
+  node "$hosting/check-build.mjs" "$build"
+  bucket="$(output "$(stack "$stage")" SiteBucket)"
+  distribution="$(output "$(stack "$stage")" SiteDistributionId)"
+  # website/public/assets is copied as it is, unhashed: only the rest of assets/ is cached for good.
+  for entry in "$root"/website/public/assets/*; do
+    name="$(basename "$entry")"
+    unhashed+=(--exclude "$name" --exclude "$name/*")
+    asis+=(--include "assets/$name" --include "assets/$name/*")
+  done
+  # The hashed files first, and never deleted: a page already open still asks for its own.
+  aws s3 sync --only-show-errors "$build/assets" "s3://$bucket/assets" ${unhashed[@]+"${unhashed[@]}"} --cache-control 'public, max-age=31536000, immutable'
+  # Then the pages, which name them, and every other file; what the build no longer has goes.
+  aws s3 sync --only-show-errors "$build" "s3://$bucket" --delete --exclude 'assets/*' ${asis[@]+"${asis[@]}"} --cache-control 'public, max-age=300'
+  aws cloudfront create-invalidation --distribution-id "$distribution" --paths '/*' --query Invalidation.Id --output text
+  echo "released $(git -C "$root" rev-parse --short HEAD) to $stage: https://$(output "$(stack "$stage")" SiteDomain)"
+}
+
+case "${1:-}" in
+  diff)
+    account
+    kind="${2:-}"
+    # Templates compared as they are: without the flag CDK creates a change set to do it.
+    cdk_ "${3:-pages}" diff --no-change-set "$(stack "$kind")"
+    ;;
+  infra)
+    account
+    stage="${2:-}"
+    [ "$stage" = preview ] || [ "$stage" = website ] || die "infra preview|website"
+    cdk_ pages deploy --exclusively "$(stack "$stage")" --require-approval never
+    # The catalogue exists from the start, empty, so /games is never the docs' 404.
+    node "$hosting/publish.mjs" "${stage/website/prod}" catalogue
+    ;;
+  dns)
+    account
+    site="${2:-}"
+    [ "$site" = pages ] || [ "$site" = cloudfront ] || die "dns pages|cloudfront"
+    cdk_ "$site" deploy --exclusively marble3-prod-dns --require-approval never
+    echo "Name servers for marble3.dev (GoDaddy → Domain → Nameservers → custom):"
+    output marble3-prod-dns NameServers | tr ',' '\n'
+    ;;
+  zone-check)
+    ns="$(output marble3-prod-dns NameServers | cut -d, -f1)"
+    bad=0
+    for entry in "${ZONE_NAMES[@]}"; do
+      name="${entry%/*}" type="${entry#*/}"
+      public="$(dig +short "$name" "$type" @1.1.1.1 | sort | tr '\n' ' ')"
+      route53="$(dig +short +norec "$name" "$type" "@$ns" | sort | tr '\n' ' ')"
+      if [ "$public" = "$route53" ]; then echo "same      $type $name: $public"; else echo "DIFFERENT $type $name: public [$public] route53 [$route53]"; bad=1; fi
+    done
+    exit "$bad"
+    ;;
+  release)
+    account
+    [ "${2:-}" = preview ] || [ "${2:-}" = prod ] || die "release preview|prod"
+    release "$2"
+    ;;
+  check)
+    stage="${2:-}"
+    shift 2 || die "check preview|prod"
+    s="$(stack "$stage")"
+    site="https://$(output "$s" SiteDomain)"
+    resolve=()
+    [ "$stage" = prod ] && site=https://marble3.dev
+    # Prod before the DNS moves: ask CloudFront for marble3.dev itself, certificate and all.
+    if [ "${1:-}" = --resolve ]; then resolve=(--resolve "$(output "$s" SiteDomain)"); shift; fi
+    node "$hosting/check.mjs" --site "$site" --play "$(output "$s" PlayOrigin)" --build "$build" ${resolve[@]+"${resolve[@]}"} "$@"
+    ;;
+  status)
+    account
+    for s in marble3-prod-dns marble3-prod-website marble3-preview-website; do
+      echo "$s:"
+      aws cloudformation describe-stacks --stack-name "$s" --query 'Stacks[0].Outputs[].[OutputKey,OutputValue]' --output text 2>/dev/null | sed 's/^/  /' || echo "  (not deployed)"
+    done
+    ;;
+  destroy)
+    account
+    [ "${2:-}" = preview ] || die "only the preview can be destroyed from here"
+    for key in SiteBucket GamesBucket; do aws s3 rm --only-show-errors --recursive "s3://$(output marble3-preview-website "$key")"; done
+    aws cloudformation delete-stack --stack-name marble3-preview-website
+    aws cloudformation wait stack-delete-complete --stack-name marble3-preview-website
+    ;;
+  *)
+    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    exit 1
+    ;;
+esac
