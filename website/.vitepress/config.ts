@@ -74,7 +74,7 @@ export default defineConfig({
   description,
   // Dark unless the visitor's browser has a saved choice (the toggle keeps writing it).
   appearance: 'dark',
-  // GitHub Pages serves /guide/x from guide/x.html.
+  // Whatever serves the build must answer /guide/x with guide/x.html, as marble3.dev's host does.
   cleanUrls: true,
   // demos/README.md documents the example contract for contributors, on GitHub; /examples/ is the page.
   srcExclude: ['demos/**'],
