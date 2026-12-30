@@ -21,7 +21,8 @@ const site =
   on === 'cloudfront'
     ? { on, distributionId: app.node.getContext('siteDistributionId'), domainName: app.node.getContext('siteDomain') }
     : { on: 'pages' as const };
-const dns = new DnsStack(app, 'marble3-prod-dns', { env, synthesizer: synthesizer(), site, roomAddress: app.node.getContext('roomAddress') });
+const dns = new DnsStack(app, 'marble3-prod-dns', { env, synthesizer: synthesizer(), site, roomAddress: app.node.getContext('roomAddress'), www: app.node.tryGetContext('www') });
 new WebsiteStack(app, 'marble3-prod-website', { env, synthesizer: synthesizer(), stage: 'prod', zone: dns.zone });
+new WebsiteStack(app, 'marble3-staging-website', { env, synthesizer: synthesizer(), stage: 'staging', zone: dns.zone });
 new WebsiteStack(app, 'marble3-preview-website', { env, synthesizer: synthesizer(), stage: 'preview' });
 cdk.Tags.of(app).add('Project', 'marble3');

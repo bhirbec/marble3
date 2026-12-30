@@ -5,6 +5,11 @@ What the creator app (engine.marble3.dev, a later ticket) must do to put a singl
 code; `publish.mjs` is a reference implementation of the steps. The docs are never rebuilt for a
 game.
 
+Staging is the same contract at `https://staging.marble3.dev` (stack `marble3-staging-website`):
+its own buckets, play origin and `PublisherPolicyArn`, and a play origin that only staging's pages
+may frame. A publisher for staging is configured with staging's outputs, never prod's; nothing
+below differs but the origin.
+
 ## URLs
 
 | URL | What | Object |
