@@ -10,6 +10,7 @@ const cname = rr('CNAME', ['bhirbec.github.io']);
 const set = (id, a = PAGES_A, aaaa = PAGES_AAAA) => [rr('A', a, { SetIdentifier: id, Weight: 1 }), rr('AAAA', aaaa, { SetIdentifier: id, Weight: 1 })];
 const migration = set(MIGRATION_SET);
 const stackSet = set(STACK_SET);
+const aliasSet = (DNSName = 'd111.cloudfront.net.', extra = {}) => ['A', 'AAAA'].map((Type) => ({ Name: WWW, Type, SetIdentifier: STACK_SET, Weight: 1, AliasTarget: { HostedZoneId: 'Z2FDTNDATAQYW2', DNSName, EvaluateTargetHealth: false }, ...extra }));
 const others = ['ZoneA5DE4B68', 'ApexACFD474A9', 'ApexAAAA29467A76', 'Room4AB29A70', 'CDKMetadata'];
 const held = [...others, LOGICAL.a, LOGICAL.aaaa];
 
@@ -23,7 +24,7 @@ describe('nextStep: from what the stack and the zone hold', () => {
     ['adopted: both sets answer, the same addresses', { owned: held, records: [...migration, ...stackSet] }, 'cleanup'],
     ['cleaned up', { owned: held, records: stackSet }, 'done'],
     // After `hosting/deploy dns cloudfront`, still done: the values are the stack's business.
-    ['on CloudFront', { owned: held, records: [{ Name: WWW, Type: 'A', SetIdentifier: STACK_SET, Weight: 1, AliasTarget: {} }, { Name: WWW, Type: 'AAAA', SetIdentifier: STACK_SET, Weight: 1, AliasTarget: {} }] }, 'done'],
+    ['on CloudFront', { owned: held, records: aliasSet() }, 'done'],
   ])('%s → %s', (_name, state, want) => expect(nextStep({ retained: false, ...state })).toBe(want));
 
   it.each([
@@ -43,6 +44,11 @@ describe('nextStep: from what the stack and the zone hold', () => {
     ['the stack\'s set with another weight before cleanup', { owned: held, records: [...migration, ...stackSet.map((r) => ({ ...r, Weight: 0 }))] }],
     ['the stack\'s set as an alias before cleanup', { owned: held, records: [...migration, ...stackSet.map((r) => ({ Name: r.Name, Type: r.Type, SetIdentifier: STACK_SET, Weight: 1, AliasTarget: {} }))] }],
     ['a migration set with another TTL', { owned: others, records: migration.map((r) => ({ ...r, TTL: 60 })) }],
+    // done only for the stack's sets as it writes them.
+    ['the stack\'s set drifted after the migration', { owned: held, records: set(STACK_SET, ['192.0.2.1']) }],
+    ['the stack\'s set at weight 0', { owned: held, records: stackSet.map((r) => ({ ...r, Weight: 0 })) }],
+    ['the stack\'s set aliasing something else', { owned: held, records: aliasSet('example.s3-website.amazonaws.com.') }],
+    ['one Pages set and one alias', { owned: held, records: [stackSet[0], aliasSet()[1]] }],
     ['a migration set with a health check', { owned: others, records: migration.map((r) => ({ ...r, HealthCheckId: 'h' })) }],
     ['both CNAME and records held', { owned: [...others, LOGICAL.cname, LOGICAL.a, LOGICAL.aaaa], records: [cname] }],
   ])('stops on %s', (_name, state) => expect(() => nextStep({ retained: false, ...state })).toThrow());

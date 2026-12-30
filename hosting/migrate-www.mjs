@@ -24,7 +24,7 @@
 // is finished by running it again; anything it does not recognise stops it before a change.
 //
 //   node hosting/migrate-www.mjs            what it would do next, then does every step
-//   node hosting/migrate-www.mjs --plan     what it would do next, and nothing else
+//   node hosting/migrate-www.mjs --plan     what it would do next, and whether its checks pass; no change
 //   node hosting/migrate-www.mjs --unswap   back to the CNAME, only between swap and adopt
 //   node hosting/migrate-www.mjs --state    the state alone (`done`, a step, or `no-stack`), for
 //                                           hosting/deploy's guards; exits 1 on a state it does not know
@@ -47,6 +47,10 @@ export const LOGICAL = { cname: 'Www4AF92A2E', a: 'WwwA1EFC0D36', aaaa: 'WwwAAAA
 export const STACK_SET = 'www';
 export const MIGRATION_SET = 'migrate-www';
 const TTL = 300;
+/** The room, whose record the zone stack also holds (read from marble-pro's stack, as hosting/deploy does). */
+const ROOM = 'room.marble3.dev.';
+const ROOM_STACK = 'marble3-prod-room';
+const ROOM_REGION = 'us-west-2';
 
 const sorted = (xs) => [...xs].sort();
 const same = (xs, ys) => JSON.stringify(sorted(xs)) === JSON.stringify(sorted(ys));
@@ -54,6 +58,9 @@ const values = (rrset) => (rrset.ResourceRecords ?? []).map((r) => r.Value.repla
 const isPages = (r) => Boolean(r) && !r.AliasTarget && same(values(r), r.Type === 'A' ? PAGES_A : PAGES_AAAA);
 /** A weighted set as this migration or the stack writes it on Pages: Pages' addresses, weight 1, 5 minutes. */
 const isPagesSet = (r) => isPages(r) && r.Weight === 1 && Number(r.TTL) === TTL && !r.HealthCheckId;
+
+/** A weighted set as the stack writes it on CloudFront: an alias of a distribution, weight 1. */
+const isCloudFrontSet = (r) => Boolean(r?.AliasTarget) && /\.cloudfront\.net\.?$/.test(r.AliasTarget.DNSName ?? '') && r.Weight === 1 && !r.ResourceRecords?.length && !r.HealthCheckId;
 
 /** The arguments: none, or exactly one of these. Anything else stops before any change. */
 export function parseArgs(args) {
@@ -125,8 +132,13 @@ export function nextStep({ owned, records, retained }) {
     setIsPages(STACK_SET);
     return 'cleanup';
   }
-  // The stack's own sets, whatever they point at (after `hosting/deploy dns cloudfront`, aliases).
-  if (keys === STACK_KEYS && holdsRecords) return 'done';
+  // The stack's own sets, as it writes them: on Pages, or (after `hosting/deploy dns cloudfront`)
+  // aliases of a CloudFront distribution, weight 1 either way.
+  if (keys === STACK_KEYS && holdsRecords) {
+    const ours = [by[`A/${STACK_SET}`], by[`AAAA/${STACK_SET}`]];
+    if (ours.every(isPagesSet) || ours.every(isCloudFrontSet)) return 'done';
+    throw new Error(`the stack's www sets are neither GitHub Pages' addresses nor CloudFront aliases at weight 1`);
+  }
   throw new Error(`www has records [${keys}] and the stack ${holdsRecords ? 'holds' : 'does not hold'} A/AAAA: not a state this migration makes`);
 }
 
@@ -177,7 +189,7 @@ async function main(args) {
   const env = { ...process.env, AWS_PROFILE: process.env.AWS_PROFILE ?? 'marble3', AWS_REGION: 'us-east-1', AWS_PAGER: '' };
   const aws = (...a) => JSON.parse(execFileSync('aws', [...a, '--output', 'json'], { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }) || 'null');
   const cdk = (...a) => execFileSync(join(hosting, 'deploy'), ['cdk', 'pages', ...a], { env, stdio: 'inherit' });
-  const work = mkdtempSync(join(tmpdir(), 'marble3-www-'));
+  let work;
 
   let stack;
   try {
@@ -197,6 +209,7 @@ async function main(args) {
     return { owned, records, retained };
   };
   function change(batch) {
+    work ??= mkdtempSync(join(tmpdir(), 'marble3-www-'));
     const file = join(work, 'batch.json');
     writeFileSync(file, JSON.stringify(batch, null, 2));
     console.log(JSON.stringify(batch, null, 2));
@@ -211,17 +224,27 @@ async function main(args) {
   if (mode === 'state') return console.log(firstStep);
   console.log(`www: [${keysOf(first.records) || 'none'}], stack holds [${first.owned.filter((id) => id.startsWith('Www'))}]: next ${firstStep}`);
   if (mode === 'unswap' && firstStep !== 'adopt') throw new Error(`--unswap is only for between swap and adopt, and www is at ${firstStep}`);
-  if (firstStep === 'done' || mode === 'plan') return;
+  if (firstStep === 'done') return;
 
   // Every step changes www on the premise that the site is on GitHub Pages: the apex A and AAAA
-  // must still be Pages' addresses, and bhirbec.github.io must resolve to exactly them.
-  const apex = aws('route53', 'list-resource-record-sets', '--hosted-zone-id', zoneId, '--start-record-name', 'marble3.dev.', '--start-record-type', 'A', '--max-items', '2').ResourceRecordSets;
-  const apexOf = (type) => apex.find((r) => r.Name === 'marble3.dev.' && r.Type === type);
-  if (!isPages(apexOf('A')) || !isPages(apexOf('AAAA'))) throw new Error('marble3.dev is not on GitHub Pages: migrate www before `hosting/deploy dns cloudfront`');
+  // must still be Pages' addresses, and bhirbec.github.io must resolve to exactly them. And a
+  // deploy here must change www alone: the room's address it is given must be the zone's already.
+  // Checked again before each step, as a step can take minutes.
   const resolver = new Resolver();
   resolver.setServers(['1.1.1.1', '8.8.8.8']);
-  const [v4, v6] = await Promise.all([resolver.resolve4(PAGES_HOST), resolver.resolve6(PAGES_HOST)]);
-  if (!same(v4, PAGES_A) || !same(v6.map((ip) => ip.toLowerCase()), PAGES_AAAA)) throw new Error(`${PAGES_HOST} resolves to ${v4} ${v6}, not the addresses the records would hold`);
+  async function preflight() {
+    const apex = aws('route53', 'list-resource-record-sets', '--hosted-zone-id', zoneId, '--start-record-name', 'marble3.dev.', '--start-record-type', 'A', '--max-items', '2').ResourceRecordSets;
+    const apexOf = (type) => apex.find((r) => r.Name === 'marble3.dev.' && r.Type === type);
+    if (!isPages(apexOf('A')) || !isPages(apexOf('AAAA'))) throw new Error('marble3.dev is not on GitHub Pages: migrate www before `hosting/deploy dns cloudfront`');
+    const [v4, v6] = await Promise.all([resolver.resolve4(PAGES_HOST), resolver.resolve6(PAGES_HOST)]);
+    if (!same(v4, PAGES_A) || !same(v6.map((ip) => ip.toLowerCase()), PAGES_AAAA)) throw new Error(`${PAGES_HOST} resolves to ${v4} ${v6}, not the addresses the records would hold`);
+    const roomOutput = aws('cloudformation', 'describe-stacks', '--region', ROOM_REGION, '--stack-name', ROOM_STACK).Stacks[0].Outputs.find((o) => o.OutputKey === 'PublicIp')?.OutputValue;
+    const room = aws('route53', 'list-resource-record-sets', '--hosted-zone-id', zoneId, '--start-record-name', ROOM, '--start-record-type', 'A', '--max-items', '1').ResourceRecordSets[0];
+    if (room?.Name !== ROOM || room.Type !== 'A' || !same(values(room), [roomOutput])) throw new Error(`room.marble3.dev is [${room ? values(room) : 'none'}] but ${ROOM_STACK} says ${roomOutput}: a deploy would change it, so not migrating`);
+  }
+  // `--plan` too, so that it says whether a run would be refused (it reads, it changes nothing).
+  await preflight();
+  if (mode === 'plan') return console.log('preflight ok: the apex and bhirbec.github.io are Pages\' addresses, room is as its stack says');
 
   if (mode === 'unswap') {
     if ([LOGICAL.cname, LOGICAL.a, LOGICAL.aaaa].some((id) => first.owned.includes(id))) throw new Error('--unswap is only for while the stack holds no www record');
@@ -233,6 +256,7 @@ async function main(args) {
     const step = i ? nextStep(state) : firstStep;
     if (i) console.log(`www: [${keysOf(state.records) || 'none'}], stack holds [${state.owned.filter((id) => id.startsWith('Www'))}]: next ${step}`);
     if (step === 'done') return;
+    if (i) await preflight();
     if (step === 'retain') cdk('deploy', '--exclusively', STACK, '--require-approval', 'never', '-c', 'www=cname-retained');
     if (step === 'detach') {
       // Read again, just before: without Retain, this deploy would delete the CNAME.

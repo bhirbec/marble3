@@ -130,9 +130,11 @@ www on Pages after the move, with a second certificate and the same CAA failure 
       shows no change, and `hosting/deploy zone-check` prints `same` for www once resolvers'
       5 minutes are past. `hosting/deploy dns` and `infra website` ask `migrate-www.mjs --state`
       first and refuse unless it says `done` (`dns` also when there is no zone stack yet); a state
-      it does not know, or any AWS error, is a refusal. Each step that changes www first checks
-      that the apex A and AAAA are still Pages' and that bhirbec.github.io resolves to exactly
-      them; `--plan` and `--state` change nothing, and any other option is refused.
+      it does not know, or any AWS error, is a refusal. Before each step that changes anything it checks
+      again that the apex A and AAAA are still Pages', that bhirbec.github.io resolves to exactly
+      them, and that the zone's `room` record is the address marble-pro's stack gives (so a deploy
+      here changes www alone); `--plan` runs these checks too. `--plan` and `--state` change
+      nothing, and any other option is refused.
       *Undo:* before `swap`, nothing visible has changed. Between `swap` and `adopt`,
       `hosting/deploy migrate-www --unswap` puts the CNAME back, atomically, and only if the
       `migrate-www` sets still hold exactly Pages' addresses. If `adopt` fails, CloudFormation rolls
