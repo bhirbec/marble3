@@ -23,8 +23,8 @@ export interface DnsProps extends cdk.StackProps {
 
 /**
  * www as `migrate-www` walks it: `cname-retained` is the first deployment's CNAME, kept if the
- * stack lets go of it; `detached` the stack without any www record (the CNAME answers, then
- * the migration's own A and AAAA sets); `records` the stack with its weighted A and AAAA sets.
+ * stack lets go of it; `detached` the stack without any www record (the migration's own A and
+ * AAAA sets answer); `records` the stack with its weighted A and AAAA sets.
  */
 export type WwwPhase = 'records' | 'cname-retained' | 'detached';
 export const WWW_PHASES: readonly WwwPhase[] = ['records', 'cname-retained', 'detached'];

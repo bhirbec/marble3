@@ -17,7 +17,9 @@ const held = [...others, LOGICAL.a, LOGICAL.aaaa];
 describe('nextStep: from what the stack and the zone hold', () => {
   it.each([
     ['the first deployment', { owned: [...others, LOGICAL.cname], records: [cname], retained: false }, 'retain'],
-    ['the CNAME retained', { owned: [...others, LOGICAL.cname], records: [cname], retained: true }, 'detach'],
+    ['the CNAME retained', { owned: [...others, LOGICAL.cname], records: [cname], retained: true }, 'swap'],
+    ['swapped, the stack still naming the retained CNAME', { owned: [...others, LOGICAL.cname], records: migration, retained: true }, 'detach'],
+    // A stack that let go of the CNAME before the swap (an older order of these steps).
     ['the stack let go of it', { owned: others, records: [cname] }, 'swap'],
     ['a trailing dot on the CNAME', { owned: others, records: [rr('CNAME', ['bhirbec.github.io.'])] }, 'swap'],
     ['swapped: the migration set answers', { owned: others, records: migration }, 'adopt'],
@@ -31,6 +33,9 @@ describe('nextStep: from what the stack and the zone hold', () => {
     ['no www record at all', { owned: others, records: [] }],
     ['a CNAME somewhere else', { owned: others, records: [rr('CNAME', ['example.com'])] }],
     // The swap's DELETE names the CNAME as listed: anything but the simple CNAME stops before retain.
+    // Detach deletes the CNAME from the zone unless retained: it is not, so stop.
+    ['swapped, the stack naming the CNAME without Retain', { owned: [...others, LOGICAL.cname], records: migration, retained: false }],
+    ['the stack naming the CNAME, the zone some other records', { owned: [...others, LOGICAL.cname], records: stackSet, retained: true }],
     ['the stack CNAME with a health check', { owned: [...others, LOGICAL.cname], records: [{ ...cname, HealthCheckId: 'h' }] }],
     ['the stack CNAME with another TTL', { owned: [...others, LOGICAL.cname], records: [{ ...cname, TTL: 60 }] }],
     ['an unheld CNAME with a health check', { owned: others, records: [{ ...cname, HealthCheckId: 'h' }] }],

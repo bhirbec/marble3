@@ -7,16 +7,18 @@
 // (CAA_ERROR) while www was that CNAME. Records of its own end the lookup at marble3.dev, which
 // has no CAA.
 //
-// Why in five steps: CloudFormation cannot change a record's type in place, Route 53 refuses an
+// Why in these steps: CloudFormation cannot change a record's type in place, Route 53 refuses an
 // A record beside a CNAME, and CloudFormation cannot import a record set (AWS::Route53::RecordSet
 // is not on its import list). A plain deploy would fail, and two deploys (remove, then add) leave
 // www without an answer in between. The stack's www records are weighted (one set, weight 1,
 // answering as a simple record does), so a second set of the same name and type can stand beside
 // them for a while:
 //   retain   the stack's CNAME gets DeletionPolicy Retain (a deploy that changes no record)
-//   detach   the stack lets go of it; the CNAME stays and answers (a deploy, no record change)
 //   swap     one Route 53 change batch, atomic: delete the CNAME, create weighted A and AAAA
-//            of set `migrate-www` with Pages' addresses
+//            of set `migrate-www` with Pages' addresses. The first step Route 53 could refuse
+//            (its API reference and guide disagree on several values in one weighted set): if it
+//            does, nothing has changed but the Retain
+//   detach   the stack lets go of the CNAME it no longer has (a deploy; retained, so no Route 53 call)
 //   adopt    a deploy: the stack creates its own weighted A and AAAA (set `www`), the same
 //            addresses, beside them
 //   cleanup  one change batch, atomic: delete the `migrate-www` sets
@@ -25,7 +27,7 @@
 //
 //   node hosting/migrate-www.mjs            what it would do next, then does every step
 //   node hosting/migrate-www.mjs --plan     what it would do next, and whether its checks pass; no change
-//   node hosting/migrate-www.mjs --unswap   back to the CNAME, only between swap and adopt
+//   node hosting/migrate-www.mjs --unswap   back to the CNAME, only from swap until adopt
 //   node hosting/migrate-www.mjs --state    the state alone (`done`, a step, or `no-stack`), for
 //                                           hosting/deploy's guards; exits 1 on a state it does not know
 import { execFileSync } from 'node:child_process';
@@ -136,8 +138,17 @@ export function nextStep({ owned, records, retained, siteDomain }) {
 
   if (has(LOGICAL.cname)) {
     if (holdsRecords) throw new Error('the stack holds both the www CNAME and A/AAAA records');
-    if (keys !== 'CNAME' || !isPagesCname(by.CNAME)) throw new Error(`the stack's www CNAME is not a simple CNAME of ${PAGES_HOST}, TTL ${TTL}, in the zone (${keys})`);
-    return retained ? 'detach' : 'retain';
+    if (keys === 'CNAME') {
+      if (!isPagesCname(by.CNAME)) throw new Error(`the stack's www CNAME is not a simple CNAME of ${PAGES_HOST}, TTL ${TTL}: ${JSON.stringify(by.CNAME)}`);
+      return retained ? 'swap' : 'retain';
+    }
+    // Swapped while the stack still names the (retained) CNAME: letting go of it calls no Route 53.
+    if (keys === MIGRATION_KEYS) {
+      if (!retained) throw new Error('the stack names a www CNAME the zone no longer has, without Retain: a deploy would fail to delete it');
+      setIsPages(MIGRATION_SET);
+      return 'detach';
+    }
+    throw new Error(`the stack names the www CNAME and the zone has [${keys}]`);
   }
   if (keys === 'CNAME') {
     if (holdsRecords) throw new Error('the stack holds www A/AAAA records the zone does not have');
@@ -192,7 +203,7 @@ export function cleanupBatch(records) {
 /** The reverse of the swap, for while only the migration's sets answer (README.md, rollback). */
 export function unswapBatch(records) {
   const step = nextStep({ owned: [], records });
-  if (step !== 'adopt') throw new Error('--unswap is only for between swap and adopt');
+  if (step !== 'adopt') throw new Error('--unswap is only for between swap and adopt, with the migration sets alone answering');
   const by = keyed(records);
   return {
     Comment: 'marble3 www: back to CNAME bhirbec.github.io (hosting/migrate-www.mjs --unswap)',
@@ -255,7 +266,7 @@ async function main(args) {
   const firstStep = nextStep(first);
   if (mode === 'state') return console.log(firstStep);
   console.log(`www: [${keysOf(first.records) || 'none'}], stack holds [${first.owned.filter((id) => id.startsWith('Www'))}]: next ${firstStep}`);
-  if (mode === 'unswap' && firstStep !== 'adopt') throw new Error(`--unswap is only for between swap and adopt, and www is at ${firstStep}`);
+  if (mode === 'unswap' && !['detach', 'adopt'].includes(firstStep)) throw new Error(`--unswap is only for between swap and adopt, and www is at ${firstStep}`);
   if (firstStep === 'done') return;
 
   // Every step changes www on the premise that the site is on GitHub Pages: the apex A and AAAA
@@ -284,7 +295,8 @@ async function main(args) {
   if (mode === 'plan') return console.log('preflight ok: the apex and bhirbec.github.io are Pages\' addresses, room is as its stack says');
 
   if (mode === 'unswap') {
-    if ([LOGICAL.cname, LOGICAL.a, LOGICAL.aaaa].some((id) => first.owned.includes(id))) throw new Error('--unswap is only for while the stack holds no www record');
+    // The stack may still name the retained CNAME (before detach): the unswap gives it back its record.
+    if ([LOGICAL.a, LOGICAL.aaaa].some((id) => first.owned.includes(id))) throw new Error('--unswap is only for while the stack holds no www A/AAAA record');
     return change(unswapBatch(first.records));
   }
 
@@ -295,12 +307,16 @@ async function main(args) {
     if (step === 'done') return;
     if (i) await preflight();
     if (step === 'retain') cdk('deploy', '--exclusively', STACK, '--require-approval', 'never', '-c', 'www=cname-retained');
+    if (step === 'swap') {
+      // Read again, just before: the detach that follows relies on Retain.
+      if (state.owned.includes(LOGICAL.cname) && !read().retained) throw new Error('the CNAME is not retained: not swapping');
+      change(swapBatch(state.records[0]));
+    }
     if (step === 'detach') {
-      // Read again, just before: without Retain, this deploy would delete the CNAME.
+      // Read again, just before: without Retain, this deploy would try to delete the CNAME.
       if (!read().retained) throw new Error('the CNAME is not retained: not detaching');
       cdk('deploy', '--exclusively', STACK, '--require-approval', 'never', '-c', 'www=detached');
     }
-    if (step === 'swap') change(swapBatch(state.records[0]));
     // If CloudFormation cannot create its sets, it rolls back to `detached`; the migration's sets answer meanwhile.
     if (step === 'adopt') cdk('deploy', '--exclusively', STACK, '--require-approval', 'never');
     if (step === 'cleanup') change(cleanupBatch(state.records));
