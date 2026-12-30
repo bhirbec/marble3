@@ -1,9 +1,9 @@
 // A reference publisher for CONTRACT.md, run with the owner's credentials: what the creator app's
 // server will do with PublisherPolicy. It shells out to the AWS CLI, as hosting/deploy does.
 //
-//   node hosting/publish.mjs <preview|prod> publish <slug> <dir> --title <title> [--description <text>] [--update]
-//   node hosting/publish.mjs <preview|prod> unpublish <slug>
-//   node hosting/publish.mjs <preview|prod> catalogue
+//   node hosting/publish.mjs <preview|staging|prod> publish <slug> <dir> --title <title> [--description <text>] [--update]
+//   node hosting/publish.mjs <preview|staging|prod> unpublish <slug>
+//   node hosting/publish.mjs <preview|staging|prod> catalogue
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { STAGES, siteOrigin } from './stages.mjs';
 import { BUILD_CACHE, CATALOGUE_JSON_KEY, CATALOGUE_KEY, PAGE_CACHE, buildPrefix, catalogueJson, pageKey, registryKey, renderCatalogue, renderGamePage, slugProblem } from './games.mjs';
 
 const env = { ...process.env, AWS_PROFILE: process.env.AWS_PROFILE ?? 'marble3', AWS_REGION: 'us-east-1', AWS_PAGER: '' };
@@ -19,11 +20,11 @@ const work = mkdtempSync(join(tmpdir(), 'marble3-publish-'));
 
 const { positionals, values } = parseArgs({ allowPositionals: true, options: { title: { type: 'string' }, description: { type: 'string' }, update: { type: 'boolean' } } });
 const [stage, command, slug, dir] = positionals;
-const stack = { preview: 'marble3-preview-website', prod: 'marble3-prod-website' }[stage];
-if (!stack) throw new Error('stage: preview or prod');
+const stack = Object.hasOwn(STAGES, stage ?? '') ? STAGES[stage].stack : null;
+if (!stack) throw new Error(`stage: ${Object.keys(STAGES).join(', ')}`);
 const outputs = Object.fromEntries(JSON.parse(aws('cloudformation', 'describe-stacks', '--stack-name', stack, '--query', 'Stacks[0].Outputs', '--output', 'json')).map((o) => [o.OutputKey, o.OutputValue]));
 const bucket = outputs.GamesBucket;
-const site = stage === 'prod' ? 'https://marble3.dev' : `https://${outputs.SiteDomain}`;
+const site = siteOrigin(stage, outputs);
 
 /** The registry record and its ETag, or null when the slug was never claimed. */
 function readEntry(s) {

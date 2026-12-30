@@ -38,5 +38,5 @@ jobs:
         working-directory: website
       # The build the AWS distribution would serve differently from GitHub Pages is refused here.
       - run: node hosting/check-build.mjs website/.vitepress/dist
-      - run: npm ci && npm run typecheck
+      - run: npm ci && npm run typecheck && npm test
         working-directory: hosting/aws

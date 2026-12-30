@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "node --require ts-node/register --test test/*.test.ts",
     "cdk": "cdk"
   },
   "dependencies": {

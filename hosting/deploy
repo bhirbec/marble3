@@ -1,14 +1,15 @@
 #!/bin/bash
 # Puts marble3.dev on S3 and CloudFront, in the `marble3` AWS account. See README.md beside this file.
 #
-#   hosting/deploy diff <preview|website|dns> [pages|cloudfront]   what infra would change (changes nothing)
-#   hosting/deploy infra <preview|website>     create or update a stage's buckets and distributions
+#   hosting/deploy diff <preview|staging|website|dns> [pages|cloudfront]   what infra would change (changes nothing)
+#   hosting/deploy infra <preview|staging|website>   create or update a stage's buckets and distributions
 #   hosting/deploy dns <pages|cloudfront>      the marble3.dev zone, its site records on GitHub Pages or CloudFront
+#   hosting/deploy migrate-www [--plan]        www from the first deployment's CNAME to A/AAAA, www answering throughout
 #   hosting/deploy zone-check                  does Route 53 answer what the public DNS answers today
-#   hosting/deploy release <preview|prod>      upload website/.vitepress/dist and invalidate
-#   hosting/deploy check <preview|prod> [--resolve] [--game <slug>]   route, asset and HTTPS checks
+#   hosting/deploy release <preview|staging|prod>   upload website/.vitepress/dist and invalidate
+#   hosting/deploy check <preview|staging|prod> [--resolve] [--game <slug>]   route, asset and HTTPS checks
 #   hosting/deploy status                      the stages' outputs
-#   hosting/deploy destroy preview             empty the preview's buckets and delete its stack
+#   hosting/deploy destroy <preview|staging>   empty the stage's buckets and delete its stack
 set -euo pipefail
 
 export AWS_REGION=us-east-1 AWS_PAGER=""
@@ -31,6 +32,7 @@ account() {
 stack() {
   case "$1" in
     preview) echo marble3-preview-website ;;
+    staging) echo marble3-staging-website ;;
     prod | website) echo marble3-prod-website ;;
     dns) echo marble3-prod-dns ;;
     *) die "no stage '$1'" ;;
@@ -43,7 +45,8 @@ output() {
 cdk_() {
   local site="$1"; shift
   local room context=()
-  room="$(aws cloudformation describe-stacks --region "$ROOM_REGION" --stack-name "$ROOM_STACK" --query "Stacks[0].Outputs[?OutputKey=='PublicIp'].OutputValue" --output text)"
+  # migrate-www passes the address it has just checked against the zone, so its deploys change www alone.
+  room="${MARBLE3_ROOM_ADDRESS:-$(aws cloudformation describe-stacks --region "$ROOM_REGION" --stack-name "$ROOM_STACK" --query "Stacks[0].Outputs[?OutputKey=='PublicIp'].OutputValue" --output text)}"
   [[ "$room" =~ ^[0-9.]+$ ]] || die "no address for the room in $ROOM_STACK"
   context=(-c "roomAddress=$room" -c "site=$site")
   if [ "$site" = cloudfront ]; then
@@ -51,8 +54,25 @@ cdk_() {
   fi
   (cd "$hosting/aws" && npm ci --no-audit --no-fund >/dev/null && npx cdk "$@" "${context[@]}")
 }
-# The records the site's zone must answer, compared between two servers.
-ZONE_NAMES=(marble3.dev/A marble3.dev/AAAA marble3.dev/TXT www.marble3.dev/CNAME room.marble3.dev/A _dmarc.marble3.dev/TXT _github-pages-challenge-bhirbec.marble3.dev/TXT _domainconnect.marble3.dev/CNAME)
+# The site's own name for a stage with one (check.mjs asks for it), else its cloudfront.net name.
+site_url() {
+  case "$1" in
+    prod) echo https://marble3.dev ;;
+    staging) echo https://staging.marble3.dev ;;
+    *) echo "https://$(output "$(stack "$1")" SiteDomain)" ;;
+  esac
+}
+# Where www is in `migrate-www` (`done`, the next step, or `no-stack`), as migrate-www.mjs reads
+# the stack and the zone. It fails, and so does every command that asks, on a state it does not
+# know or on any AWS error: the guards never read a failure as "fine".
+www_state() {
+  local state
+  state="$(node "$hosting/migrate-www.mjs" --state)" || die "cannot tell where www is (hosting/deploy migrate-www --plan says why)"
+  echo "$state"
+}
+# The records the site's zone must answer, compared between two servers. www is A/AAAA after
+# `migrate-www`; before it, Route 53 answers a CNAME where a resolver answers the addresses.
+ZONE_NAMES=(marble3.dev/A marble3.dev/AAAA marble3.dev/TXT www.marble3.dev/CNAME www.marble3.dev/A www.marble3.dev/AAAA room.marble3.dev/A _dmarc.marble3.dev/TXT _github-pages-challenge-bhirbec.marble3.dev/TXT _domainconnect.marble3.dev/CNAME)
 
 release() {
   local stage="$1" bucket distribution name unhashed=() asis=()
@@ -71,7 +91,7 @@ release() {
   # Then the pages, which name them, and every other file; what the build no longer has goes.
   aws s3 sync --only-show-errors "$build" "s3://$bucket" --delete --exclude 'assets/*' ${asis[@]+"${asis[@]}"} --cache-control 'public, max-age=300'
   aws cloudfront create-invalidation --distribution-id "$distribution" --paths '/*' --query Invalidation.Id --output text
-  echo "released $(git -C "$root" rev-parse --short HEAD) to $stage: https://$(output "$(stack "$stage")" SiteDomain)"
+  echo "released $(git -C "$root" rev-parse --short HEAD) to $stage: $(site_url "$stage")"
 }
 
 case "${1:-}" in
@@ -84,7 +104,13 @@ case "${1:-}" in
   infra)
     account
     stage="${2:-}"
-    [ "$stage" = preview ] || [ "$stage" = website ] || die "infra preview|website"
+    [ "$stage" = preview ] || [ "$stage" = staging ] || [ "$stage" = website ] || die "infra preview|staging|website"
+    # ACM's CAA lookup follows a CNAME, and github.io's CAA does not name Amazon.
+    # ACM certifies www only once it is no CNAME, and the stack's records alone answer for it.
+    if [ "$stage" = website ]; then
+      state="$(www_state)" || exit 1
+      [ "$state" = done ] || die "www is at '$state', not done: hosting/deploy migrate-www first"
+    fi
     cdk_ pages deploy --exclusively "$(stack "$stage")" --require-approval never
     # The catalogue exists from the start, empty, so /games is never the docs' 404.
     node "$hosting/publish.mjs" "${stage/website/prod}" catalogue
@@ -93,9 +119,23 @@ case "${1:-}" in
     account
     site="${2:-}"
     [ "$site" = pages ] || [ "$site" = cloudfront ] || die "dns pages|cloudfront"
+    # Before migrate-www is done the deploy would fail (A/AAAA beside the CNAME) or, between adopt and
+    # cleanup, point the stack's www set elsewhere while the migration's still answers Pages.
+    state="$(www_state)" || exit 1
+    [ "$state" = done ] || [ "$state" = no-stack ] || die "www is at '$state', not done: hosting/deploy migrate-www first"
+
     cdk_ "$site" deploy --exclusively marble3-prod-dns --require-approval never
     echo "Name servers for marble3.dev (GoDaddy → Domain → Nameservers → custom):"
     output marble3-prod-dns NameServers | tr ',' '\n'
+    ;;
+  migrate-www)
+    account
+    node "$hosting/migrate-www.mjs" "${@:2}"
+    ;;
+  cdk)
+    # For migrate-www: cdk with the context every synth needs, `hosting/deploy cdk <site> <cdk args>`.
+    account
+    cdk_ "${@:2}"
     ;;
   zone-check)
     ns="$(output marble3-prod-dns NameServers | cut -d, -f1)"
@@ -110,36 +150,36 @@ case "${1:-}" in
     ;;
   release)
     account
-    [ "${2:-}" = preview ] || [ "${2:-}" = prod ] || die "release preview|prod"
+    [ "${2:-}" = preview ] || [ "${2:-}" = staging ] || [ "${2:-}" = prod ] || die "release preview|staging|prod"
     release "$2"
     ;;
   check)
     stage="${2:-}"
-    shift 2 || die "check preview|prod"
+    shift 2 || die "check preview|staging|prod"
     s="$(stack "$stage")"
-    site="https://$(output "$s" SiteDomain)"
+    site="$(site_url "$stage")"
     resolve=()
-    [ "$stage" = prod ] && site=https://marble3.dev
-    # Prod before the DNS moves: ask CloudFront for marble3.dev itself, certificate and all.
+    # Prod (or staging) before its name points at CloudFront: ask CloudFront for the name itself, certificate and all.
     if [ "${1:-}" = --resolve ]; then resolve=(--resolve "$(output "$s" SiteDomain)"); shift; fi
     node "$hosting/check.mjs" --site "$site" --play "$(output "$s" PlayOrigin)" --build "$build" ${resolve[@]+"${resolve[@]}"} "$@"
     ;;
   status)
     account
-    for s in marble3-prod-dns marble3-prod-website marble3-preview-website; do
+    for s in marble3-prod-dns marble3-prod-website marble3-staging-website marble3-preview-website; do
       echo "$s:"
       aws cloudformation describe-stacks --stack-name "$s" --query 'Stacks[0].Outputs[].[OutputKey,OutputValue]' --output text 2>/dev/null | sed 's/^/  /' || echo "  (not deployed)"
     done
     ;;
   destroy)
     account
-    [ "${2:-}" = preview ] || die "only the preview can be destroyed from here"
-    for key in SiteBucket GamesBucket; do aws s3 rm --only-show-errors --recursive "s3://$(output marble3-preview-website "$key")"; done
-    aws cloudformation delete-stack --stack-name marble3-preview-website
-    aws cloudformation wait stack-delete-complete --stack-name marble3-preview-website
+    [ "${2:-}" = preview ] || [ "${2:-}" = staging ] || die "only the preview or staging can be destroyed from here"
+    s="$(stack "$2")"
+    for key in SiteBucket GamesBucket; do aws s3 rm --only-show-errors --recursive "s3://$(output "$s" "$key")"; done
+    aws cloudformation delete-stack --stack-name "$s"
+    aws cloudformation wait stack-delete-complete --stack-name "$s"
     ;;
   *)
-    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
     exit 1
     ;;
 esac

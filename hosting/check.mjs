@@ -89,6 +89,11 @@ await check('http:// → https:// (301)', async () => {
   const r = await request(at('/guide/').replace('https:', 'http:'));
   return expect(r.status === 301 && r.headers.location === at('/guide/'), `${r.status} ${r.headers.location}`);
 });
+// Staging serves prod's pages, canonical links and all: never indexed. Prod always is.
+await check(site.hostname === 'staging.marble3.dev' ? 'X-Robots-Tag: noindex' : 'no X-Robots-Tag', async () => {
+  const tag = (await request(at('/'))).headers['x-robots-tag'];
+  return site.hostname === 'staging.marble3.dev' ? expect(tag === 'noindex', `X-Robots-Tag ${tag}`) : expect(!tag, `X-Robots-Tag ${tag}`);
+});
 if (site.hostname === 'marble3.dev') {
   await check('www → apex (301, path and query kept)', async () => {
     const r = await request('https://www.marble3.dev/guide/getting-started?x=1');

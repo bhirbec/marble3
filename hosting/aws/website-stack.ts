@@ -7,16 +7,29 @@ import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as route53 from 'aws-cdk-lib/aws-route53';
+import * as targets from 'aws-cdk-lib/aws-route53-targets';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import type { Construct } from 'constructs';
 
 const FUNCTIONS = join(__dirname, '..', 'functions');
 const GITHUB_REPO = 'bhirbec/marble3';
 
+export type Stage = 'prod' | 'staging' | 'preview';
+
+/**
+ * The names each stage's site answers for. `prod` is marble3.dev (www redirects to it); `staging`
+ * is staging.marble3.dev, the same site and games on data of its own, for what is tried before
+ * prod (the creator app's publisher, first); `preview` has only its cloudfront.net name.
+ */
+export const DOMAINS: Record<Stage, string[] | undefined> = {
+  prod: ['marble3.dev', 'www.marble3.dev'],
+  staging: ['staging.marble3.dev'],
+  preview: undefined,
+};
+
 export interface WebsiteProps extends cdk.StackProps {
-  /** `prod` serves marble3.dev and www; `preview` only its cloudfront.net names. */
-  stage: 'prod' | 'preview';
-  /** The marble3.dev zone, prod only: the certificate is validated in it. */
+  stage: Stage;
+  /** The marble3.dev zone, for a stage with names: the certificate is validated in it. */
   zone?: route53.IHostedZone;
 }
 
@@ -28,7 +41,8 @@ export class WebsiteStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: WebsiteProps) {
     super(scope, id, props);
     const prod = props.stage === 'prod';
-    // Prod keeps its buckets if the stack goes; a preview's go with it (`hosting/deploy destroy` empties them).
+    const domains = DOMAINS[props.stage];
+    // Prod keeps its buckets if the stack goes; staging's and a preview's go with it (`hosting/deploy destroy` empties them).
     const removalPolicy = prod ? cdk.RemovalPolicy.RETAIN : cdk.RemovalPolicy.DESTROY;
     const bucket = (name: string) =>
       new s3.Bucket(this, name, {
@@ -53,16 +67,17 @@ export class WebsiteStack extends cdk.Stack {
         comment: `${id} ${file}`,
       });
 
-    const domains = prod ? ['marble3.dev', 'www.marble3.dev'] : undefined;
+    if (domains && !props.zone) throw new Error(`${props.stage} needs the marble3.dev zone`);
+    // Validated in the zone. None of these names may be a CNAME when ACM issues or renews: the
+    // CAA lookup would follow it (see dns-stack.ts).
     const certificate =
-      prod && props.zone
+      domains && props.zone
         ? new acm.Certificate(this, 'Certificate', {
-            domainName: 'marble3.dev',
-            subjectAlternativeNames: ['www.marble3.dev'],
+            domainName: domains[0],
+            subjectAlternativeNames: domains.length > 1 ? domains.slice(1) : undefined,
             validation: acm.CertificateValidation.fromDns(props.zone),
           })
         : undefined;
-    if (prod && !certificate) throw new Error('prod needs the marble3.dev zone');
 
     // What GitHub Pages sent that a browser acts on, and the two headers it did not.
     const siteHeaders = new cloudfront.ResponseHeadersPolicy(this, 'SiteHeaders', {
@@ -72,6 +87,8 @@ export class WebsiteStack extends cdk.Stack {
         contentTypeOptions: { override: true },
         referrerPolicy: { referrerPolicy: cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN, override: true },
       },
+      // Staging serves prod's pages, canonical links and all: kept out of search results.
+      customHeadersBehavior: props.stage === 'staging' ? { customHeaders: [{ header: 'X-Robots-Tag', value: 'noindex', override: true }] } : undefined,
     });
     const cached = {
       viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
@@ -86,7 +103,7 @@ export class WebsiteStack extends cdk.Stack {
       functionAssociations: [{ function: fn('GamesRequest', 'games-request.js'), eventType: cloudfront.FunctionEventType.VIEWER_REQUEST }],
     };
     const siteDistribution = new cloudfront.Distribution(this, 'SiteDistribution', {
-      comment: `${id}: marble3.dev`,
+      comment: `${id}: ${props.stage === 'staging' ? domains![0] : 'marble3.dev'}`,
       domainNames: domains,
       certificate,
       minimumProtocolVersion: certificate ? cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021 : undefined,
@@ -103,8 +120,15 @@ export class WebsiteStack extends cdk.Stack {
       errorResponses: [403, 404].map((httpStatus) => ({ httpStatus, responseHttpStatus: 404, responsePagePath: '/404.html', ttl: cdk.Duration.minutes(1) })),
     });
 
-    // A game may only be framed by the site's own pages.
-    const frameAncestors = prod ? 'https://marble3.dev https://www.marble3.dev' : `https://${siteDistribution.distributionDomainName}`;
+    // A game may only be framed by the site's own pages: a staging game by staging's alone.
+    const frameAncestors = domains ? domains.map((d) => `https://${d}`).join(' ') : `https://${siteDistribution.distributionDomainName}`;
+
+    // Staging's name is its own, in this stack: prod's zone stack never changes for it.
+    if (props.stage === 'staging' && props.zone) {
+      const alias = route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(siteDistribution));
+      new route53.ARecord(this, 'SiteA', { zone: props.zone, recordName: 'staging', target: alias });
+      new route53.AaaaRecord(this, 'SiteAAAA', { zone: props.zone, recordName: 'staging', target: alias });
+    }
     const playDistribution = new cloudfront.Distribution(this, 'PlayDistribution', {
       comment: `${id}: game builds, an origin of their own`,
       httpVersion: cloudfront.HttpVersion.HTTP2_AND_3,
