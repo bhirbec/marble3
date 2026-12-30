@@ -78,6 +78,7 @@ every subpath is the same. wasmotion.com no longer serves the site.
 | `tests/unit/` | vitest, node + jsdom — what needs no WebGL: physics, entities, player and controls, cursors, terrain streaming, HUD |
 | `tests/browser/` | vitest browser mode (chromium) — the `FPS`/`Game` loop and lifecycle, canvas labels, more physics and terrain |
 | `website/` | VitePress docs site with live demos, deployed to GitHub Pages at marble3.dev |
+| `hosting/` | the site and its games on AWS: CDK, CloudFront Functions, release and checks |
 
 ## Contributing
 
@@ -110,6 +111,10 @@ and publishes `website/.vitepress/dist` to GitHub Pages. The custom domain is th
 
 The site depends on the package as `"marble3": "file:.."`, so it always builds against this
 repository's source and never needs the registry, published or not.
+
+[hosting/](hosting/README.md) moves the site to S3 and CloudFront in the `marble3` AWS account,
+with published games at `/games`: the stacks, the release script, the checks, and the cutover
+from GitHub Pages, which has not happened yet.
 
 ## Publishing to npm
 
