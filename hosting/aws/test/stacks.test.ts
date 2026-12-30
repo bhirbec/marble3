@@ -145,6 +145,16 @@ describe('stages', () => {
     const imports = (s: any) => JSON.stringify(s).match(/marble3-prod-dns:ExportsOutput[\w]+/g) ?? [];
     assert.deepEqual([...new Set(imports(t.staging))], [...new Set(imports(t.prod))]);
   });
+  it('prod: the deploy role trusts main of this repository only, by its immutable subject', () => {
+    const [role] = only(t.prod, 'AWS::IAM::Role').filter((r: any) => JSON.stringify(r.Properties.AssumeRolePolicyDocument).includes('AssumeRoleWithWebIdentity'));
+    const [statement] = role.Properties.AssumeRolePolicyDocument.Statement;
+    assert.deepEqual(statement.Condition, {
+      StringEquals: {
+        'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
+        'token.actions.githubusercontent.com:sub': 'repo:bhirbec@1250451/marble3@1347201776:ref:refs/heads/main',
+      },
+    });
+  });
   it('preview: its cloudfront.net names only, as before', () => {
     assert.deepEqual(cert(t.preview), []);
     assert.deepEqual(aliases(t.preview), [undefined, undefined]);
