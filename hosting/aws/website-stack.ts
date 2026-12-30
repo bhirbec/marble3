@@ -13,6 +13,13 @@ import type { Construct } from 'constructs';
 
 const FUNCTIONS = join(__dirname, '..', 'functions');
 const GITHUB_REPO = 'bhirbec/marble3';
+/**
+ * The OIDC subject GitHub sends for a job on main. The repository uses GitHub's immutable subject
+ * (`gh api repos/bhirbec/marble3/actions/oidc/customization/sub`: use_immutable_subject), which names
+ * the owner and repository by name@id, so a renamed or re-created repository of the same name is
+ * not trusted. The plain `repo:bhirbec/marble3:ref:...` form is never sent: AWS refused it.
+ */
+export const GITHUB_MAIN_SUBJECT = 'repo:bhirbec@1250451/marble3@1347201776:ref:refs/heads/main';
 
 export type Stage = 'prod' | 'staging' | 'preview';
 
@@ -180,7 +187,7 @@ export class WebsiteStack extends cdk.Stack {
         description: `${GITHUB_REPO} main: release the docs to ${id}`,
         maxSessionDuration: cdk.Duration.hours(1),
         assumedBy: new iam.WebIdentityPrincipal(github.oidcProviderArn, {
-          StringEquals: { 'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com', 'token.actions.githubusercontent.com:sub': `repo:${GITHUB_REPO}:ref:refs/heads/main` },
+          StringEquals: { 'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com', 'token.actions.githubusercontent.com:sub': GITHUB_MAIN_SUBJECT },
         }),
       });
       site.grantReadWrite(deployer);
