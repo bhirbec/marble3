@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import * as cdk from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
 
-import { DnsStack, PAGES_A, PAGES_AAAA, PAGES_HOST, type WwwPhase } from '../dns-stack';
+import { DnsStack, PAGES_A, PAGES_AAAA, PAGES_HOST, WWW_SET, type WwwPhase } from '../dns-stack';
 import { DOMAINS, WebsiteStack } from '../website-stack';
 
 const env = { account: '111111111111', region: 'us-east-1' };
@@ -38,12 +38,15 @@ const list = (name: string) => JSON.parse(migrate.match(new RegExp(`export const
 
 describe('www: never a CNAME, so ACM can certify it (CAA)', () => {
   for (const site of [{ on: 'pages' as const }, cloudfrontSite]) {
-    it(`${site.on}: A and AAAA under the ids migrate-www imports`, () => {
+    it(`${site.on}: weighted A and AAAA of the stack's set, under the ids migrate-www reads`, () => {
       const www = named(app(site).dns, 'www.marble3.dev.');
-      assert.deepEqual(www.map(([id, r]) => [id, r.Properties.Type, r.DeletionPolicy]).sort(), [
-        [LOGICAL.a, 'A', 'Delete'],
-        [LOGICAL.aaaa, 'AAAA', 'Delete'],
+      assert.deepEqual(www.map(([id, r]) => [id, r.Properties.Type, r.Properties.SetIdentifier, r.Properties.Weight]).sort(), [
+        [LOGICAL.a, 'A', WWW_SET, 1],
+        [LOGICAL.aaaa, 'AAAA', WWW_SET, 1],
       ]);
+      // Not the set migrate-www holds www with while the stack's is created.
+      assert.match(migrate, new RegExp(`STACK_SET = '${WWW_SET}'`));
+      assert.doesNotMatch(migrate, new RegExp(`MIGRATION_SET = '${WWW_SET}'`));
     });
   }
   it('pages: the addresses bhirbec.github.io has, as migrate-www checks', () => {

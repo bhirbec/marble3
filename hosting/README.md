@@ -53,8 +53,10 @@ outside these stacks.
 ```sh
 hosting/deploy diff staging                 # a pure create the first time
 hosting/deploy infra staging                # certificate (minutes), distributions, its records, an empty /games
+cd website && npm run build && cd ..
 hosting/deploy release staging
 hosting/deploy check staging                # against https://staging.marble3.dev itself
+website/node_modules/.bin/vite build --config hosting/fixture/vite.config.mjs
 node hosting/publish.mjs staging publish crate-field hosting/fixture/dist --title "Crate field"
 hosting/deploy check staging --game crate-field
 ```
@@ -114,19 +116,27 @@ www on Pages after the move, with a second certificate and the same CAA failure 
       `hosting/deploy migrate-www` does them all, each chosen from what the stack and the zone hold
       now, so a run that stopped is finished by running it again. It first checks that the apex is
       still on Pages and that bhirbec.github.io resolves to exactly the four and four addresses.
+      CloudFormation can neither change a record's type in place nor import a record set, and
+      Route 53 allows nothing beside a CNAME; so the stack's www records are *weighted* (one set,
+      `www`, weight 1, which resolvers get exactly as a simple record), and the migration holds www
+      with a weighted set of its own, `migrate-www`, while the stack's is created beside it:
       `retain` (deploy: the stack's CNAME gets DeletionPolicy Retain, no record changes), `detach`
       (deploy: the stack lets go of the CNAME, which keeps answering; only after reading Retain back
       from the deployed template), `swap` (one Route 53 change batch, atomic: DELETE the CNAME as
-      listed, CREATE A and AAAA; a record anyone else changed fails the whole batch), `import`
-      (`cdk import`: the stack takes over the A/AAAA records; CloudFormation validates the import
-      change set before it changes anything). www answers throughout, with the same addresses.
-      Then `hosting/deploy diff dns pages` shows no record change, and `hosting/deploy zone-check`
-      prints `same` for www once resolvers' 5 minutes are past. `hosting/deploy dns` refuses to run
-      until the import is done, and `infra website` while www is a CNAME in the zone.
-      *Undo:* before `swap`, nothing visible has changed. Between `swap` and `import`,
-      `node hosting/migrate-www.mjs --unswap` puts the CNAME back, atomically. If `import` fails,
-      www still answers from the unheld A/AAAA records: stop there, and either undo with `--unswap`
-      or fix and rerun. After `import`, nothing to undo: the records answer what the CNAME did.
+      listed, CREATE the `migrate-www` A and AAAA with Pages' addresses; a record anyone else
+      changed fails the whole batch), `adopt` (deploy: the stack creates its `www` A and AAAA, the
+      same addresses, beside them), `cleanup` (one atomic batch: DELETE the `migrate-www` sets as
+      listed). www answers throughout, with the same addresses. Then `hosting/deploy diff dns pages`
+      shows no change, and `hosting/deploy zone-check` prints `same` for www once resolvers'
+      5 minutes are past. `hosting/deploy dns` refuses to run until the stack holds the records,
+      and `infra website` while www is a CNAME in the zone; both refuse too if they cannot read
+      the stack or the zone.
+      *Undo:* before `swap`, nothing visible has changed. Between `swap` and `adopt`,
+      `hosting/deploy migrate-www --unswap` puts the CNAME back, atomically, and only if the
+      `migrate-www` sets still hold exactly Pages' addresses. If `adopt` fails, CloudFormation rolls
+      back to `detach`'s state and the `migrate-www` sets keep answering: stop there, and either
+      undo with `--unswap` or fix and rerun. After `adopt`, nothing to undo: the records answer
+      what the CNAME did.
    2. `hosting/deploy diff website`, then `hosting/deploy infra website` (a stack left in
       ROLLBACK_COMPLETE by the first attempt is replaced): the ACM certificate for marble3.dev and
       www validates in the Route 53 zone (minutes; its validation records are already there), the

@@ -2,37 +2,43 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { LOGICAL, PAGES_A, PAGES_AAAA, WWW, importMapping, nextStep, retainedIn, swapBatch, unswapBatch } from '../migrate-www.mjs';
+import { LOGICAL, MIGRATION_SET, PAGES_A, PAGES_AAAA, STACK_SET, WWW, cleanupBatch, nextStep, retainedIn, swapBatch, unswapBatch } from '../migrate-www.mjs';
 import { STAGES, siteOrigin } from '../stages.mjs';
 
 const rr = (Type, values, extra = {}) => ({ Name: WWW, Type, TTL: 300, ResourceRecords: values.map((Value) => ({ Value })), ...extra });
 const cname = rr('CNAME', ['bhirbec.github.io']);
-const pagesA = rr('A', PAGES_A);
-const pagesAAAA = rr('AAAA', PAGES_AAAA);
+const set = (id, a = PAGES_A, aaaa = PAGES_AAAA) => [rr('A', a, { SetIdentifier: id, Weight: 1 }), rr('AAAA', aaaa, { SetIdentifier: id, Weight: 1 })];
+const migration = set(MIGRATION_SET);
+const stackSet = set(STACK_SET);
 const others = ['ZoneA5DE4B68', 'ApexACFD474A9', 'ApexAAAA29467A76', 'Room4AB29A70', 'CDKMetadata'];
+const held = [...others, LOGICAL.a, LOGICAL.aaaa];
 
 describe('nextStep: from what the stack and the zone hold', () => {
   it.each([
     ['the first deployment', { owned: [...others, LOGICAL.cname], records: [cname], retained: false }, 'retain'],
     ['the CNAME retained', { owned: [...others, LOGICAL.cname], records: [cname], retained: true }, 'detach'],
-    ['the stack let go of it', { owned: others, records: [cname], retained: false }, 'swap'],
-    ['swapped, not held', { owned: others, records: [pagesA, pagesAAAA], retained: false }, 'import'],
-    ['imported', { owned: [...others, LOGICAL.a, LOGICAL.aaaa], records: [pagesA, pagesAAAA], retained: false }, 'done'],
-    // After `hosting/deploy dns cloudfront`, still done: the values are the stack's business.
-    ['on CloudFront', { owned: [...others, LOGICAL.a, LOGICAL.aaaa], records: [{ Name: WWW, Type: 'A', AliasTarget: {} }, { Name: WWW, Type: 'AAAA', AliasTarget: {} }] }, 'done'],
+    ['the stack let go of it', { owned: others, records: [cname] }, 'swap'],
     ['a trailing dot on the CNAME', { owned: others, records: [rr('CNAME', ['bhirbec.github.io.'])] }, 'swap'],
-  ])('%s → %s', (_name, state, want) => expect(nextStep(state)).toBe(want));
+    ['swapped: the migration set answers', { owned: others, records: migration }, 'adopt'],
+    ['adopted: both sets answer, the same addresses', { owned: held, records: [...migration, ...stackSet] }, 'cleanup'],
+    ['cleaned up', { owned: held, records: stackSet }, 'done'],
+    // After `hosting/deploy dns cloudfront`, still done: the values are the stack's business.
+    ['on CloudFront', { owned: held, records: [{ Name: WWW, Type: 'A', SetIdentifier: STACK_SET, Weight: 1, AliasTarget: {} }, { Name: WWW, Type: 'AAAA', SetIdentifier: STACK_SET, Weight: 1, AliasTarget: {} }] }, 'done'],
+  ])('%s → %s', (_name, state, want) => expect(nextStep({ retained: false, ...state })).toBe(want));
 
   it.each([
     ['no www record at all', { owned: others, records: [] }],
     ['a CNAME somewhere else', { owned: others, records: [rr('CNAME', ['example.com'])] }],
     ['the stack CNAME pointing elsewhere', { owned: [...others, LOGICAL.cname], records: [rr('CNAME', ['example.com'])], retained: true }],
-    ['other addresses than Pages', { owned: others, records: [rr('A', ['192.0.2.1']), pagesAAAA] }],
-    ['only an A record', { owned: others, records: [pagesA] }],
-    ['one record held', { owned: [...others, LOGICAL.a], records: [pagesA, pagesAAAA] }],
-    ['records held the zone lacks', { owned: [...others, LOGICAL.a, LOGICAL.aaaa], records: [cname] }],
-    ['both CNAME and records held', { owned: [...others, LOGICAL.cname, LOGICAL.a], records: [cname] }],
-    ['weighted records', { owned: others, records: [{ ...cname, SetIdentifier: 'x' }] }],
+    ['a migration set of other addresses', { owned: others, records: set(MIGRATION_SET, ['192.0.2.1']) }],
+    ['a migration set beside the stack\'s of other addresses', { owned: held, records: [...set(MIGRATION_SET, PAGES_A, ['2001:db8::1']), ...stackSet] }],
+    ['simple A/AAAA records (not this migration\'s)', { owned: others, records: [rr('A', PAGES_A), rr('AAAA', PAGES_AAAA)] }],
+    ['only an A set', { owned: others, records: [migration[0]] }],
+    ['one record held', { owned: [...others, LOGICAL.a], records: [...migration, ...stackSet] }],
+    ['records held the zone lacks', { owned: held, records: [cname] }],
+    ['the stack\'s set without the stack holding it', { owned: others, records: stackSet }],
+    ['the migration set while the stack holds records', { owned: held, records: migration }],
+    ['both CNAME and records held', { owned: [...others, LOGICAL.cname, LOGICAL.a, LOGICAL.aaaa], records: [cname] }],
   ])('stops on %s', (_name, state) => expect(() => nextStep({ retained: false, ...state })).toThrow());
 });
 
@@ -69,23 +75,32 @@ Outputs:
 });
 
 describe('the change batches', () => {
-  it('swap: one batch deleting the CNAME exactly as listed, creating A and AAAA of the same addresses', () => {
-    const live = { Name: WWW, Type: 'CNAME', TTL: 300, ResourceRecords: [{ Value: 'bhirbec.github.io' }] };
-    const b = swapBatch(live);
-    expect(b.Changes.map((c) => `${c.Action} ${c.ResourceRecordSet.Type}`)).toEqual(['DELETE CNAME', 'CREATE A', 'CREATE AAAA']);
-    expect(b.Changes[0].ResourceRecordSet).toEqual(live);
-    expect(b.Changes[1].ResourceRecordSet).toEqual({ Name: WWW, Type: 'A', TTL: 300, ResourceRecords: PAGES_A.map((Value) => ({ Value })) });
-    expect(b.Changes[2].ResourceRecordSet.ResourceRecords.map((r) => r.Value)).toEqual(PAGES_AAAA);
+  it('swap: one batch deleting the CNAME exactly as listed, creating the migration set of the same addresses', () => {
+    const b = swapBatch(cname);
+    expect(b.Changes.map((c) => `${c.Action} ${c.ResourceRecordSet.Type} ${c.ResourceRecordSet.SetIdentifier ?? ''}`)).toEqual(['DELETE CNAME ', `CREATE A ${MIGRATION_SET}`, `CREATE AAAA ${MIGRATION_SET}`]);
+    expect(b.Changes[0].ResourceRecordSet).toEqual(cname);
+    expect(b.Changes[1].ResourceRecordSet).toEqual(migration[0]);
+    expect(b.Changes[2].ResourceRecordSet).toEqual(migration[1]);
     // CREATE, not UPSERT: a record someone else made meanwhile fails the whole batch.
     expect(JSON.stringify(b)).not.toContain('UPSERT');
   });
-  it('unswap: the exact reverse', () => {
-    const b = unswapBatch(pagesA, pagesAAAA);
+  it('cleanup: deletes the migration set, exactly as listed, and never the stack\'s', () => {
+    const b = cleanupBatch([...stackSet, ...migration]);
+    expect(b.Changes.map((c) => c.Action)).toEqual(['DELETE', 'DELETE']);
+    expect(b.Changes.map((c) => c.ResourceRecordSet)).toEqual(migration);
+  });
+  it('unswap: the exact reverse, between swap and adopt only', () => {
+    const b = unswapBatch(migration);
     expect(b.Changes.map((c) => `${c.Action} ${c.ResourceRecordSet.Type}`)).toEqual(['DELETE A', 'DELETE AAAA', 'CREATE CNAME']);
+    expect(b.Changes.slice(0, 2).map((c) => c.ResourceRecordSet)).toEqual(migration);
     expect(b.Changes[2].ResourceRecordSet).toEqual(cname);
   });
-  it('import: each record by zone, name and type', () =>
-    expect(importMapping('Z1')).toEqual({ [LOGICAL.a]: { HostedZoneId: 'Z1', Name: WWW, Type: 'A' }, [LOGICAL.aaaa]: { HostedZoneId: 'Z1', Name: WWW, Type: 'AAAA' } }));
+  it.each([
+    ['other addresses', set(MIGRATION_SET, ['192.0.2.1'])],
+    ['the stack\'s set', stackSet],
+    ['both sets', [...migration, ...stackSet]],
+    ['simple records', [rr('A', PAGES_A), rr('AAAA', PAGES_AAAA)]],
+  ])('unswap refuses %s', (_name, records) => expect(() => unswapBatch(records)).toThrow());
 });
 
 describe('stages', () => {

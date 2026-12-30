@@ -23,12 +23,13 @@ export interface DnsProps extends cdk.StackProps {
 
 /**
  * www as `migrate-www` walks it: `cname-retained` is the first deployment's CNAME, kept if the
- * stack lets go of it; `detached` the stack without any www record (the CNAME still answers,
- * then the A and AAAA records, created outside CloudFormation); `records` the stack with them,
- * imported.
+ * stack lets go of it; `detached` the stack without any www record (the CNAME answers, then
+ * the migration's own A and AAAA sets); `records` the stack with its weighted A and AAAA sets.
  */
 export type WwwPhase = 'records' | 'cname-retained' | 'detached';
 export const WWW_PHASES: readonly WwwPhase[] = ['records', 'cname-retained', 'detached'];
+/** The weighted set the stack's www records are (`migrate-www` uses another for a while). */
+export const WWW_SET = 'www';
 /** GitHub Pages' name for the site, which www was a CNAME of. */
 export const PAGES_HOST = 'bhirbec.github.io';
 
@@ -49,11 +50,13 @@ export class DnsStack extends cdk.Stack {
     // github.io's CAA names Let's Encrypt, DigiCert and Sectigo only: ACM failed (CAA_ERROR) to
     // certify www while it was a CNAME of bhirbec.github.io. As records of its own, www has no
     // CAA and the lookup goes on to marble3.dev, which has none either. The same names and types
-    // in both modes, so moving the site changes their values in place. Import needs the explicit
-    // deletion policy.
+    // in both modes, so moving the site changes their values in place. Weighted, one set at
+    // weight 1 (answered as a simple record is), so that `migrate-www` can hold www with a set of
+    // its own while this one is created beside it: CloudFormation cannot import a record set.
     const wwwRecords = (a: route53.RecordTarget, aaaa: route53.RecordTarget, recordTtl?: cdk.Duration) => {
-      new route53.ARecord(this, 'WwwA', { zone, recordName: 'www', target: a, ttl: recordTtl }).applyRemovalPolicy(cdk.RemovalPolicy.DESTROY);
-      new route53.AaaaRecord(this, 'WwwAAAA', { zone, recordName: 'www', target: aaaa, ttl: recordTtl }).applyRemovalPolicy(cdk.RemovalPolicy.DESTROY);
+      const weighted = { zone, recordName: 'www', ttl: recordTtl, setIdentifier: WWW_SET, weight: 1 };
+      new route53.ARecord(this, 'WwwA', { ...weighted, target: a });
+      new route53.AaaaRecord(this, 'WwwAAAA', { ...weighted, target: aaaa });
     };
 
     const www = props.www ?? 'records';
