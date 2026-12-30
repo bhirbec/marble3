@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { LOGICAL, MIGRATION_SET, PAGES_A, PAGES_AAAA, STACK_SET, WWW, cleanupBatch, nextStep, parseArgs, retainedIn, settled, swapBatch, unswapBatch } from '../migrate-www.mjs';
+import { LOGICAL, MIGRATION_SET, PAGES_A, PAGES_AAAA, STACK_SET, WWW, cleanupBatch, isSimple, nextStep, parseArgs, retainedIn, settled, swapBatch, unswapBatch } from '../migrate-www.mjs';
 import { STAGES, siteOrigin } from '../stages.mjs';
 
 const rr = (Type, values, extra = {}) => ({ Name: WWW, Type, TTL: 300, ResourceRecords: values.map((Value) => ({ Value })), ...extra });
@@ -30,6 +30,10 @@ describe('nextStep: from what the stack and the zone hold', () => {
   it.each([
     ['no www record at all', { owned: others, records: [] }],
     ['a CNAME somewhere else', { owned: others, records: [rr('CNAME', ['example.com'])] }],
+    // The swap's DELETE names the CNAME as listed: anything but the simple CNAME stops before retain.
+    ['the stack CNAME with a health check', { owned: [...others, LOGICAL.cname], records: [{ ...cname, HealthCheckId: 'h' }] }],
+    ['the stack CNAME with another TTL', { owned: [...others, LOGICAL.cname], records: [{ ...cname, TTL: 60 }] }],
+    ['an unheld CNAME with a health check', { owned: others, records: [{ ...cname, HealthCheckId: 'h' }] }],
     ['the stack CNAME pointing elsewhere', { owned: [...others, LOGICAL.cname], records: [rr('CNAME', ['example.com'])], retained: true }],
     ['a migration set of other addresses', { owned: others, records: set(MIGRATION_SET, ['192.0.2.1']) }],
     ['a migration set beside the stack\'s of other addresses', { owned: held, records: [...set(MIGRATION_SET, PAGES_A, ['2001:db8::1']), ...stackSet] }],
@@ -55,6 +59,12 @@ describe('nextStep: from what the stack and the zone hold', () => {
     ['a migration set with a health check', { owned: others, records: migration.map((r) => ({ ...r, HealthCheckId: 'h' })) }],
     ['both CNAME and records held', { owned: [...others, LOGICAL.cname, LOGICAL.a, LOGICAL.aaaa], records: [cname] }],
   ])('stops on %s', (_name, state) => expect(() => nextStep({ retained: false, ...state })).toThrow());
+});
+
+describe('isSimple: a record exactly as the stack writes a simple one', () => {
+  const room = { Name: 'room.marble3.dev.', Type: 'A', TTL: 300, ResourceRecords: [{ Value: '192.0.2.10' }] };
+  it('takes it', () => expect(isSimple(room)).toBe(true));
+  it.each([['HealthCheckId', 'h'], ['SetIdentifier', 'x'], ['Weight', 1], ['AliasTarget', {}], ['MultiValueAnswer', true], ['TTL', 60]])('refuses it with %s', (k, v) => expect(isSimple({ ...room, [k]: v })).toBe(false));
 });
 
 describe('settled: the stack states a step may start from', () => {

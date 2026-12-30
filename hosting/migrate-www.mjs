@@ -75,6 +75,15 @@ const isCloudFrontSet = (siteDomain) => (r) =>
 /** The stack states a step may start from: settled, including a rollback that completed (a failed adopt). */
 export const settled = (status) => /^(CREATE|UPDATE|UPDATE_ROLLBACK|IMPORT)_COMPLETE$/.test(status);
 
+/**
+ * A record set exactly as the stack writes a simple one: name, type, TTL and values, and no
+ * routing, alias or health check field (any of which a DELETE would also have to name).
+ */
+export const SIMPLE_FIELDS = ['Name', 'Type', 'TTL', 'ResourceRecords'];
+export const isSimple = (r) => Boolean(r) && Object.keys(r).every((k) => SIMPLE_FIELDS.includes(k)) && Number(r.TTL) === TTL;
+/** www as the first deployment wrote it: a simple CNAME of bhirbec.github.io, 5 minutes. */
+const isPagesCname = (r) => isSimple(r) && same(values(r), [PAGES_HOST]);
+
 /** The arguments: none, or exactly one of these. Anything else stops before any change. */
 export function parseArgs(args) {
   if (args.length === 0) return 'run';
@@ -127,12 +136,12 @@ export function nextStep({ owned, records, retained, siteDomain }) {
 
   if (has(LOGICAL.cname)) {
     if (holdsRecords) throw new Error('the stack holds both the www CNAME and A/AAAA records');
-    if (keys !== 'CNAME' || !same(values(by.CNAME), [PAGES_HOST])) throw new Error(`the stack's www CNAME is not ${PAGES_HOST} in the zone (${keys})`);
+    if (keys !== 'CNAME' || !isPagesCname(by.CNAME)) throw new Error(`the stack's www CNAME is not a simple CNAME of ${PAGES_HOST}, TTL ${TTL}, in the zone (${keys})`);
     return retained ? 'detach' : 'retain';
   }
   if (keys === 'CNAME') {
     if (holdsRecords) throw new Error('the stack holds www A/AAAA records the zone does not have');
-    if (!same(values(by.CNAME), [PAGES_HOST])) throw new Error(`www is a CNAME of ${values(by.CNAME)}, not ${PAGES_HOST}`);
+    if (!isPagesCname(by.CNAME)) throw new Error(`www is not a simple CNAME of ${PAGES_HOST}, TTL ${TTL}: ${JSON.stringify(by.CNAME)}`);
     return 'swap';
   }
   if (keys === MIGRATION_KEYS && !holdsRecords) {
@@ -162,7 +171,8 @@ export function swapBatch(cname) {
   return {
     Comment: 'marble3 www: CNAME bhirbec.github.io to A/AAAA of the same addresses (hosting/migrate-www.mjs)',
     Changes: [
-      { Action: 'DELETE', ResourceRecordSet: { Name: cname.Name, Type: 'CNAME', TTL: cname.TTL, ResourceRecords: cname.ResourceRecords } },
+      // Exactly as listed (nextStep has checked it is the simple CNAME), so Route 53 matches it.
+      { Action: 'DELETE', ResourceRecordSet: cname },
       // CREATE, not UPSERT: a record someone else made meanwhile fails the whole batch.
       { Action: 'CREATE', ResourceRecordSet: migrationSet('A', PAGES_A) },
       { Action: 'CREATE', ResourceRecordSet: migrationSet('AAAA', PAGES_AAAA) },
@@ -263,7 +273,7 @@ async function main(args) {
     const roomOutput = aws('cloudformation', 'describe-stacks', '--region', ROOM_REGION, '--stack-name', ROOM_STACK).Stacks[0].Outputs.find((o) => o.OutputKey === 'PublicIp')?.OutputValue;
     const room = aws('route53', 'list-resource-record-sets', '--hosted-zone-id', zoneId, '--start-record-name', ROOM, '--start-record-type', 'A', '--max-items', '1').ResourceRecordSets[0];
     // As the stack writes it (dns-stack.ts): one address, 5 minutes, simple routing.
-    if (!/^[0-9.]+$/.test(roomOutput ?? '') || room?.Name !== ROOM || room.Type !== 'A' || Number(room.TTL) !== TTL || room.SetIdentifier || room.AliasTarget || !same(values(room), [roomOutput])) {
+    if (!/^[0-9.]+$/.test(roomOutput ?? '') || room?.Name !== ROOM || room.Type !== 'A' || !isSimple(room) || !same(values(room), [roomOutput])) {
       throw new Error(`room.marble3.dev is [${room ? `${values(room)} TTL ${room.TTL}` : 'none'}] but the stack would write ${roomOutput} TTL ${TTL}: a deploy would change it, so not migrating`);
     }
     // The deploys of this run synthesize with exactly the address checked here.
