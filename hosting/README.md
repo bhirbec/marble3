@@ -140,12 +140,16 @@ www on Pages after the move, with a second certificate and the same CAA failure 
       is the first step that depends on it and is atomic: if Route 53 refuses it, nothing has
       changed but the CNAME's Retain (harmless; `hosting/deploy dns pages` from main removes it),
       and the weighted design must then become one set per address before going on.
-      *Undo:* before `swap`, nothing visible has changed. From `swap` until `adopt`,
-      `hosting/deploy migrate-www --unswap` puts the CNAME back, atomically, and only if the
-      `migrate-www` sets still hold exactly Pages' addresses. If `adopt` fails, CloudFormation rolls
-      back to `detach`'s state and the `migrate-www` sets keep answering: stop there, and either
-      undo with `--unswap` or fix and rerun. After `adopt`, nothing to undo: the records answer
-      what the CNAME did.
+      *Undo:* before `swap`, nothing visible has changed (`hosting/deploy dns pages` from main
+      takes the Retain off again). From `swap` until `adopt`, `hosting/deploy migrate-www --unswap`
+      puts the CNAME back in the zone, atomically, and only if the `migrate-www` sets still hold
+      exactly Pages' addresses. Before `detach` that is a full undo: the stack still names the
+      CNAME. After `detach` it undoes what resolvers see, not the stack: the CNAME is then outside
+      it, so main's template cannot be deployed again (it would create the CNAME that exists), and
+      the way on is `hosting/deploy migrate-www` again (it swaps from there). If `adopt` fails,
+      CloudFormation rolls back to `detach`'s state and the `migrate-www` sets keep answering: stop
+      there, and either `--unswap` or fix and rerun. After `adopt`, nothing to undo: the records
+      answer what the CNAME did.
    2. `hosting/deploy diff website`, then `hosting/deploy infra website` (a stack left in
       ROLLBACK_COMPLETE by the first attempt is replaced): the ACM certificate for marble3.dev and
       www validates in the Route 53 zone (minutes; its validation records are already there), the
