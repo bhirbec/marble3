@@ -36,10 +36,6 @@ export default defineConfig({
         },
       },
       {
-        // hosting/: the CloudFront Functions and the games contract, in plain node.
-        test: { name: 'hosting', environment: 'node', include: ['hosting/tests/**/*.test.mjs'] },
-      },
-      {
         test: {
           name: 'browser',
           include: ['tests/browser/**/*.test.ts'],

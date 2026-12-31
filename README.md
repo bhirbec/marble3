@@ -77,8 +77,7 @@ every subpath is the same. wasmotion.com no longer serves the site.
 | `src/` | the engine (published as `dist/` + `src/`); `src/bullet/` is the generated Bullet TS copy |
 | `tests/unit/` | vitest, node + jsdom — what needs no WebGL: physics, entities, player and controls, cursors, terrain streaming, HUD |
 | `tests/browser/` | vitest browser mode (chromium) — the `FPS`/`Game` loop and lifecycle, canvas labels, more physics and terrain |
-| `website/` | VitePress docs site with live demos, deployed to GitHub Pages at marble3.dev |
-| `hosting/` | the site and its games on AWS: CDK, CloudFront Functions, release and checks |
+| `website/` | VitePress docs site with live demos: the sources of marble3.dev (see [Hosting](#hosting)) |
 
 ## Contributing
 
@@ -93,6 +92,7 @@ npm test                            # unit tests
 
 cd website
 npm ci && npm run typecheck && npm run build   # the docs: API reference (typedoc), then the site
+node scripts/check-reserved-paths.mjs          # no docs page at /games, /editor or /api
 ```
 
 Outside CI:
@@ -102,19 +102,19 @@ npm run test:browser         # the tests that need WebGL (npx playwright install
 cd website && npm run dev    # docs at localhost:5173, once the build above has run
 ```
 
-## Deploying the website
+## Hosting
 
-Every push to `main` runs `.github/workflows/pages.yml`, which builds the package and the site
-and publishes `website/.vitepress/dist` to GitHub Pages. The custom domain is the apex
-`marble3.dev` (GoDaddy DNS: the four GitHub Pages `A`/`AAAA` records on `@`, `www` a CNAME to
-`bhirbec.github.io`); GitHub redirects `www` and `bhirbec.github.io/marble3` to it.
+This repository is the open-source engine, its documentation and the sources of the website. It
+builds and previews on its own, with no account, key or backend: `npm ci` here, then in `website/`
+`npm ci && npm run build`, and `npm run dev` or `npm run preview` to look at it. The site depends on
+the package as `"marble3": "file:.."`, so it builds against this source, never a published release.
 
-The site depends on the package as `"marble3": "file:.."`, so it always builds against this
-repository's source and never needs the registry, published or not.
-
-[hosting/](hosting/README.md) moves the site to S3 and CloudFront in the `marble3` AWS account,
-with published games at `/games`: the stacks, the release script, the checks, and the cutover
-from GitHub Pages, which has not happened yet.
+The live [marble3.dev](https://marble3.dev), the editor at `/editor` and the published games at
+`/games` are deployed by a separate, private repository, from a commit of this one that it pins: a
+push here does not release the live site. The paths `/games`, `/editor` and `/api` are reserved for
+that platform, so the docs may not define pages there (CI refuses a build that does).
+`.github/workflows/pages.yml` still publishes `main` to GitHub Pages, a copy marble3.dev no longer
+serves.
 
 ## Publishing to npm
 
